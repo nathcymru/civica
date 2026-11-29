@@ -88,46 +88,48 @@ def phones(*pictures):
             + ''.join(f'<div style="flex:1 1 250px;max-width:340px">{picture}</div>' for picture in pictures) + '</div>')
 
 
-# Icons, drawn on a 24-unit grid in one colour with simple shapes, in the
-# manner of the line and solid icons Home Assistant uses.
-ICONS = {
-    'menu': '<path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round"/>',
-    'search': '<circle cx="10" cy="10" r="6.5" fill="none" stroke="{c}" stroke-width="2.2"/><path d="M15 15l6 6" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>',
-    'assist': '<path d="M4 4h16v12H9l-5 4z" fill="none" stroke="{c}" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="10" r="1.4" fill="{c}"/><circle cx="12" cy="10" r="1.4" fill="{c}"/><circle cx="15.5" cy="10" r="1.4" fill="{c}"/>',
-    'dots': '<circle cx="12" cy="5" r="2" fill="{c}"/><circle cx="12" cy="12" r="2" fill="{c}"/><circle cx="12" cy="19" r="2" fill="{c}"/>',
-    'dashboard': '<rect x="3" y="3" width="8" height="10" fill="{c}"/><rect x="13" y="3" width="8" height="6" fill="{c}"/><rect x="13" y="11" width="8" height="10" fill="{c}"/><rect x="3" y="15" width="8" height="6" fill="{c}"/>',
-    'bolt': '<path d="M14 2L5 14h6l-1.5 8L19 10h-6z" fill="{c}"/>',
-    'map': '<path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12.5 7 12.5s7-7.3 7-12.5a7 7 0 0 0-7-7z" fill="none" stroke="{c}" stroke-width="2"/><circle cx="12" cy="9.5" r="2.6" fill="{c}"/>',
-    'logbook': '<rect x="3" y="4" width="4" height="4" fill="{c}"/><rect x="3" y="10" width="4" height="4" fill="{c}"/><rect x="3" y="16" width="4" height="4" fill="{c}"/><path d="M10 6h11M10 12h11M10 18h11" stroke="{c}" stroke-width="2"/>',
-    'history': '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="{c}" stroke-width="2"/><path d="M8 17v-5M12 17V8M16 17v-3" stroke="{c}" stroke-width="2.2"/>',
-    'todo': '<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="{c}" stroke-width="2"/><path d="M7 12l3.5 3.5L17 9" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    'cog': '<path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="{c}"/><circle cx="12" cy="12" r="3.4" fill="{bg}"/>',
-    'bell': '<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z" fill="{c}"/><circle cx="12" cy="21" r="2" fill="{c}"/>',
-    'bulb': '<path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" fill="{c}"/><rect x="8.5" y="18.5" width="7" height="2" fill="{c}"/>',
-    'lamp': '<path d="M8 3h8l3 8H5z" fill="{c}"/><rect x="11" y="11" width="2" height="9" fill="{c}"/><rect x="7" y="20" width="10" height="2" fill="{c}"/>',
-    'thermometer': '<rect x="9.5" y="2.5" width="5" height="12" rx="2.5" fill="none" stroke="{c}" stroke-width="2"/><circle cx="12" cy="17.5" r="4" fill="{c}"/><rect x="11" y="8" width="2" height="8" fill="{c}"/>',
-    'drop': '<path d="M12 2.5S5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-7-12.5-7-12.5z" fill="{c}"/>',
-    'window': '<rect x="4" y="3" width="16" height="18" fill="none" stroke="{c}" stroke-width="2"/><path d="M12 3v18M4 12h16" stroke="{c}" stroke-width="2"/>',
-    'flame': '<path d="M12 2c.5 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5 0 2 .8 3.2 2 3.7C11 8 10.5 5 12 2z" fill="{c}"/>',
-    'lock': '<path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="{c}" stroke-width="2.2"/><rect x="5" y="10" width="14" height="11" rx="1.5" fill="{c}"/>',
-    'account': '<circle cx="12" cy="8" r="4.5" fill="{c}"/><path d="M3.5 21a8.5 6.5 0 0 1 17 0z" fill="{c}"/>',
-    'door': '<rect x="6" y="2.5" width="12" height="19" fill="none" stroke="{c}" stroke-width="2"/><circle cx="15" cy="12" r="1.3" fill="{c}"/>',
-    'calendar': '<rect x="3.5" y="5" width="17" height="16" rx="1.5" fill="none" stroke="{c}" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="{c}" stroke-width="2"/>',
-    'chevron-right': '<path d="M9 5l7 7-7 7" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-    'chevron-down': '<path d="M6 9l6 6 6-6" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-    'plus': '<path d="M12 5v14M5 12h14" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>',
-    'minus': '<path d="M5 12h14" stroke="{c}" stroke-width="2.4" stroke-linecap="round"/>',
-    'devices': '<rect x="2" y="4" width="15" height="11" rx="1" fill="none" stroke="{c}" stroke-width="2"/><path d="M6 19h7" stroke="{c}" stroke-width="2"/><rect x="16" y="9" width="6" height="11" rx="1" fill="{c}"/>',
-    'robot': '<rect x="4" y="7" width="16" height="13" rx="2" fill="{c}"/><path d="M12 3v4" stroke="{c}" stroke-width="2"/><circle cx="12" cy="3" r="1.6" fill="{c}"/><circle cx="9" cy="13" r="1.8" fill="{bg}"/><circle cx="15" cy="13" r="1.8" fill="{bg}"/>',
-    'sofa': '<rect x="6" y="5" width="12" height="8" rx="1.5" fill="{c}"/><rect x="2" y="10" width="20" height="8" rx="2" fill="{c}"/><rect x="4" y="18" width="2" height="3" fill="{c}"/><rect x="18" y="18" width="2" height="3" fill="{c}"/>',
-    'info': '<circle cx="12" cy="12" r="9" fill="none" stroke="{c}" stroke-width="2"/><path d="M12 11v6" stroke="{c}" stroke-width="2.2"/><circle cx="12" cy="7.5" r="1.4" fill="{c}"/>',
+# Icons are Material Design Icons (Apache-2.0), read from the icon library kept in
+# this repository: docs/icon-library/mdi-paths.json. Each is a 24-unit path
+# filled in one colour. The keys are the names this script uses for them.
+MDI = json.load(open('docs/icon-library/mdi-paths.json'))['icons']
+ICON_NAMES = {
+    'menu': 'menu',
+    'search': 'magnify',
+    'assist': 'comment-processing-outline',
+    'dots': 'dots-vertical',
+    'dashboard': 'view-dashboard',
+    'bolt': 'flash',
+    'map': 'map-marker-outline',
+    'logbook': 'format-list-bulleted-square',
+    'history': 'chart-box-outline',
+    'todo': 'clipboard-check-outline',
+    'cog': 'cog',
+    'bell': 'bell',
+    'bulb': 'lightbulb',
+    'lamp': 'lamp',
+    'thermometer': 'thermometer',
+    'drop': 'water-percent',
+    'window': 'window-closed',
+    'flame': 'fire',
+    'lock': 'lock',
+    'account': 'account',
+    'door': 'door-closed',
+    'calendar': 'calendar',
+    'chevron-right': 'chevron-right',
+    'chevron-down': 'chevron-down',
+    'plus': 'plus',
+    'minus': 'minus',
+    'devices': 'devices',
+    'robot': 'robot',
+    'sofa': 'sofa',
+    'info': 'information-outline',
 }
 
 
 def icon(p, name, cx, cy, colour, size=24, behind='white'):
-    """An icon centred on (cx, cy). behind is the colour that shows through
-    any cut-out, such as the hole in the cog."""
-    shape = ICONS[name].replace('{c}', p.c(colour)).replace('{bg}', p.c(behind))
+    """A Material Design icon centred on (cx, cy). The behind argument is kept
+    for the callers; the icons have no cut-outs that need it."""
+    shape = f'<path d="{MDI[ICON_NAMES[name]]}" fill="{p.c(colour)}"/>'
     return f'<g transform="translate({cx - size / 2:g} {cy - size / 2:g}) scale({size / 24:g})">{shape}</g>'
 
 
@@ -494,7 +496,7 @@ for ex in examples.values():
         'creator': 'Civica project; original SVG markup',
         'licence': 'MIT, original project documentation code under LICENSE',
         'source': 'docs/data/web-app-colour-examples.yml',
-        'provenance': 'Original drawings of the Home Assistant frontend with the Civica theme in light mode and an invented household, generated by docs/scripts/generate-web-app-examples.py from docs/data/govuk-brand-colours.json; the layout follows Home Assistant’s own sidebar, toolbar and cards, and the colours follow themes/civica.yaml, with the nearest palette colour where a theme or Home Assistant value is not a palette colour. The only identity device is the supplied Civica lock-up (brand/civica/core/lockup-white.svg), unchanged and scaled, where the Civica companion puts it in the sidebar. No Home Assistant, government or other third-party artwork, screenshot or icon file is copied; the icons are drawn with simple shapes.',
+        'provenance': 'Original drawings of the Home Assistant frontend with the Civica theme in light mode and an invented household, generated by docs/scripts/generate-web-app-examples.py from docs/data/govuk-brand-colours.json; the layout follows Home Assistant’s own sidebar, toolbar and cards, and the colours follow themes/civica.yaml, with the nearest palette colour where a theme or Home Assistant value is not a palette colour. The only identity device is the supplied Civica lock-up (brand/civica/core/lockup-white.svg), unchanged and scaled, where the Civica companion puts it in the sidebar. No Home Assistant, government or other third-party artwork or screenshot is copied; the icons are Material Design Icons paths (Apache-2.0) from docs/icon-library.',
         'purpose': 'Show the Civica web and app palettes in drawings of a Home Assistant dashboard and Companion app screens; they are not screenshots of Civica, Home Assistant or the Companion app.',
         'intended_background': 'Each picture carries its own background; every text pair reaches at least 4.5:1, checked when the script runs.',
         'alternative_text_decision': 'Each picture is an SVG image with a title and a description that names what it shows and its colours; the caption names the colours to notice. The page text gives the guidance, so the page works without the pictures.',
