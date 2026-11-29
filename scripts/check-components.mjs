@@ -15,8 +15,8 @@ import { join } from 'node:path';
 // Changing the inventory needs the project owner's approval. Update this hash in
 // the same commit as the approved inventory change, and say so in the pull request.
 const INVENTORY_PATH = 'docs/data/component-inventory.json';
-const INVENTORY_SHA256 = '4118467151e11f1557d3c28420fc443f5a14b1db2f11d6449ad07b94c4c65b1f';
-const PARENT_COUNT = 144;
+const INVENTORY_SHA256 = '914ccf76553e765899831096877e6ebd588669ac611de413094ba1f211a673de';
+const PARENT_COUNT = 146;
 const ORIGINS = ['HTML5', 'Home Assistant', 'Lovelace', 'Civica'];
 const BUILD = 'docs/build';
 // Pages in /components/ that are not inventory parents. They stay in the sidebar

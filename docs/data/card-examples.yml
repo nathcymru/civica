@@ -87,3 +87,54 @@ examples:
     description: A complete sensor card explains that no usable reading has been supplied. Its details state what is known without manufacturing a measurement.
     height: 650
     html: <article class="civica-card-demo " aria-labelledby="unknown-reading-title"><div class="civica-card-demo__body"><h2 class="civica-heading-m" id="unknown-reading-title">Store room humidity</h2><p class="civica-body"><strong>Reading unknown</strong></p><p class="civica-body">The example entity has not supplied a usable humidity reading. There is no percentage or observation time to show.</p><a class="civica-link" href="#unknown-reading-details">Read the humidity source details</a></div></article><section id="unknown-reading-details" tabindex="-1"><h2 class="civica-heading-m" id="unknown-reading-details-heading">Humidity source details</h2><dl class="civica-summary-list"><div class="civica-summary-list__row"><dt class="civica-summary-list__key">Expected measurement</dt><dd class="civica-summary-list__value">Relative humidity</dd></div><div class="civica-summary-list__row"><dt class="civica-summary-list__key">Expected unit</dt><dd class="civica-summary-list__value">Percent</dd></div><div class="civica-summary-list__row"><dt class="civica-summary-list__key">Current reading</dt><dd class="civica-summary-list__value">Unknown</dd></div><div class="civica-summary-list__row"><dt class="civica-summary-list__key">Observation time</dt><dd class="civica-summary-list__value">Not supplied</dd></div></dl><p class="civica-body">Do not display 0% or substitute the page-load time. In a real installation, retain the integration’s actual unknown state until it supplies a reading.</p></section>
+  house-lighting-card-pending:
+    title: The house lighting card with one request pending
+    description: A floor plan beside the room list, with the Study request waiting to be confirmed. Turn all on and Turn all off are unavailable while it waits. Settings opens a stand-in for the light dialog. Nothing in your home changes.
+    height: 1100
+    html: |
+      <article class="civica-card-demo" aria-labelledby="hl-title" style="max-width:48rem">
+        <div class="civica-card-demo__body">
+          <h2 class="civica-heading-m" id="hl-title">House lighting</h2>
+          <p class="civica-body"><button type="button" class="civica-button civica-button--secondary" disabled>Turn all on</button> <button type="button" class="civica-button civica-button--secondary" disabled>Turn all off</button></p>
+          <p class="civica-body" role="status">1 of 3 available rooms on</p>
+          <div style="display:flex;flex-wrap:wrap;gap:20px 30px;align-items:flex-start">
+            <svg viewBox="0 0 240 180" role="img" aria-label="Floor plan with the Lounge and Study side by side above the Bedroom. The Lounge is tinted yellow because a light is on. The Study and the Bedroom are not tinted." style="flex:1 1 14rem;min-width:0;max-width:100%;height:auto">
+              <rect x="10" y="10" width="140" height="100" fill="#ffdd00" fill-opacity="0.45" stroke="#0b0c0c" stroke-width="3"/>
+              <rect x="150" y="10" width="80" height="100" fill="#f3f2f1" stroke="#0b0c0c" stroke-width="3"/>
+              <rect x="10" y="110" width="220" height="60" fill="#f3f2f1" stroke="#0b0c0c" stroke-width="3"/>
+              <g font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#0b0c0c"><text x="24" y="66">Lounge</text><text x="164" y="66">Study</text><text x="24" y="146">Bedroom</text></g>
+            </svg>
+            <dl class="civica-summary-list" style="flex:2 1 18rem;min-width:0;margin:0">
+              <div class="civica-summary-list__row">
+                <dt class="civica-summary-list__key">Lounge<br><span class="civica-body">1 of 2 lights on</span></dt>
+                <dd class="civica-summary-list__value">
+                  <button type="button" class="civica-button" data-demo-message="Example only. Nothing in your home has changed.">Turn off<span class="govuk-visually-hidden"> Lounge</span></button>
+                  <button type="button" class="civica-button civica-button--secondary" data-demo-open="hl-dialog" title="Settings">[[mdi:cog]]<span class="govuk-visually-hidden">Settings for Lounge</span></button>
+                </dd>
+              </div>
+              <div class="civica-summary-list__row">
+                <dt class="civica-summary-list__key">Study<br><span class="civica-body">1 light off</span></dt>
+                <dd class="civica-summary-list__value">
+                  <button type="button" class="civica-button" disabled aria-label="Request pending for Study">Request pending</button>
+                  <button type="button" class="civica-button civica-button--secondary" data-demo-open="hl-dialog" title="Settings">[[mdi:cog]]<span class="govuk-visually-hidden">Settings for Study</span></button>
+                  <p class="civica-body" role="status">Request accepted. Waiting for the requested lights to report on.</p>
+                </dd>
+              </div>
+              <div class="civica-summary-list__row">
+                <dt class="civica-summary-list__key">Bedroom<br><span class="civica-body">1 light off</span></dt>
+                <dd class="civica-summary-list__value">
+                  <button type="button" class="civica-button" data-demo-message="Example only. Nothing in your home has changed.">Turn on<span class="govuk-visually-hidden"> Bedroom</span></button>
+                  <button type="button" class="civica-button civica-button--secondary" data-demo-open="hl-dialog" title="Settings">[[mdi:cog]]<span class="govuk-visually-hidden">Settings for Bedroom</span></button>
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <p class="civica-body" data-demo-status role="status"></p>
+          <p class="civica-body">The Study request is accepted but not confirmed. The room stays as last reported until its lights report a change.</p>
+        </div>
+        <dialog id="hl-dialog" aria-labelledby="hl-dialog-title">
+          <h2 class="civica-heading-m" id="hl-dialog-title">Room lights</h2>
+          <p class="civica-body">The light dialog opens here, with brightness, colour and temperature controls for the room. This stand-in has no controls, and nothing in your home changes.</p>
+          <button type="button" class="civica-button civica-button--secondary" data-demo-close>Close</button>
+        </dialog>
+      </article>

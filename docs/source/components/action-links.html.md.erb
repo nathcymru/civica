@@ -5,10 +5,12 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
+  - date: "2026-11-29"
+    description: "Added when to use, the settings table, tokens, starter code, states and accessibility sections."
   - date: "2026-11-25"
     description: "Rewritten as the full Action links specification, with a clear split between what the card does and what stays with Home Assistant."
   - date: "2026-11-18"
@@ -40,6 +42,27 @@ component:
     - name: "civica-action-links"
       origin: "Civica"
       anchor: "child-civica-action-links"
+  api:
+    element: civica-action-links
+    kind: card
+    props:
+      - { name: type, type: string, required: true }
+      - { name: links, type: "list of { name, path }", required: true }
+    events: []
+    slots: []
+    tokens:
+      - "--ha-font-family-body"
+      - "--civica-font-size-body"
+      - "--link-color"
+      - "--primary-text-color"
+      - "--card-background-color"
+      - "--civica-brand-primary"
+      - "--civica-action-hover"
+      - "--civica-focus-text"
+      - "--civica-focus-background"
+    registration:
+      custom_cards: true
+      get_card_size: true
   tags:
     - "civica-action-links"
 ---
@@ -112,13 +135,79 @@ Home Assistant has no card of this kind. For navigation from another card, set `
 
 <h2 id="limits">Advantages and limitations</h2>
 
-- Real links: Enter activates the focused link, and the context menu, modifier keys and back history work as in any browser.
-- Targets are at least 44 pixels high, larger than the 24 pixel minimum.
+- Real links: the context menu, modifier keys and back history work as in any browser.
 - Navigation stays in the same tab and can reload Home Assistant. The card does not use Home Assistant’s own navigation function. A fragment link uses the browser’s own hash navigation, which is what dashboard pop-ups listen for.
 - Hovering or pressing a link thickens its underline and changes its colour.
 - It cannot link outside Home Assistant, run a service or create a pop-up.
-- There is no disabled, pending, success or error state. Every item is a working link.
 - It needs the companion module. Without it, the card type is not available.
+
+<h2 id="when-to-use">When to use</h2>
+
+Use action links for a short group of destinations on a dashboard that already exist, such as another dashboard page or a pop-up you have set up.
+
+<h2 id="when-not-to-use">When not to use</h2>
+
+- To operate a device or submit a change, use a [button](buttons.html).
+- To link outside Home Assistant, use a link in a Markdown card.
+- To go back one step, use a [back link](back-link.html).
+
+<h2 id="api">API</h2>
+
+| Setting | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `type` | string | Yes | `custom:civica-action-links` |
+| `links` | list | Yes | The destinations. Each item has a `name` and a `path`, as described under the card above |
+
+The card sends no events and has no slots. It does not read entity data, so it needs no `hass`.
+
+<h2 id="tokens">Tokens</h2>
+
+| Token | Role |
+| --- | --- |
+| `--ha-font-family-body`, `--civica-font-size-body` | Typeface and size of the link name |
+| `--link-color`, `--civica-action-hover` | The link name, and its hover and pressed colour |
+| `--primary-text-color` | The arrow |
+| `--civica-brand-primary`, `--card-background-color` | The tinted circle behind the arrow |
+| `--civica-focus-text`, `--civica-focus-background` | The keyboard focus cue |
+
+<h2 id="starter-code">Starter code</h2>
+
+```yaml
+title: Home
+views:
+  - title: Home
+    path: home
+    cards:
+      - type: custom:civica-action-links
+        links:
+          - name: Housework
+            path: /dashboard-housework/home
+          - name: Heating and hot water
+            path: '#heating'
+```
+
+The card is configured, not extended. It needs no card-mod.
+
+<h2 id="states">States</h2>
+
+| State | What the reader sees |
+| --- | --- |
+| Loading | None. The links appear as soon as the card is configured. |
+| Unavailable | None. Every item is a working link. |
+| Unknown | None. |
+| Error | A configuration that breaks the rules above shows a message such as “Link 2 needs a name.” and the card does not replace links that already work. |
+| Empty | Not allowed. A card with no links shows “Add at least one link with a name and a local path.” |
+
+<h2 id="accessibility">Accessibility</h2>
+
+What the card does:
+
+- The group is a list of real links, so Enter activates the focused link.
+- Each link is at least 44 pixels high.
+- The arrow is hidden from assistive technology, so the name is read once.
+- Focus shows the yellow and dark cue, also while hovered.
+- In forced-colours mode the card uses system link colours.
+- The card has no animation.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -137,7 +226,7 @@ Success criteria that apply:
 - 4.1.2 Name, Role, Value: the arrow is hidden, so the name is announced once.
 - 3.2.4 Consistent Identification: the same name for the same destination.
 
-In forced-colours mode the card uses system colours. Check the real destination, and any pop-up, in your live dashboard before you rely on it.
+Check the real destination, and any pop-up, in your live dashboard before you rely on it.
 
 <h2 id="examples">Examples</h2>
 
