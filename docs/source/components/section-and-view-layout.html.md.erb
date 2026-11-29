@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Section and view layout specification: the section element and the four Home Assistant view types, with their options, reading order and limits."
-ai_instructions: "Apply when choosing or describing how a dashboard view lays out its cards. A Home Assistant view has a type: sections, masonry, panel or sidebar. A section in a Sections view is a div, not a section element, and has no title or region role of its own: open it with a Heading card. A section element in a Markdown card cannot be named, so it never becomes a landmark. Masonry places cards one at a time into the shortest column, so the keyboard order runs down column one, then column two: never write the card on the left. A panel view shows only the first card, and its card has no border. The Sidebar view merges its sidebar cards into the main column below 760 pixels, so the reading order changes with width. The sidebar option of a Sections view is a different thing. Do not claim a measured reading order on a real device."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the Sections, Masonry and Sidebar views, what a theme cannot change in a section or the Panel view and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when choosing or describing how a dashboard view lays out its cards. A Home Assistant view has a type: sections, masonry, panel or sidebar. A section in a Sections view is a div, not a section element, and has no title or region role of its own: open it with a Heading card. A section element in a Markdown card cannot be named, so it never becomes a landmark. Masonry places cards one at a time into the shortest column, so the keyboard order runs down column one, then column two: never write the card on the left. A panel view shows only the first card, and its card has no border. The Sidebar view merges its sidebar cards into the main column below 760 pixels, so the reading order changes with width. The sidebar option of a Sections view is a different thing. Do not claim a measured reading order on a real device. Override: theme keys only. The Sections view keys, the section grid keys, the section background keys and the masonry card margin reach the views. A section and the Panel view offer a theme nothing to change: a section draws no title or role, and the Panel view removes its card's border, corners and shadow. Do not claim a working card-mod selector for a view or a section."
 ai_related:
   - path: "/styles/structure-grid.html"
     title: "Using the grid system"
@@ -59,6 +61,12 @@ component:
     - name: "hui-sidebar-view"
       origin: "Lovelace"
       anchor: "child-hui-sidebar-view"
+  native:
+    tag: hui-sections-view
+    tier: native-variable
+    keys: [ha-view-sections-row-gap, ha-view-sections-column-gap, ha-view-sections-column-max-width, ha-view-sections-column-min-width, ha-view-sections-narrow-column-gap, ha-view-sections-extra-top-margin, ha-view-sections-row-height, ha-section-grid-row-gap, ha-section-grid-column-gap, ha-section-grid-row-height, ha-section-background-color, ha-section-border-radius, masonry-view-card-margin]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "section"
     - "hui-sections-view"
@@ -196,6 +204,42 @@ At 760 CSS pixels or wider there are two columns. The main column is at most 162
 
 The card margin is `--masonry-view-card-margin`, which the Civica theme does not set.
 
+<h2 id="override">Override</h2>
+
+A theme is enough for the spacing of a Sections view. These keys apply to every Sections view, and the Civica theme sets none of them, so Home Assistant’s defaults apply:
+
+- `ha-view-sections-row-gap`, `ha-view-sections-column-gap` and `ha-view-sections-narrow-column-gap` for the space between sections. [Using the grid system](../styles/structure-grid.html) owns the default sizes.
+- `ha-view-sections-column-min-width`, `ha-view-sections-column-max-width` and `ha-view-sections-row-height` for the size of a column and a row.
+- `ha-view-sections-extra-top-margin` for the space above the first row.
+- `ha-section-grid-row-gap`, `ha-section-grid-column-gap` and `ha-section-grid-row-height` for the space between the cards inside a section.
+- `ha-section-background-color` and `ha-section-border-radius` for a section that has a background. Without a colour, the background uses `secondary-background-color`, which the Civica theme sets. A section can also set its own colour with the `background` option.
+- `masonry-view-card-margin` for the space around a card in a Masonry view and in a Sidebar view. The two views share the key.
+
+A section can use a different theme with its `theme` option. That needs a second theme to exist.
+
+A theme cannot change these:
+
+- The number of columns in a Sections view, the 12-column grid inside a section and the screen widths where each view changes (320 pixels for the narrowest Sections column, 600 pixels, 760 pixels for the Sidebar view and 300, 600, 900 and 1200 pixels for Masonry). Use `max_columns`, `column_span`, `row_span` and `grid_options` instead.
+- A title, a name or a role for a section. A section is a plain container, so open it with a [Heading card](card-and-section-header.html).
+- The border and corners of the card in a Panel view. Home Assistant removes them, and the card takes the square corner from `ha-border-radius-square`, which the Civica theme sets. To keep the Civica border on a card, use a different view type.
+- The order of cards in a Masonry or Sidebar view. Code decides it, as described above.
+- The shape and shadow of the two-tab switch of a Sections view with a sidebar.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as the dashboard changes. Use them rather than card-mod. A view or a section needs no card-mod style.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a dashboard of each view type at a wide and a narrow width and check:
+
+- The `ha-view-sections-*` and `ha-section-grid-*` keys still change the gaps and sizes.
+- A section background still falls back to `secondary-background-color`, and a section still has no role or heading.
+- The Sidebar view still changes at 760 pixels and the Masonry view still has columns at the same widths.
+- A Panel view still removes the border of its card.
+- The Sections view `sidebar` option still draws the same two-tab switch.
+
+If a key stops applying, Home Assistant has probably renamed it.
 <h2 id="limits">Advantages and limitations</h2>
 
 - A Sections view gives a predictable grid with a name for each group.
