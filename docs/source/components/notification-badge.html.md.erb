@@ -5,15 +5,17 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the badges and the sidebar count, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the badge colour variable, when a badge is a button, the label badge colours, the sidebar count geometry and the claim of a dot indicator. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-25"
     description: "Rewrote the Badge specification: the four Home Assistant badges, the sidebar attention count and what the Civica theme changes."
   - date: "2026-11-11"
     description: "First published, with two examples."
-ai_instructions: "Apply when showing a small state or count. ha-badge is the pill used for dashboard badges; hui-entity-badge (type entity) draws one for an entity; hui-state-label-badge (type state-label) in this version also draws an ha-badge, not an ha-label-badge; ha-label-badge is the older round badge drawn by ha-state-label-badge. The Civica theme does not set any ha-badge or ha-label-badge variable. It sets the sidebar attention count (civica-notification-badge-*): a red pill with a white number, 1 to 98 exact, 99+ above, with a hidden text count. White on the badge red calculates at about 5.16 to 1 from theme colours. Never rely on colour alone, never claim card-mod reaches dashboard badges, and do not use the count for routine totals or sensor state."
+ai_instructions: "Apply when showing a small state or count. ha-badge is the pill used for dashboard badges; hui-entity-badge (type entity) draws one for an entity; hui-state-label-badge (type state-label) in this version also draws an ha-badge, not an ha-label-badge; ha-label-badge is the older round badge drawn by ha-state-label-badge. The Civica theme does not set any ha-badge or ha-label-badge variable. It sets the sidebar attention count (civica-notification-badge-*): a red pill with a white number, 1 to 98 exact, 99+ above, with a hidden text count. White on the badge red calculates at about 5.16 to 1 from theme colours. Never rely on colour alone, never claim card-mod reaches dashboard badges, and do not use the count for routine totals or sensor state. --badge-color cannot be set in a theme: the badge sets it again from the state, so set state-inactive-color, primary-color and red-color instead. A badge with no tap_action configured is a button that can take focus, and a state-label badge is always a button. Home Assistant has no dot-only indicator in the sidebar; the count is a number, drawn twice with one copy hidden by opacity, and the Civica module hides the number from assistive technology and adds a phrase. The state label badge uses label-badge-red, -blue for binary sensors and -yellow for a warning; label-badge-green and -grey are not used by it. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/tag.html"
     title: "Tag"
@@ -40,6 +42,12 @@ component:
     - name: "hui-state-label-badge"
       origin: "Lovelace"
       anchor: "child-hui-state-label-badge"
+  native:
+    tag: ha-badge
+    tier: native-variable
+    keys: [ha-badge-size, ha-badge-border-radius, ha-badge-font-size, ha-badge-icon-size, ha-card-background, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-backdrop-filter, state-inactive-color, primary-color, red-color, ha-label-badge-size, ha-label-badge-font-size, ha-label-badge-border-radius, ha-label-badge-color, ha-label-badge-label-color, ha-label-badge-label-text-transform, ha-label-badge-padding, ha-label-badge-title-font-size, ha-label-badge-title-width, ha-label-badge-title-font-weight, label-badge-text-color, label-badge-background-color, label-badge-red, label-badge-blue, label-badge-yellow, accent-color, text-accent-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "ha-badge"
     - "ha-label-badge"
@@ -72,17 +80,21 @@ An entity badge is a pill with an optional icon, an optional small name above, a
 
 <h3 id="child-ha-badge"><code>ha-badge</code></h3>
 
-The pill that Home Assistant draws for dashboard badges. Its properties are `type` (`badge` or `button`, default `badge`), `label` (a small caption above the content), `icon-only` and `accessible-label`. It has an `icon` slot and a default slot for the content. Home Assistant sets `type` to `button` only when the badge has an action, and then the badge can be focused.
+The pill that Home Assistant draws for dashboard badges. Its properties are `type` (`badge` or `button`, default `badge`), `label` (a small caption above the content), `icon-only` and `accessible-label`. It has an `icon` slot and a default slot for the content. A badge of type `button` can be focused, has the role `button` and runs its action with Enter and Space. A badge of type `badge` cannot be focused.
 
-An icon-only badge has no text, so give it a name. `accessible-label` supplies one, but only for a button badge. Home Assistant sets it to the entity name.
+An icon-only badge has no text, so give it a name. `accessible-label` supplies one, but only for a button badge. Home Assistant sets it to the entity name. An icon-only badge that is not a button has no accessible text.
 
-Variables you can set in a theme: `--badge-color` (default the secondary text colour), `--ha-badge-size` (36 pixels high and the minimum width; the radius is half the size, so it stays a pill), `--ha-badge-border-radius`, `--ha-badge-font-size` and `--ha-badge-icon-size` (18 pixels). The pill takes its background, border and shadow from the card variables, `ha-card-background`, `ha-card-border-width`, `ha-card-border-color` and `ha-card-box-shadow`. The Civica theme sets the card variables (a 1 pixel border, no shadow) and none of the `ha-badge` ones. So a Civica badge keeps its pill shape, and the theme card colours and border.
+Variables you can set in a theme: `--ha-badge-size` (36 pixels high and the minimum width; the radius is half the size, so it stays a pill), `--ha-badge-border-radius`, `--ha-badge-font-size` and `--ha-badge-icon-size` (18 pixels). The pill takes its background, border and shadow from the card variables, `ha-card-background`, `ha-card-border-width`, `ha-card-border-color` and `ha-card-box-shadow`. The Civica theme sets the card variables (a 1 pixel border, no shadow) and none of the `ha-badge` ones. So a Civica badge keeps its pill shape, and the theme card colours and border.
+
+`--badge-color` colours the icon and the focus cue. You cannot set it in a theme. `ha-badge` sets it on itself, `hui-entity-badge` sets it again from the state, and a colour worked out for the state is set directly on the badge. Set `state-inactive-color`, `primary-color` and `red-color` instead.
+
+The focus cue of a button badge is a border and a 1 pixel ring, both in `--badge-color`. It is not the Civica focus ring.
 
 <h3 id="child-ha-label-badge"><code>ha-label-badge</code></h3>
 
 The older round badge. Its properties are `label`, `description` and `image`; the default slot holds the value. The circle is 2.5em wide, the label is upper case white text on a coloured strip, and a long value is cut off with an ellipsis, so test it at a larger text size. Home Assistant draws it for the `ha-state-label-badge` element.
 
-Variables: `--ha-label-badge-size`, `--ha-label-badge-font-size`, `--ha-label-badge-border-radius` (50%), `--ha-label-badge-color`, `--ha-label-badge-label-color`, `--ha-label-badge-label-text-transform`, `--label-badge-text-color` and `--label-badge-background-color`. The state label badge takes its colour from the theme’s `label-badge-red`, `label-badge-green`, `label-badge-blue`, `label-badge-yellow` and `label-badge-grey`, which Civica sets for light and dark modes. Civica sets none of the other variables. The label text stays white, so in dark mode the pale tints under it are likely to be hard to read. Test them in your own dashboard.
+Variables: `--ha-label-badge-size`, `--ha-label-badge-font-size`, `--ha-label-badge-border-radius` (50%), `--ha-label-badge-color`, `--ha-label-badge-label-color`, `--ha-label-badge-label-text-transform`, `--label-badge-text-color` and `--label-badge-background-color`. The state label badge is red by default, and takes `label-badge-red`, `label-badge-blue` for a binary sensor and `label-badge-yellow` for the warning shown when an entity is not found. Civica sets these for light and dark modes. The `label-badge-green` and `label-badge-grey` keys are not used by this badge. A theme can also set `--ha-label-badge-padding`, `--ha-label-badge-title-font-size`, `--ha-label-badge-title-width` (5em) and `--ha-label-badge-title-font-weight` for the caption under the circle. Civica sets none of the other variables. The label text stays white. In dark mode the pale tints under it calculate at 1.56 to 1 or less: white on `#F0C6C6`, `#BCDACF`, `#C0D7EB`, `#DED3B8` and `#CBD0D3` is 1.54, 1.49, 1.48, 1.49 and 1.56 to 1. `--ha-label-badge-label-color` changes the label colour. A state that is unavailable or unknown shows as the short words “Unavai” and “Unk”.
 
 <h3 id="child-hui-entity-badge"><code>hui-entity-badge</code></h3>
 
@@ -101,19 +113,19 @@ show_name: true
 - `state_content` chooses what the state line shows.
 - `tap_action`, `hold_action` and `double_tap_action` set what it does.
 
-It draws an `ha-badge`. The badge is a button only when an action is set. An active entity uses the primary colour, an inactive one uses `state-inactive-color`, and an error uses `red-color`. A light that has its own colour uses it. A missing entity shows a “not found” message with an alert icon.
+It draws an `ha-badge`. The badge is a button unless you set `tap_action: none` and no hold or double tap action, so a badge with no `tap_action` at all can be focused. By class, an active entity uses the primary colour, an inactive one uses `state-inactive-color`, and an error uses `red-color`. For entities in the domains that Home Assistant colours by state, the colour worked out for the state is used instead, and a light that has its own colour uses that. In the Civica theme `state-active-color` and `primary-color` are the same, so the look agrees. An entity picture in a badge has no text alternative. A missing entity shows an “Entity not found” message with an alert icon.
 
 The badges sit in the view header, outside a card. Do not rely on card-mod to style them. To change a badge's shape for one entity, use a tile card with the state in text instead.
 
 <h3 id="child-hui-state-label-badge"><code>hui-state-label-badge</code></h3>
 
-The badge for `type: state-label`. In this version it is built on the entity badge, so it draws an `ha-badge`, not an `ha-label-badge`. It uses only `entity`, `color` and `show_name` (true by default). The `name`, `icon`, `image` and `tap_action` options are accepted but ignored. The older round label badge is a separate element, `ha-state-label-badge`.
+The badge for `type: state-label`. In this version it is built on the entity badge, so it draws an `ha-badge`, not an `ha-label-badge`. It uses only `entity`, `color` and `show_name` (true by default). The `name`, `icon`, `image` and `tap_action` options are accepted but ignored. Because no `tap_action` is passed on, this badge is always a button that can be focused. The older round label badge is a separate element, `ha-state-label-badge`.
 
 <h3 id="sidebar-count">The Civica attention count</h3>
 
 This is a Civica design for the count beside a sidebar item, such as notifications. It needs the Civica interface resource to be installed alongside the theme. It is not a Home Assistant badge, and it appears only in the sidebar. Switching to another theme removes it.
 
-Geometry, set by the `civica-notification-badge-*` theme keys:
+The `civica-notification-badge-*` theme keys set the colours, text size, weight, line height, minimum size and outline. The radius, padding, space before the badge and outline offset follow from the text size. The values are:
 
 | Property | Value |
 | --- | --- |
@@ -136,15 +148,55 @@ Keep the red pill and the white count whatever the theme colour. In forced colou
 | 1 to 98 | The exact count | The count and what it counts |
 | 99 or more | `99+` | “99 or more” and what it counts |
 
-The visible number is hidden from screen readers, and a hidden phrase such as “3 items need attention” says the same thing once. The badge is part of the sidebar item, not an extra tab stop. A dot with no count is left as Home Assistant draws it.
+The visible number is hidden from screen readers, and a hidden phrase such as “3 items need attention” says the same thing once. The badge is part of the sidebar item, not an extra tab stop. Home Assistant has no dot-only indicator in the sidebar, so the count is always a number.
+
+Home Assistant draws each count twice in the same sidebar item, one over the icon and one at the end, and hides the one that is not in use by making it transparent. Home Assistant does not remove either copy from the page with `display: none` or `aria-hidden`, so a screen reader may read both. The Civica module hides the copy that is not in use, and hides the number from assistive technology.
 
 Styling must not create, clear or acknowledge a notification. The theme cannot decide that something has been read. Do not announce every background change.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the dashboard badges. These keys apply to every badge:
+
+- `ha-badge-size`, `ha-badge-border-radius`, `ha-badge-font-size` and `ha-badge-icon-size` for the size, corners, text and icon of the entity badge. The Civica theme sets none of them.
+- `ha-card-background`, `ha-card-border-width`, `ha-card-border-color` and `ha-card-box-shadow` for the fill, border and shadow, shared with cards. The Civica theme sets them.
+- `state-inactive-color`, `primary-color` and `red-color` for the badge accent and focus colour. These are global keys. The Civica theme sets them.
+- `ha-label-badge-*` keys, `label-badge-text-color` and `label-badge-background-color` for the label badge, and `label-badge-red`, `-blue` and `-yellow` for its colour. The Civica theme sets only the three colour keys.
+- `accent-color` and `text-accent-color` for the native sidebar count, which is a pill in the accent colour. The Civica theme sets `accent-color` and not `text-accent-color`.
+
+The Civica red pill, the `99+` and the hidden phrase come from the `civica-notification-badge-*` keys through the Civica interface resource, as described under [The Civica attention count](#sidebar-count).
+
+A theme cannot change:
+
+- `--badge-color`, because the badge sets it again from its state.
+- The shape of one badge. Use a tile card with the state in text instead.
+- Whether a badge is a button. That follows `tap_action`.
+- The focus cue of a badge, which is a border and a ring in `--badge-color`.
+- The text alternative of an entity picture in a badge, which has none.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with entity badges and the sidebar with notifications, and check:
+
+- The four `ha-badge-*` keys still apply, and `--badge-color` is still set by the badge.
+- A badge with no `tap_action` is still a button, and the state label badge is still always a button.
+- The label badge still uses red, blue and yellow, and the green and grey rules are still unused.
+- The sidebar still draws two copies of each count, and still has no dot indicator.
+- The Civica count still shows 1 to 98 exact, `99+` from 99 and the hidden phrase.
+- Switching to another theme still removes the Civica count.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - Entity badges are native and follow the theme colours.
+- A badge with no `tap_action` is a button that can take focus.
 - The sidebar count is clear and says its number in words.
-- You cannot change the shape of one entity badge with a theme variable.
+- You cannot change the shape of one entity badge with a theme variable, and `--badge-color` cannot be set in a theme.
 - The Civica theme does not set any `ha-badge` or `ha-label-badge` variable.
 - An icon-only badge has no text. A long label badge value is cut off.
 - The attention count works only in the sidebar and needs the Civica interface resource.

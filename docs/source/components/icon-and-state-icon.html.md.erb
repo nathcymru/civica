@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Icon and state icon specification: the six Home Assistant icon elements, how each one picks its icon and what the Civica theme leaves as Home Assistant draws it."
-ai_instructions: "Apply when a dashboard or card shows an icon. Every Home Assistant icon element is decorative: it is hidden from assistive technology, so an icon alone has no name. Always write the name or state as visible text beside it. Setting icon: on a card or entity replaces the state icons, so choose one that keeps its meaning. Use mdi: names. Icons stay 24 pixels unless a card sets a size, so they do not grow with text size. Do not say the Civica theme colours every icon, and do not claim a measured contrast."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the icon elements, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how icon size and colour are set, which icon prefixes work and when the brand picture is used. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a dashboard or card shows an icon. Every Home Assistant icon element is decorative: it is hidden from assistive technology, so an icon alone has no name. Always write the name or state as visible text beside it. Setting icon: on a card or entity replaces the state icons, so choose one that keeps its meaning. Use mdi: names. Icons stay 24 pixels unless a card sets a size, so they do not grow with text size. Do not say the Civica theme colours every icon, and do not claim a measured contrast. A theme can set the icon size, colours and strengths for every icon, because they are inherited variables; a single icon needs a card setting or card-mod. Built-in prefixes are mdi, hass, hassio and hademo. A brand picture has an empty alt. A theme cannot give an icon a name. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/styles/images-icons.html"
     title: "Icons"
@@ -46,6 +48,12 @@ component:
     - name: "ha-attribute-icon"
       origin: "Home Assistant"
       anchor: "child-ha-attribute-icon"
+  native:
+    tag: ha-icon
+    tier: native-variable
+    keys: [mdc-icon-size, icon-primary-color, icon-secondary-color, icon-primary-opactity, icon-secondary-opactity, ha-icon-display, state-icon-color, state-active-color, state-unavailable-color, ha-picture-border-radius]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "ha-icon"
     - "ha-state-icon"
@@ -94,7 +102,7 @@ A Markdown card also accepts the element itself, which is the way to put an icon
 <ha-icon icon="mdi:alert-octagon"></ha-icon>
 ```
 
-Names starting `mdi:` use the built-in Material Design icons. Home Assistant also includes icons for `home-assistant`, `music-assistant`, `esphome`, `matter` and `mqtt`. Any other prefix needs code from an integration or a custom card to register it, and without it nothing is drawn. An empty or invalid name also draws nothing, so check the name.
+The built-in prefixes are `mdi:`, `hass:`, `hassio:` and `hademo:`. Names starting `mdi:` use the Material Design icons. Home Assistant also includes icons for `home-assistant`, `music-assistant`, `esphome`, `matter` and `mqtt`, which you write after a built-in prefix, for example `mdi:home-assistant`. Any other prefix needs code from an integration or a custom card to register it, and without it nothing is drawn. A name with no prefix, an empty name or an unknown name also draws nothing, so check the name.
 
 The icon takes its colour from the text colour around it and is 24 pixels by default. The Civica theme sets neither the size nor the colour of this element. The theme’s state icon colours are used by cards and rows that read them, such as the state badge and the tile, and not by the icon element itself. Do not assume that the Civica theme colours every icon.
 
@@ -109,7 +117,7 @@ Draws the icon that suits an entity and its state. It picks the first of these t
 5. An icon for the entity’s domain.
 6. A general default icon.
 
-So `icon:` on a card or entity replaces the state icons, and the icon then no longer changes with the state. Choose one that keeps its meaning, or leave it out. This element is decorative. It can set a tooltip with the formatted state, but a tooltip is not a name, so write the state as text.
+So `icon:` on a card or entity replaces the state icons, and the icon then no longer changes with the state. Choose one that keeps its meaning, or leave it out. This element is decorative and has no colour of its own. It can set a tooltip with the formatted state, but a tooltip is not a name, so write the state as text.
 
 <h3 id="child-ha-svg-icon"><code>ha-svg-icon</code></h3>
 
@@ -125,19 +133,53 @@ These variables control it:
 | `--icon-primary-opactity` | The strength of the main path | Full |
 | `--icon-secondary-opactity` | The strength of the second path | 0.5 |
 
-The two strength names are spelled this way in Home Assistant. Changing the size or colour of an icon needs the card-mod integration, unless the card has its own setting. The size does not grow with the text size.
+The two strength names are spelled this way in Home Assistant. These are inherited CSS variables, so a theme can set them and the value then applies to every icon that does not set its own. Many components do set their own size. To change one icon, use the card’s own setting or the card-mod integration. A `--ha-icon-display` variable sets how the icon is laid out; its default is inline-flex. The size does not grow with the text size.
 
 <h3 id="child-ha-domain-icon"><code>ha-domain-icon</code></h3>
 
-Draws the icon for a domain such as `light` or `climate`, using the integration’s own icon for that domain, its device class and its state. If there is none, it uses a built-in icon for the domain, and then a general default. When asked to, it draws the integration’s brand picture instead, which Home Assistant fetches from the internet. Do not rely on that picture when a dashboard might be used without a connection. The picture has no text alternative of its own, so write the integration’s name beside it.
+Draws the icon for a domain such as `light` or `climate`, using the integration’s own icon for that domain, its device class and its state. If there is none, it uses a built-in icon for the domain, and then a general default. The integration’s brand picture is drawn only when the element is asked to use it and the domain has no built-in icon, before the general default. The browser requests the picture from the Home Assistant address. The picture has an empty text alternative, so write the integration’s name beside it.
 
 <h3 id="child-ha-service-icon"><code>ha-service-icon</code></h3>
 
-Draws the icon for an action, such as `light.turn_on`. It uses the icon the integration gives to that action, then the icon for its domain, then a general default. It appears in the automation and script editor and in action pickers. A dashboard author does not set it.
+Draws the icon for an action, such as `light.turn_on`. It uses the icon the integration gives to that action, then the icon for its domain, then a general default. A dashboard author does not set it.
 
 <h3 id="child-ha-attribute-icon"><code>ha-attribute-icon</code></h3>
 
-Draws the icon for one attribute of an entity, on the attribute rows of the more information dialog. It uses the icon the integration gives to that attribute, and draws nothing if there is none. A dashboard author does not set it.
+Draws the icon for one attribute of an entity. It uses the icon the integration gives to that attribute, and draws nothing if there is none. A dashboard author does not set it.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the size and colour of icons. These keys apply to every icon that does not set its own value:
+
+- `mdc-icon-size` for the size of the square. The default is 24 pixels. The Civica theme does not set it. Many components set their own size, so it will not resize them.
+- `icon-primary-color` and `icon-secondary-color` for the colour of the main and second path. Without them an icon takes the text colour around it. The Civica theme sets neither.
+- `icon-primary-opactity` and `icon-secondary-opactity` for the strength of each path, spelled this way in Home Assistant. The Civica theme sets neither.
+- `ha-icon-display` for how the icon is laid out. The Civica theme does not set it.
+- `state-icon-color`, `state-active-color` and `state-unavailable-color`, which a card or row that colours icons by state reads, such as the tile and the state badge. The Civica theme sets them. The icon elements themselves do not read them. The state badge does not read `state-inactive-color`, so an inactive icon in it takes `state-icon-color`.
+- `ha-picture-border-radius` for the corners of the picture a state badge shows instead of an icon. The Civica theme sets it to `0px`.
+
+A theme cannot change:
+
+- Which icon is drawn. That comes from the card setting, the entity settings, the `icon` attribute and the integration.
+- The name of an icon. The drawing is hidden from assistive technology and a brand picture has an empty text alternative, so write the name or state as text beside it.
+- A prefix other than the four built-in ones. It needs code to register it, or nothing is drawn.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a tile, a state badge and an icon in a Markdown card, and check:
+
+- The five icon variables still apply, including the two strength names with their spelling.
+- The built-in prefixes are still `mdi`, `hass`, `hassio` and `hademo`.
+- The order in which a state icon picks its icon is unchanged.
+- The brand picture is still used only when asked for and still has an empty text alternative.
+- The drawing is still hidden from assistive technology.
+- An inactive icon in a state badge still takes `state-icon-color`.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -147,7 +189,7 @@ Draws the icon for one attribute of an entity, on the attribute rows of the more
 - Icons stay 24 pixels when the text size is raised, unless a card sets a size.
 - Setting `icon:` stops the icon changing with the state.
 - A colour on its own is not a state, so write the state in words.
-- Icons from an integration’s brand service need a connection.
+- A brand picture has an empty text alternative, so the integration’s name must be written beside it.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 

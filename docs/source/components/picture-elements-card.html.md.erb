@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Picture elements card specification: its settings, each element type and the limits of placing items over a picture."
   - date: "2026-11-26"
     description: "Removed entries for elements that Home Assistant does not draw, and described custom elements under their own heading."
-ai_instructions: "Apply to the Home Assistant picture elements card (type picture-elements). The card needs an image source (image, image_entity, camera_image or state_image) and an elements list. Elements are positioned by percentage with a style map. The element types are state-badge, state-icon, state-label, service-button (action-button is the same element), icon, image and conditional, plus custom: elements. Image elements have no alt text setting: the alt text is the entity id, or empty. Never make a picture the only place a reading or an action appears. Put every state and action in a text list as well. Do not claim contrast, focus visibility, accessible names or announcement order for overlays."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the card and its elements, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the state badge colours, border and label size, which icon colour keys apply, the focus fill, the service button text colour and keyboard use, the icon element settings and the hover text. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the Home Assistant picture elements card (type picture-elements). The card needs an image source (image, image_entity, camera_image or state_image) and an elements list. Elements are positioned by percentage with a style map. The element types are state-badge, state-icon, state-label, service-button (action-button is the same element), icon, image and conditional, plus custom: elements. Image elements have no alt text setting: the alt text is the entity id, or empty. Never make a picture the only place a reading or an action appears. Put every state and action in a text list as well. Do not claim contrast, focus visibility, accessible names or announcement order for overlays. State icons, icons and labels have no accessible name, only hover text, and the warning shown for a missing entity has no accessible text. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. The state badge takes its size, text size and colours from the ha-label-badge keys and the label-badge colours; inactive state icons take state-icon-color, not state-inactive-color; the focus fill on state icons, labels, icons and image elements is divider-color in a pill shape and a theme cannot change it. A theme cannot change the 24 pixel routing, the element order or any text alternative."
 ai_related:
   - path: "/home-assistant/pictures-and-embedded-content.html"
     title: "Pictures, rich content and embedded pages"
@@ -64,6 +66,12 @@ component:
         - name: "hui-conditional-element"
           origin: "Lovelace"
           anchor: "child-hui-picture-elements-card--hui-conditional-element"
+  native:
+    tag: hui-picture-elements-card
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-header-color, ha-card-header-font-size, state-icon-color, state-active-color, state-unavailable-color, primary-text-color, divider-color, warning-color, ha-label-badge-size, ha-label-badge-font-size, ha-label-badge-title-font-size, ha-label-badge-border-radius, ha-label-badge-color, ha-label-badge-label-color, label-badge-red, label-badge-blue, ha-button-height, ha-button-border-radius, ha-picture-border-radius]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-picture-elements-card"
     - "hui-state-badge-element"
@@ -149,47 +157,51 @@ Settings:
 
 Taps on a state icon, state badge, icon or state label are passed to the nearest item within 24 pixels, so people can miss slightly and still hit it. That helps people using a pointer only. Keyboard users get the same actions through the focusable item itself.
 
-The card takes its surface from the Civica theme: a square corner, a 1 pixel border, no shadow, `card-background-color` and `divider-color`. `ha-picture-border-radius` is 0. With card-mod you can restyle the card (`ha-card`) and the area holding the elements. This is not set by Civica. The picture elements also take their colours from the theme, as the sections below say.
+The card takes its surface from the Civica theme: a square corner, a 1 pixel border, no shadow, `card-background-color` and `divider-color`. `ha-picture-border-radius` is 0. The picture elements also take their colours from the theme, as the sections below say.
 
 The percentages are measured against the picture, so items move with the picture and not with the text size. Large text or long labels can overlap or run off the picture. The text list under the picture is what keeps the card usable.
 
-Home Assistant shows a warning in place of any item whose entity cannot be found.
+Home Assistant shows a warning in place of any item whose entity cannot be found. The warning is an icon with hover text only, so it has no accessible text.
 
 <h3 id="child-hui-picture-elements-card--hui-state-badge-element"><code>hui-state-badge-element</code></h3>
 
 A small round badge for an entity, with its name beneath (`type: state-badge`). `entity` is required. `name` and `title` change the label and the hover text. `tap_action`, `hold_action` and `double_tap_action` set what it does. Tapping opens More info unless you set another action.
 
-The badge can be reached by keyboard unless you set the tap action to `none`. Its colours come from `label-badge-blue`, `label-badge-green`, `label-badge-grey`, `label-badge-red` and `label-badge-yellow`, and its border from `divider-color`. The label size comes from `ha-font-size-xs`, which the Civica theme sets to 12 pixels, so the label is small. Only card-mod makes it larger.
+The badge can be reached by keyboard unless you set the tap action to `none`. Its colour is `label-badge-red` by default and `label-badge-blue` for a binary sensor. The `label-badge-green` and `label-badge-grey` keys are not used by this badge. When an entity cannot be found, this card shows its own warning icon in place of the badge. The border and the strip behind a short label take the badge colour from `--ha-label-badge-color`, not from `divider-color`. The name is visible text under the badge.
+
+The badge size is `--ha-label-badge-size` (2.5em), the value text size is `--ha-label-badge-font-size` (1.5em) and the name size is `--ha-label-badge-title-font-size` (0.9em). A theme can set all three without card-mod. The Civica theme sets none of them. `ha-font-size-xs`, which the Civica theme sets to 12 pixels, applies only to a value longer than four characters. An unavailable or unknown state shows as the short words “Unavai” and “Unk”.
 
 <h3 id="child-hui-picture-elements-card--hui-state-icon-element"><code>hui-state-icon-element</code></h3>
 
 An icon that follows an entity’s state (`type: state-icon`). `entity` is required. `icon` replaces the default icon, and `state_color` (on by default) lets the icon take its colour from the state. The tap and hold actions open More info by default.
 
-The icon colour comes from `state-icon-color`, `state-active-color`, `state-inactive-color` and `state-unavailable-color`, all set by the Civica theme. When the icon has keyboard focus, Home Assistant fills it with `divider-color`. The Civica theme does not change that, and only card-mod can. An icon has no text, and the hover text from `title` does not replace it for touch or keyboard users. Say the state in the text list too.
+The icon colour follows the state only for entities in the domains that Home Assistant colours by state, such as lights and switches. An active icon uses `state-active-color`, an unavailable one uses `state-unavailable-color`, and an inactive icon, or an entity in any other domain such as a sensor, uses `state-icon-color`. This element does not read `state-inactive-color`. The Civica theme sets all four keys. An entity that has its own picture shows the picture and no icon.
+
+When the icon has focus, Home Assistant fills it with `divider-color` in a pill shape. The rule is `:focus`, so the fill also shows after a mouse click. The state label, icon and image elements use the same fill. A theme cannot change it, and it is a pale cue: `#CECECE` on `#FFFFFF` calculates at 1.57 to 1, and `#50565A` on `#24282B` at 2.0 to 1. An icon has no name. Its hover text is “Tap: Show more info: ” followed by the entity name, then a line starting “Hold:” for the hold action, unless you set `title`, and it does not replace a name for touch or keyboard users. Say the state in the text list too.
 
 <h3 id="child-hui-picture-elements-card--hui-state-label-element"><code>hui-state-label-element</code></h3>
 
 A line of text showing an entity’s state (`type: state-label`). `entity` is required. Set `attribute` to show an attribute instead, and `prefix` and `suffix` to add words before and after. If the attribute is missing, a warning shows in its place.
 
-The label has 8 pixels of padding and does not wrap, so a long label or large text can run off the picture. Its colour is inherited from the card, which means it sits straight on the picture and how readable it is depends on the picture. Choose a plain area of the picture, or list the same readings outside it.
+The label has 8 pixels of padding and does not wrap, so a long label or large text can run off the picture. Its colour is inherited from the card (`primary-text-color`), which means it sits straight on the picture and how readable it is depends on the picture. It is a plain `div` with no role, and it takes focus unless the tap action is `none`. Choose a plain area of the picture, or list the same readings outside it.
 
 <h3 id="child-hui-picture-elements-card--hui-service-button-element"><code>hui-service-button-element</code></h3>
 
 A text button that runs an action (`type: service-button`). `title` is the visible text and the name of the button. `action` is the action to run, for example `light.turn_on`, and `target` and `data` say what to run it on. The card shows an error if there is no action. `service` and `service_data` are older names for `action` and `data`. You can also write `type: action-button`, which is another name for `service-button`.
 
-It is a real button, so a keyboard can reach it and its name is its text. The text colour is `primary-color`, and the button height and corners follow `ha-button-height` (44 pixels in the Civica theme) and `ha-button-border-radius` (0). The button does not support hold or double-tap actions. Give it a clear verb and object, such as “Turn on hall light”.
+A keyboard can reach it, and its name is its text. The button height and corners follow `ha-button-height` (44 pixels in the Civica theme) and `ha-button-border-radius` (0). The element sets `primary-color` as the text colour on the button, but the button label takes its colour from Home Assistant’s own button colour, `--wa-color-on-normal`, which the Civica theme does not set. Do not rely on the theme to set this text colour. After a press, the label is replaced by a success or error icon for 2 seconds. The button does not support hold or double-tap actions. Give it a clear verb and object, such as “Turn on hall light”.
 
 <h3 id="child-hui-picture-elements-card--hui-icon-element"><code>hui-icon-element</code></h3>
 
-A plain icon (`type: icon`). `icon` is required, for example `mdi:alert-circle`. `entity`, `name` and `title` are optional. It does not follow an entity’s state or colour.
+A plain icon (`type: icon`). `icon` is required, for example `mdi:alert-circle`. `entity` and `title` are optional. The element does not read a `name`. It does not follow an entity’s state or colour.
 
-Its tap and hold actions open More info by default, which makes the icon a control that can take focus. For an icon that only decorates, set `tap_action` to `none` and `hold_action` to `none`. An icon with no entity shows no state, so do not use it to show one.
+Its tap and hold actions open More info by default, which makes the icon a control that can take focus. Whether it takes focus depends on the tap action only. For an icon that only decorates, set `tap_action` to `none` and `hold_action` to `none`, because a hold still works as a pointer gesture otherwise. An icon with no entity shows no state, so do not use it to show one.
 
 <h3 id="child-hui-picture-elements-card--hui-image-element"><code>hui-image-element</code></h3>
 
 A picture placed over the main picture (`type: image`), for example a door shown open or closed. It takes the same picture settings as the card: `image`, `image_entity`, `camera_image`, `state_image`, `dark_mode_image`, `filter` and `aspect_ratio`.
 
-An image element has no alt text setting. Its alt text is the entity id when an entity is set, and empty otherwise, and `title` is only hover text. You cannot write a description for it. Describe what the image shows in text outside the picture. With the default tap action it also acts as a button.
+An image element has no alt text setting. Its alt text is the entity id when an entity is set, and empty otherwise, and `title` is only hover text. When only `image_entity` is set, the alt text is empty. You cannot write a description for it. Describe what the image shows in text outside the picture. With the default tap action it also acts as a button, with the role `button` and no name. The `title` is set on a picture that ignores the pointer, so the hover text may not appear.
 
 <h3 id="child-hui-picture-elements-card--hui-conditional-element"><code>hui-conditional-element</code></h3>
 
@@ -202,6 +214,43 @@ When the conditions are false, the items disappear without a message or a placeh
 To use an element from a custom integration, write `type: custom:` followed by its tag name, for example `type: custom:my-element`. Home Assistant loads the element if it is registered and passes it your settings. If it is not registered, the card shows an error. For a tag name with a hyphen, Home Assistant waits a short time for the element to register before it shows the error.
 
 What a custom element does, and whether it can be used with a keyboard, depends on its own code. Civica documents only how it is loaded.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours and sizes of the card and its elements. These keys apply to every picture elements card:
+
+- `ha-card-*` and `ha-card-header-*` keys for the card surface and the header. The Civica theme sets them.
+- `state-active-color`, `state-unavailable-color` and `state-icon-color` for the state icon. The Civica theme sets all three. An inactive icon uses `state-icon-color`.
+- `primary-text-color` for the state label, which inherits it from the card. The Civica theme sets it. No contrast can be promised over a picture.
+- `ha-label-badge-size`, `ha-label-badge-font-size`, `ha-label-badge-title-font-size`, `ha-label-badge-border-radius`, `ha-label-badge-color` and `ha-label-badge-label-color` for the state badge. The Civica theme sets none of them. `label-badge-red` and `-blue` set the colour. The Civica theme sets them.
+- `ha-button-height` and `ha-button-border-radius` for the service button. The Civica theme sets both.
+- `warning-color` for the warning icon, and `ha-picture-border-radius` for the shape of a picture shown in a state icon. The Civica theme sets both.
+
+A theme cannot change:
+
+- The focus fill on state icons, state labels, icons and image elements, which is `divider-color` in a pill shape. `divider-color` is shared with every border and rule.
+- The 24 pixel reach that routes a tap to the nearest item, the order of the items, which follows the YAML, and the hover text.
+- Any text alternative or name. The image element has no alt text setting, and a state icon, icon or state label has no name apart from its hover text. Put the readings in a text list outside the picture.
+- The position and size of an item and of the picture. These are card settings: the `style` map and `aspect_ratio`.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a picture elements card that has each element type, and check:
+
+- The four types routed by the 24 pixel reach are still state icon, state badge, icon and state label.
+- The state badge still takes its colour from `label-badge-red` and `-blue`, and its size from the `ha-label-badge-*` keys.
+- An inactive state icon still takes `state-icon-color`.
+- The focus fill is still `divider-color` and still shows on a click.
+- The image element still has the role `button` and an empty or entity ID alt text.
+- The service button text colour, and whether it still shows a success or error icon after a press.
+- A `custom:` element with a hyphenated tag still waits before showing an error.
+- The conditional element still removes its items without a placeholder.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -228,7 +277,7 @@ Success criteria that apply:
 - 2.1.1 Keyboard: state items can take focus. Hold and double-tap cannot be used with a keyboard alone.
 - 2.5.1 Pointer Gestures: offer every action as a simple tap or in the list.
 - 2.5.8 Target Size (Minimum): measure the icons in your own card.
-- 4.1.2 Name, Role, Value: the state items take focus but have no role, and an icon has no name apart from its hover text. Add the reading in the list.
+- 4.1.2 Name, Role, Value: the state items take focus but have no role, the image element has the role `button` and no name, and an icon has no name apart from its hover text. Add the reading in the list.
 
 <h2 id="examples">Examples</h2>
 

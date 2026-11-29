@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Video and camera stream player specification: the video element, the camera stream players, the live and still camera views and what a dashboard can and cannot control."
   - date: "2026-11-26"
     description: "Described the fallback picture under its own heading."
-ai_instructions: "Apply when a dashboard shows a video or a camera. A Markdown card can hold a video element with a source, but its track element is removed, so captions cannot be added there: give a transcript in text. A camera card shows a live stream without controls and without sound, so offer a still picture view with its time written as text, or open the camera dialog, which has controls. An older kind of live picture is drawn as a plain image inside ha-camera-stream. Never say a stream is live unless it is. Do not quote the contrast or size of the browser’s own video controls."
+  - date: "2026-11-29"
+    description: "Added the override section: the one theme key for the players, what a theme cannot change and what to re-check after a Home Assistant update. Corrected which error messages are in English, what happens 60 seconds after the page is hidden, how the fallback picture streams and how a player chooses a stream. The key listed is the one Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a dashboard shows a video or a camera. A Markdown card can hold a video element with a source, but its track element is removed, so captions cannot be added there: give a transcript in text. A camera card shows a live stream without controls and without sound, so offer a still picture view with its time written as text, or open the camera dialog, which has controls. An older kind of live picture is drawn as a plain image inside ha-camera-stream. Never say a stream is live unless it is. Do not quote the contrast or size of the browser’s own video controls. Text alternative: a video and a live view have no name, no caption track and no label, so write what and where the camera is as text beside it. The fallback picture’s alt text is “Preview of the <name> camera.” in English. Error messages are text in an alert; the HLS player’s are all English except the browser support message, and the WebRTC player’s follow the dashboard language. Override: the only theme key is video-max-height, the key is the one Home Assistant 2026.11.1 reads, and the Civica theme does not set it. A theme cannot change the reconnect dim and spinner, the browser controls, any caption or any error wording."
 ai_related:
   - path: "/components/audio-player.html"
     title: "Audio player"
@@ -67,6 +69,12 @@ component:
     - name: "ha-web-rtc-player"
       origin: "Home Assistant"
       anchor: "child-ha-web-rtc-player"
+  native:
+    tag: ha-camera-stream
+    tier: native-variable
+    keys: [video-max-height]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "video"
     - "ha-camera-stream"
@@ -134,25 +142,57 @@ camera_view: live
 
 With `camera_view: auto`, the card shows a still picture that refreshes. With `live`, it shows the stream.
 
-It picks the best way to stream from what the camera offers, using HLS or WebRTC. If the camera offers neither, or the stream fails, it falls back to a plain refreshing picture, described under “Fallback picture” below. On a card the stream is muted and has no controls. The camera dialog adds controls.
+It picks the best way to stream from what the camera offers. If the camera offers neither HLS nor WebRTC, it uses the fallback picture, described under “Fallback picture” below. If the camera offers both, Home Assistant loads both and shows one. It prefers WebRTC. It shows HLS instead when HLS has video and sound, WebRTC has no sound and the view is not muted. If the stream it tried fails, or both fail, it uses the fallback picture. On a card the stream is muted and has no controls. The camera dialog adds controls.
 
 <h3 id="child-ha-hls-player"><code>ha-hls-player</code></h3>
 
-The part that plays an HLS stream. You cannot place it yourself. It shows an error message when the stream times out, has a network fault or cannot play. Only the timeout and network messages are fixed in English. The message for a stream that cannot play follows the dashboard language. It pauses 60 seconds after the page is hidden and starts again when the page comes back.
+The part that plays an HLS stream. You cannot place it yourself. It shows an error message in an alert when the stream is not available, times out, has a network fault or cannot play. These messages are fixed in English whatever the language of the dashboard, such as “Streaming component is not loaded.”, “Timeout while starting stream”, “Stream network error”, “Error with media stream contents” and “Error playing stream”. Only the message that the browser has no video support follows the dashboard language. The video has no name, caption track or label.
 
-Its height is limited to the screen height minus 97 pixels by default. `--video-max-height` changes this in a theme or with card-mod, which you should test on a real dashboard.
+When the page has been hidden for 60 seconds, the player tears the stream down. It stops the stream and clears the video. It does not pause it. If the person comes back within 60 seconds, nothing happens. If they come back later, the stream starts again. A video in picture-in-picture is left alone. The WebRTC player does the same.
+
+Its height is limited to the screen height minus 97 pixels by default. `--video-max-height` changes this in a theme, because the players read it from the page.
 
 <h3 id="child-ha-web-rtc-player"><code>ha-web-rtc-player</code></h3>
 
-The part that plays a WebRTC stream, which can also carry two-way sound. You cannot place it yourself. While it reconnects it dims the picture and shows a spinner. When WebRTC is not supported, or the stream cannot start, it shows an error message in the language of the dashboard. Using the microphone needs the dashboard to be opened over HTTPS and the person’s permission.
+The part that plays a WebRTC stream, which can also carry two-way sound. You cannot place it yourself. While it reconnects it dims the picture and shows a spinner. When WebRTC is not supported, or the stream cannot start, it shows an error message in an alert, in the language of the dashboard. Using the microphone needs the person’s permission. If they refuse, Home Assistant records the microphone as denied. Any other microphone error shows a message.
 
 It uses the same `--video-max-height` setting as the HLS player.
 
 <h3 id="fallback-picture">Fallback picture</h3>
 
-An older kind of live picture, called MJPEG, is drawn as a plain picture inside `ha-camera-stream`, so it has no player controls and is not a separate part you can find or style. It appears when a camera offers no HLS or WebRTC stream, or when those fail.
+An older kind of live picture, called MJPEG, is drawn as a plain picture inside `ha-camera-stream`, so it has no player controls and is not a separate part you can find or style. It appears when a camera offers no HLS or WebRTC stream, or when those fail. It is a continuous stream from Home Assistant, not a still picture that is fetched again and again. The still view is the one that refreshes, about every 10 seconds.
 
-The picture’s text alternative is “Preview of the” and the camera name, followed by “camera”, in English whatever the language of the dashboard. Say in the card text what and where the camera is, in your own words. If you see a camera that looks live but has no controls, it may be this fallback picture.
+The picture’s text alternative is “Preview of the”, the camera name and “camera.”, in English whatever the language of the dashboard. Say in the card text what and where the camera is, in your own words. If you see a camera that looks live but has no controls, it may be this fallback picture.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the one setting the players read. This key applies to every HLS and WebRTC player:
+
+- `video-max-height` for the tallest a live view can be. The default is the screen height minus 97 pixels. The Civica theme does not set it.
+
+A theme cannot change:
+
+- The dim and the spinner shown while a WebRTC player reconnects.
+- The browser’s own video controls, their size, colour and contrast.
+- Captions, names and any text alternative of a live view, and the wording of the errors. Show a still picture with its time written as text beside it, or open the camera dialog.
+- The look of the error alert. The [Alert and tip callout](alert-and-tip-callout.html) page owns it.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a camera shown as a live view and one shown as a still, and check:
+
+- `--video-max-height` still limits the height of both players.
+- Both players still tear the stream down after 60 seconds hidden.
+- The choice between HLS, WebRTC and the fallback picture follows the same rules.
+- The fallback picture’s text alternative still reads “Preview of the <name> camera.”
+- The HLS error messages are still English, and the WebRTC ones still follow the dashboard language.
+- A card still shows the stream muted and without controls.
+
+If the key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -161,7 +201,8 @@ The picture’s text alternative is “Preview of the” and the camera name, fo
 - A camera card has no pause, stop or volume control, and no captions. For a live camera with sound, open the camera dialog, or show a still picture instead.
 - Captions cannot be added to a video in a Markdown card.
 - A live picture can look like a recording. Say “Live” only when the stream is live.
-- The timeout and network error messages in the HLS player are in English whatever the language of the dashboard.
+- The error messages in the HLS player are in English whatever the language of the dashboard, except the browser support message.
+- A video or a live view has no name, caption or label. The fallback picture’s text alternative is in English.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 

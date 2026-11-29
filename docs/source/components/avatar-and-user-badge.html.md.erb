@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Avatar and user badge specification: the user badge, the person badge, and what the Civica theme changes."
   - date: "2026-11-26"
     description: "Named the person badge as its own entry."
-ai_instructions: "Apply when a screen shows a person as a picture or initials. Home Assistant draws ha-user-badge (for a user, in the sidebar and user lists) and ha-person-badge (for a person, in settings). The badge shows the person’s entity picture, or their initials if there is none. It has no alternative text, so always show the name as visible text beside it. The Civica theme makes the badge square and sets the initials colours. Initials calculate at 13.08 to 1 or more in every theme and mode, but the picture still has no name, so always show the name. Do not claim the picture has alternative text. Photos are personal data."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the badges, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the default shape of the badge, how initials are made and the limitation about dark mode. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a screen shows a person as a picture or initials. Home Assistant draws ha-user-badge (for a user, in the sidebar) and ha-person-badge (for a person). The badge shows the person's entity picture, or their initials if there is none. It has no alternative text, so always show the name as visible text beside it. By default the badge is a rounded square with a 12 pixel radius, not a circle; the Civica theme sets the radius to 0px, so it is square. The Civica theme sets the initials colours. Initials calculate at 13.08 to 1 or more in every theme and mode, but the picture still has no name, so always show the name. Do not claim the picture has alternative text. A theme cannot change the badge size, name or text alternative, and the card-mod settings of a dashboard card do not apply to the sidebar badge. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. Photos are personal data."
 ai_related:
   - path: "/home-assistant/presence-and-privacy.html"
     title: "Presence, people and shared-screen privacy"
@@ -33,6 +35,12 @@ component:
     - name: "ha-user-badge"
       origin: "Home Assistant"
       anchor: "child-ha-user-badge"
+  native:
+    tag: ha-user-badge
+    tier: native-variable
+    keys: [ha-picture-border-radius, light-primary-color, text-light-primary-color, primary-text-color, ha-font-size-s, ha-font-size-m, person-badge-font-size, ha-person-badge-font-size-long]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "ha-person-badge"
     - "ha-user-badge"
@@ -42,7 +50,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-An avatar is a small picture that stands for a person. Home Assistant shows one in the sidebar for the signed-in user, in user lists and in the people settings. When a person has no picture, it shows their initials.
+An avatar is a small picture that stands for a person. Home Assistant shows one in the sidebar for the signed-in user. When a person has no picture, it shows their initials.
 
 This page owns how the badge looks and what the Civica theme changes. What a shared screen may reveal about a person, and how to treat photos, is owned by [Presence, people and shared-screen privacy](../home-assistant/presence-and-privacy.html).
 
@@ -60,32 +68,63 @@ The badge is a 40 pixel tile. It holds either the person’s picture or their in
 
 <h3 id="child-ha-person-badge"><code>ha-person-badge</code></h3>
 
-The person badge is used in the people settings. It looks the same as the user badge, described next, but takes a person instead of a user, and has two extra text size variables: `--person-badge-font-size` and `--ha-person-badge-font-size-long`.
+The person badge looks the same as the user badge, described next, but takes a person instead of a user, and has two extra text size variables: `--person-badge-font-size` and `--ha-person-badge-font-size-long`. The person badge sets a text size for every number of initials, `--person-badge-font-size`, which is `ha-font-size-m` by default. The user badge sets one only for three or more.
 
 <h3 id="child-ha-user-badge"><code>ha-user-badge</code></h3>
 
-Shows a user. It finds the person whose account matches the user. If that person has a picture, the badge shows it, and follows the picture when it changes. If not, it shows the initials of the user’s name. If there is no user, it shows nothing.
+Shows a user. It finds the person whose account matches the user. If that person has a picture, the badge shows it, and follows the picture when it changes. If not, it shows the initials of the user’s name: the first letter of each of the first three words, with the case of the name kept. An empty name gives “?”. If there is no user, it shows nothing.
 
-It has one property, `user`, which Home Assistant sets in its own code. A dashboard author cannot add it to a card, and card-mod cannot reach it, because it is not inside a card. The sidebar and the user picker are where you see it.
+It has one property, `user`, which Home Assistant sets in its own code. A dashboard author cannot add it to a card, and the card-mod settings of a dashboard card do not apply to the sidebar badge, because it is not inside a card. The sidebar is where you see it.
 
 What the theme controls:
 
-- `ha-picture-border-radius`: the corner radius. Home Assistant draws a round badge by default. The Civica theme sets it to 0, so the badge is square.
+- `ha-picture-border-radius`: the corner radius. The default is 12 pixels on a 40 pixel tile, so Home Assistant draws a rounded square, not a circle. The Civica theme sets it to 0, so the badge is square. The key is shared: it also changes the pictures in a state badge and in a badge.
 - `light-primary-color`: the initials background. Civica sets #E8F1F8 in light mode and #D6E5F2 in dark mode.
 - `text-light-primary-color`: the initials colour. Civica sets #0B0C0C in both light and dark mode.
 - `ha-font-size-s`: the text size for three or more initials.
+- `primary-text-color`: the initials colour when `text-light-primary-color` is not set.
 
 Calculated from these theme colours, the initials have a contrast ratio of 15.84 to 1 or more in light mode and 13.08 to 1 or more in dark mode, depending on the theme colour. With the Blue theme they are 17.13 to 1 in light mode and 15.25 to 1 in dark mode. Even so, the initials are only a hint, so keep the name visible.
 
 The picture is drawn as a background, so it has no alternative text and no name that a screen reader can read. The initials are plain text inside the badge. Because Home Assistant gives no way to add a name to the picture, always put the person’s name beside it as text, as the sidebar does.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the shape, colours and text size of the badge. These keys apply to every badge:
+
+- `ha-picture-border-radius` for the corners. The Civica theme sets it to `0px`. It is shared with the pictures in a state badge and in a badge.
+- `light-primary-color` and `text-light-primary-color` for the initials background and colour. The Civica theme sets both.
+- `ha-font-size-s` for three or more initials, and `ha-font-size-m` for the person badge. The Civica theme sets both.
+- `person-badge-font-size` and `ha-person-badge-font-size-long` for the person badge only. The Civica theme sets neither.
+
+A theme cannot change:
+
+- The size of the badge. It is 40 pixels, and 32 pixels in the sidebar, set by Home Assistant.
+- The name or text alternative of the picture. The picture is a background and the initials are plain text, so the name is the text beside the badge.
+- The sidebar badge through the card-mod settings of a dashboard card, because it is inside the sidebar and not inside a card.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open the sidebar in light and dark mode and check:
+
+- The badge is still square with the Civica theme and still 32 pixels in the sidebar.
+- The initials still use `light-primary-color` and `text-light-primary-color`, and still read at 13.08 to 1 or more.
+- Three or more initials still use the smaller text size.
+- The picture still has no text alternative, and the name is still beside the badge.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - The badge follows the person’s picture without extra setup.
 - The initials give a fallback when there is no picture.
 - The picture has no alternative text.
-- A dashboard author cannot place the badge, resize it or add a name to it.
-- The initials in dark mode are hard to read.
+- A dashboard author cannot place the badge.
+- A dashboard author cannot change the badge size or give the picture a name.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
