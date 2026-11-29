@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -17,7 +17,9 @@ updates:
     description: "First published in the Civica design system."
   - date: "2026-11-26"
     description: "Removed an entry that is not a dialog element."
-ai_instructions: "Apply when a task needs the whole of someone’s attention or a consequence needs confirming. Home Assistant dialogs are built from ha-dialog, which wraps a Web Awesome dialog. A dashboard author cannot create a dialog and cannot reach one with card-mod. A theme can set the surface, corners, divider and text colours. Name the action in the title, state the consequence, label the main button with a verb and a noun, and keep Home Assistant’s confirmations for locks and alarms. Do not claim every dialog traps focus or that Escape always closes one. Do not claim a contrast ratio for the backdrop."
+  - date: "2026-11-29"
+    description: "Added the override section: the dialog keys a theme can set, why card-mod is not recommended for dialogs and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply when a task needs the whole of someone’s attention or a consequence needs confirming. Home Assistant dialogs are built from ha-dialog, which wraps a Web Awesome dialog. A dashboard author cannot create a dialog, and card-mod on a card does not reach one; no selector is recorded. A theme can set the surface, corners, divider and text colours. Name the action in the title, state the consequence, label the main button with a verb and a noun, and keep Home Assistant’s confirmations for locks and alarms. Do not claim every dialog traps focus or that Escape always closes one. Do not claim a contrast ratio for the backdrop. Tier: unsupported for card-mod; use theme keys instead. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/components/assist-voice-pipeline-dialog.html"
     title: "Assist / voice pipeline dialog"
@@ -53,6 +55,13 @@ component:
     - name: "dialog-box"
       origin: "Home Assistant"
       anchor: "child-dialog-box"
+  native:
+    tag: ha-dialog
+    tier: unsupported
+    keys: [ha-dialog-surface-background, ha-dialog-border-radius, ha-color-surface-default]
+    scope: none
+    alternative: "Set the dialog theme keys in the theme (surface, corner radius, backdrop and header text). Card-mod cannot be shown to reach a Home Assistant dialog."
+    performance: "No selector is used."
   tags:
     - "dialog"
     - "ha-dialog"
@@ -132,6 +141,34 @@ Home Assistant’s confirmation, alert and prompt dialog. It has a heading, a me
 - The title is a heading and the message is linked as its description.
 
 Wording comes from the part of Home Assistant that opens it. A dashboard author cannot open this dialog from a card.
+
+<h2 id="override">Override</h2>
+
+Use the theme, not card-mod. A dialog opens from the main Home Assistant page, not from a card, so a card’s style does not apply to it, and how far card-mod can reach it has not been checked. This page therefore records no selector.
+
+The dialog reads these keys without setting them again, so a theme value applies:
+
+- `ha-dialog-surface-background` for the surface. The Civica theme sets it, and `ha-color-surface-default` as well.
+- `ha-dialog-border-radius` for the corners. The Civica theme sets it to square. On a narrow or short screen Home Assistant makes a standard dialog square itself.
+- `ha-dialog-header-title-color`, `ha-dialog-header-title-font-size`, `ha-dialog-header-title-line-height` and `ha-dialog-header-title-font-weight` for the title. The Civica theme sets none of them.
+- `ha-dialog-width-sm`, `ha-dialog-width-md`, `ha-dialog-width-lg`, `ha-dialog-width-full`, `ha-dialog-max-width`, `ha-dialog-max-height` and `ha-dialog-min-height` for the size. The Civica theme sets none of them.
+- `ha-dialog-surface-backdrop-filter`, `dialog-box-shadow`, `ha-dialog-scrim-backdrop-filter`, `dialog-backdrop-filter` and `mdc-dialog-scrim-color` for the shadow and the dimmed backdrop. The Civica theme sets none of them.
+
+Two things to know. The more-info dialog is an adaptive dialog, so on a screen 870 pixels wide or less, or 500 pixels tall or less, it becomes a bottom sheet that reads its own keys, such as `ha-bottom-sheet-surface-background`, and a rule written for the dialog does not apply there. And Home Assistant looks inside the more-info dialog’s structure for its own logic, so do not try to hide or move parts of it.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys add no work when a dialog opens or closes. Avoid a script or style that watches for dialogs to appear, because dialogs are added and removed as people open them and every observer runs each time.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page was checked against Home Assistant 2026.11.1 by reading its source. After an update, open a More info dialog on a wide screen and on a narrow one, and check:
+
+- The surface and corners still match your cards.
+- The title colour and size still follow the theme.
+- The dialog still opens at the width you expect.
+
+If a key stops applying, the dialog has probably renamed it. Check the new name before you add anything else.
 
 <h2 id="limits">Advantages and limitations</h2>
 

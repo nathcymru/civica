@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Control circular slider specification: what the dial does, keyboard keys, the theme keys that reach it and what stays as Home Assistant draws it."
-ai_instructions: "Apply to the Home Assistant circular dial (ha-control-circular-slider) used inside the light card and the climate, humidifier and water heater dialogs. It is not a card type and cannot be written in YAML. Always show the value as text next to the dial. The dial colour follows primary-color. The focus cue is a thicker arc, not the Civica focus ring, and the white target dot is fixed by Home Assistant; changing either needs card-mod or custom code. The track colour uses Home Assistant's default and has not been measured. Never say the dial is a native range input."
+  - date: "2026-11-29"
+    description: "Added the override section: what the theme already sets, what card-mod can reach inside the dial, and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply to the Home Assistant circular dial (ha-control-circular-slider) used inside the light card and the climate, humidifier and water heater dialogs. It is not a card type and cannot be written in YAML. Always show the value as text next to the dial. The dial colour follows primary-color. The focus cue is a thicker arc, not the Civica focus ring, and the white target dot is fixed by Home Assistant; changing either needs card-mod or custom code. In the thermostat card the track colour uses Home Assistant's default and has not been measured; in the light card it follows slider-track-color. Never say the dial is a native range input. The dial sits in its own shadow root, so card-mod must name each hop from the card to the dial, and the hosting card re-sets the dial colours, so theme keys cannot change them. Checked against Home Assistant 2026.11.1 by reading its source, not tested live; give no CSS."
 ai_related:
   - path: "/components/sliders.html"
     title: "Control slider"
@@ -34,6 +36,24 @@ component:
     - name: "ha-control-circular-slider"
       origin: "Home Assistant"
       anchor: "child-ha-control-circular-slider"
+  native:
+    tag: ha-control-circular-slider
+    tier: card-mod
+    keys: [primary-color, slider-track-color, primary-text-color, clear-background-color]
+    scope: card-mod-card-yaml
+    shadow_path:
+      - hui-light-card
+      - "$"
+      - ha-card
+      - ha-control-circular-slider
+      - "$"
+      - svg
+    verified:
+      core: "2026.11.1"
+      frontend_commit: "e32bc0696ebefde323f5b791269ad0c57f3f99d9"
+      date: "2026-11-29"
+      method: source
+    performance: "One narrow selector on the dial inside one card; no wildcards."
   tags:
     - "ha-control-circular-slider"
 ---
@@ -76,11 +96,39 @@ Variables in the Civica theme that it reads:
 
 Things that stay as Home Assistant draws them:
 
-- The track uses Home Assistant’s default disabled colour at low opacity. The Civica theme does not set `disabled-color`.
+- In the thermostat card the track uses Home Assistant’s default disabled colour at low opacity, and the Civica theme does not set `disabled-color`. In the [Light card](light-card.html) the track takes `slider-track-color` instead.
 - The handle is white.
 - The focus cue is the arc growing thicker. The Civica focus ring does not apply to it.
 
 Changing the arc thickness, the track or the handle needs the card-mod integration or custom code, so test the exact selector in your own dashboard.
+
+<h2 id="override">Override</h2>
+
+The Civica theme already sets `primary-color`, `slider-track-color`, `primary-text-color` and `clear-background-color`, so the dial picks up the Civica colours through the cards that draw it. It sets none of the dial’s own `control-circular-slider-*` keys. Home Assistant sets those on the dial itself and again in the light card and the thermostat card, so a theme key cannot change them. Change the inputs they read instead: `primary-color` and `slider-track-color` for the [Light card](light-card.html), and, for the [Thermostat card](thermostat-card.html), the card’s state colours described on that page.
+
+Card-mod can reach the parts a theme cannot, such as the arc thickness, the track and the handle. The dial has its own shadow root and offers no named parts, so a card-mod style on the card has to cross each boundary in order: the card, its `ha-card`, the dial, then the `svg` inside it. Each of these cards lists its own path.
+
+What card-mod cannot do safely:
+
+- Recolour the handle with a variable. Home Assistant draws it in a fixed white.
+- Replace the arc colour with a variable. The card sets it again on the dial.
+- Rely on a class that is not always present. The coloured arc, the handle and the current-value mark appear only when the dial needs them, and a disabled dial draws no arc at all.
+
+This page gives no ready-made style. It was checked against Home Assistant 2026.11.1 by reading its source, and it was not tested on a running dashboard.
+
+<h2 id="performance">Performance</h2>
+
+Keep the selector to one dial in one card. The dial redraws its arcs on every value change and moves them with a 300 millisecond transition, so a style that sets `stroke-width` or `transition` on the arc can fight the movement and look jerky. Avoid selectors that match every `svg` or every path on the dashboard, and avoid setting a style on a parent that every card inherits.
+
+<h2 id="after-an-update">After an update</h2>
+
+After you update Home Assistant, open each dashboard with a dial and check:
+
+- The dial still draws in the Civica colours, and the handle is where you expect it.
+- Your style still applies. If the arc, the track or the handle goes back to Home Assistant’s default look, a hop in the path has probably changed name or order.
+- The keyboard still focuses the arc and the focus cue still shows.
+
+Then re-check the path against the owning card page, [Light card](light-card.html) or [Thermostat card](thermostat-card.html), and remove any style that no longer applies.
 
 <h2 id="limits">Advantages and limitations</h2>
 
