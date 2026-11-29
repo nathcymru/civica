@@ -5,15 +5,17 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-29"
+    description: "Corrected the loading and no-data text, the reset zoom control, the keyboard route for zoom, the chart font and the number of chart colours, and added the override section: the theme keys that reach the charts, what a theme cannot restyle and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewrote the page as a specification for the Statistic card, the Statistics graph card and the chart element behind them, and shortened the Energy chart guidance."
   - date: "2026-11-11"
     description: "First published, with guidance for Energy charts."
-ai_instructions: "Apply when a dashboard shows a statistic (type: statistic) or a statistics graph (type: statistics-graph), or when someone asks how Civica treats charts. Statistic card: entity, stat_type (mean, min, max or change) and period are required; say the type and period in words. Statistics graph card: entities, days_to_show, period, stat_types and chart_type; its title is always a first-level heading, and it has no data table. ha-chart-base draws every Home Assistant chart and the legend; the Civica Energy chart presentation applies only inside the Energy panel. Civica gives these two cards theme colours only, with no data table. The statistic card is focusable but has no key handler: do not call it keyboard operable. Use the six chart colours, and keep to five series or fewer so each has its own colour. Do not claim the charts are accessible to screen readers, do not state contrast for series colours, and do not give a version number."
+ai_instructions: "Apply when a dashboard shows a statistic (type: statistic) or a statistics graph (type: statistics-graph), or when someone asks how Civica treats charts. Statistic card: entity, stat_type (mean, min, max or change) and period are required; say the type and period in words. Statistics graph card: entities, days_to_show, period, stat_types and chart_type; its title is always a first-level heading, and it has no data table. ha-chart-base draws every Home Assistant chart and the legend; the Civica Energy chart presentation applies only inside the Energy panel. Civica gives these two cards theme colours only, with no data table. The statistic card is focusable when interactive but has no key handler: do not call it keyboard operable. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. The plot, axes and tooltips are drawn on a canvas, so a theme cannot restyle them; the keys that reach a chart are the numbered series colours (graph-color-N, then color-N), primary-text-color, secondary-text-color, card-background-color, primary-color and ha-font-size-s. The chart font family, line width, bar border and symbol shape are fixed by Home Assistant. Home Assistant reads 54 series colours and the Civica theme sets 24; use only the Civica chart colours and keep to five series or fewer. Do not claim the charts are accessible to screen readers, do not state contrast for series colours."
 ai_related:
   - path: "/components/history-graph-card.html"
     title: "History graph card"
@@ -61,6 +63,12 @@ component:
     - name: "ha-chart-base"
       origin: "Home Assistant"
       anchor: "child-ha-chart-base"
+  native:
+    tag: hui-statistics-graph-card
+    tier: native-variable
+    keys: [ha-card-border-radius, ha-card-border-width, ha-card-box-shadow, ha-card-background, card-background-color, primary-text-color, secondary-text-color, divider-color, primary-color, state-icon-color, ha-font-size-s, ha-font-size-l, ha-font-size-3xl, ha-font-weight-medium, color-1, color-2, color-3, color-4, color-5, color-6, color-7, color-8, color-9, color-10, color-11, color-12, color-13, color-14, color-15, color-16, color-17, color-18, color-19, color-20, color-21, color-22, color-23, color-24]
+    scope: none
+    performance: "Theme keys are CSS variables. The chart reads them when it is set up and again when the theme changes; no selector is added."
   tags:
     - "hui-statistic-card"
     - "hui-statistics-graph-card"
@@ -114,7 +122,7 @@ name: Electricity used this month
 
 **What the Civica theme sets.** Square corners, a 1 pixel border, no shadow, and the theme’s text and icon colours. The name uses 19 pixel type in the secondary text colour. The value is 28 pixels at the standard text size, which is Home Assistant’s default because the theme does not set it.
 
-**Keyboard.** The card can take focus, but nothing in it handles Enter or Space. A click or tap opens more information, and a keyboard user may not get the same result. Do not rely on the card as the only place for a figure. Show the same figure in an Entities card row or as text in a Markdown card.
+**Keyboard.** The card can take focus when it is interactive, but nothing in it handles Enter or Space. A click or tap opens more information, and a keyboard user may not get the same result. Do not rely on the card as the only place for a figure. Show the same figure in an Entities card row or as text in a Markdown card.
 
 **Say what the figure is.** The card does not state the statistic type or period. Put them in the name, for example “Electricity used this month”, rather than leaving them in the configuration.
 
@@ -147,15 +155,13 @@ chart_type: line
 | `logarithmic_scale` | Uses a log scale |
 | `hide_legend`, `expand_legend` | Hide the legend or open it in full |
 
-The card refreshes every 60 minutes, or every five minutes when the period is `5minute`. If the data cannot be fetched, the chart shows no data and no error text.
+The card refreshes every 60 minutes, or every five minutes when the period is `5minute`. While the data loads the chart says “Loading statistics…”, and when there is nothing to chart it says “No statistics found.”
 
 **What the Civica theme sets.** Square corners, a 1 pixel border and no shadow, and the chart colours below.
 
 **Headings.** The title is a first-level heading wherever the card sits. If your dashboard has its own heading order, leave the title off and put a heading in a [Markdown card](markdown-card.html) above the chart.
 
 **No data table.** The native card has no table or text summary. The chart cannot be styled with CSS. The nearest accessible routes are a table written in a Markdown card (see [Data table](table.html)), a [History graph card](history-graph-card.html) and its data, or the View data disclosure in the Energy panel.
-
-**What needs card-mod.** Changing the card’s own text style needs the card-mod integration. The chart itself is drawn on a canvas and cannot be restyled with it.
 
 <h3 id="child-ha-chart-base"><code>ha-chart-base</code></h3>
 
@@ -164,23 +170,58 @@ The element that draws Home Assistant’s charts: statistics, history, Energy an
 **What it adds.**
 
 - A legend of real buttons: one that switches a series on or off, with a pressed state, and one that carries the series name.
-- A “Reset zoom” button after zooming.
-- A zoom slider on charts that allow it, and `--chart-max-height` for the maximum height, which is 350 pixels unless a theme sets it. The Civica theme does not.
+- A “Reset zoom” control after zooming. Without the zoom slider it is an icon button with a title and no label; with the slider it has a label.
+- A zoom slider on charts that allow it, which people can move with the arrow keys, Home and End once it appears. Zooming in starts with a pointer, a double click or the mouse wheel, so a keyboard user cannot start it.
+- `--chart-max-height` for the maximum height, which is 350 pixels unless a theme sets it. The Civica theme does not.
 - For bar, line, pie and scatter charts with at least two points, a keyboard route through the values labelled “Chart”. It loads when the chart first takes keyboard focus, not when a pointer does, and speaks in German, English, Spanish, French, Hmong and Italian, falling back to English. Charts of other kinds, such as timelines, sankey and network charts, have no such route and no label.
-- A busy state while data loads.
 
-**Colours.** Series take their colours from the theme’s chart colours in order. The Civica theme sets them, and some series share a colour, so a chart with many series cannot rely on colour alone. Name every series in the legend. The chart colours, and how they change in dark mode, are listed in [Chart colours](../styles/chart-colour.html).
+**Colours.** Series take their colours in order from numbered theme colours. Home Assistant reads 54 of them, `graph-color-1` onwards and then `color-1` onwards. The Civica theme sets `color-1` to `color-24`, so from the 25th series Home Assistant’s own colours apply. Some series share a colour, so a chart with many series cannot rely on colour alone. Name every series in the legend. The chart colours, and how they change in dark mode, are listed in [Chart colours](../styles/chart-colour.html).
 
 <h2 id="energy-panel-charts">Energy panel charts</h2>
 
 Inside the Energy panel, Civica’s presentation goes further than the theme. It applies to seven chart cards: power sources, energy usage, solar, gas, water, devices and device details. It changes only the line and bar series of those charts.
 
 - **View data.** A disclosure after each chart holds a captioned table of every value supplied to the chart, including series hidden through the legend. Missing values show as missing, not as zero, and a value with no unit shows “Not supplied”. It pages at 100 rows with Previous and Next buttons and a count such as “Rows 1 to 100 of 250”.
-- **Lines and columns.** Lines are 1.5 pixels wide. The plot is at least 280 pixels high. Columns are at most 75 pixels wide, or 55 pixels on narrow charts.
+- **Lines and columns.** The plot is at least 280 pixels high. Columns are at most 75 pixels wide, or 55 pixels on narrow charts.
 - **Legend.** It sits above the plot, and Home Assistant’s buttons to switch series on and off stay.
 - **Reversible.** Choosing a theme that is not Civica removes the added presentation. Charts it cannot restyle stay as Home Assistant draws them.
 
 The Statistic card, the Statistics graph card, History charts and third-party charts are not covered. They keep Home Assistant’s drawing, with the theme colours, and have no View data table. See [Energy and history](../patterns/energy.html) and [Compatibility and limits](../get-started/compatibility.html), and [Install Civica](../get-started/install.html) for adding the companion.
+
+<h2 id="override">Override</h2>
+
+A theme reaches the text and the series colours of a chart, but not its drawing. Home Assistant draws the plot, the axes, the lines and bars, and the tooltips on a canvas, so a theme cannot restyle them. These keys do reach the cards and charts:
+
+- `color-1` to `color-24` for the series colours, which the Civica theme sets. `graph-color-1` onwards take priority when set, and the Civica theme sets none of them. Home Assistant reads 54 colours in all.
+- `primary-text-color` and `secondary-text-color` for the chart text. `card-background-color` or `ha-card-background` for the chart background.
+- `primary-color` for the focus ring and the control buttons on a chart, `divider-color` for the border of those buttons, and `ha-font-size-s` for the legend text.
+- For the Statistic card, `ha-font-size-3xl` for the value, which the Civica theme does not set so it stays at Home Assistant’s 28 pixels, and `ha-font-size-l` and `ha-font-weight-medium` for the name and the unit. `state-icon-color` colours the icon.
+- `ha-card-*` keys for the card surface. The Civica theme sets them.
+
+A theme cannot change these:
+
+- The plot, the axes, the tooltips and the text drawn inside the plot.
+- The chart font. It is fixed by Home Assistant, so the Civica font does not reach chart text.
+- The line width, which is 1.5 pixels, the bar border, and the shape of the symbols on a line.
+- The title of a Statistics graph card, which is always a first-level heading.
+- The focus cue of a Statistic card. No theme key sets it: the card removes its own outline and takes focus only when it is interactive.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables. The chart reads them when it is set up and again when the theme changes; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a dashboard with a Statistic card and a Statistics graph card with more than five series, and check:
+
+- The series still take `color-1` onwards in order, and the 25th series still uses Home Assistant’s default.
+- The chart text still follows the primary and secondary text colours.
+- The chart font is still fixed, and lines are still 1.5 pixels wide.
+- The loading and no-data texts are still “Loading statistics…” and “No statistics found.”
+- The zoom slider still works with the arrow keys, Home and End.
+- The Statistic card is still a tab stop only when it is interactive.
+
+If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -189,12 +230,12 @@ The Statistic card, the Statistics graph card, History charts and third-party ch
 - Neither card has a data table, and the Statistic card has no keyboard activation.
 - The Statistics graph title is always a first-level heading.
 - Charts need a text route for the same information. Hover text is extra and not enough alone.
-- Failures to load are silent in the Statistics graph card.
-- Zoom and roam are pointer gestures, and a keyboard route for them is not guaranteed.
+- When there is nothing to chart, the Statistics graph card says only “No statistics found.”
+- Zooming in and roaming start with a pointer gesture. A keyboard user can move the zoom slider only after someone has zoomed in.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
-State the quantity, the unit, the kind of statistic (mean, minimum, maximum or change) and the period, in words. Keep power and energy on separate charts. Say plainly when there is no data. Keep to five series or fewer and give a text route to the values, such as a table. Do not draw a conclusion, such as a saving, that the data does not show. Use the six chart colours and no others.
+State the quantity, the unit, the kind of statistic (mean, minimum, maximum or change) and the period, in words. Keep power and energy on separate charts. Say plainly when there is no data. Keep to five series or fewer and give a text route to the values, such as a table. Do not draw a conclusion, such as a saving, that the data does not show. Use only the Civica chart colours.
 
 Success criteria that apply:
 
