@@ -31,10 +31,10 @@ Load only the files for your task. Component pages are resolved with `docs/sourc
 | Task | Read, in order |
 | --- | --- |
 | Build or change the theme | `design-contract.json`, `design-system/palettes.json`, `docs/source/styles/colour.html.md.erb`, the typography and structure index pages, `themes/civica.yaml` |
-| Override a native element (Layer 2) | the element's owning component page, `design-system/upstream-sources.json`, `docs/ai/definition-of-done.md` |
-| Build a custom card or primitive (Layer 3) | `card/src/styles.ts`, the token pages above, the writing guide, `docs/data/ha-terminology.json`, `docs/ai/definition-of-done.md` |
-| Write any text a user can see | `docs/source/content/index.html.md.erb`, `writing-guidelines/states-and-errors`, `writing-guidelines/numbers-measurements-dates-time`, both A to Z pages, `docs/data/ha-terminology.json` |
-| Write or change a pattern | the pattern page, the component pages it uses, the writing guide |
+| Override a native element (Layer 2) | the element's owning component page, `docs/ai/templates/layer-2-native-element.md`, `design-system/upstream-sources.json`, `docs/ai/definition-of-done.md` |
+| Build a custom card or primitive (Layer 3) | `docs/ai/templates/layer-3-custom-card.md`, `card/src/styles.ts`, the token pages above, the writing guide, `docs/data/ha-terminology.json`, `docs/ai/definition-of-done.md` |
+| Write any text a user can see | `docs/source/content/index.html.md.erb`, `writing-guidelines/states-and-errors`, `writing-guidelines/numbers-measurements-dates-time`, both A to Z pages, `docs/data/ha-terminology.json`, `docs/ai/templates/lexicon-entry.md` |
+| Write or change a pattern | `docs/ai/templates/pattern.md`, the pattern page, the component pages it uses, the writing guide |
 | Write or rewrite a docs page | the `civica-docforge` skill and the agent order above |
 | Repair after a Home Assistant update | `design-system/upstream-sources.json`, the affected component pages, `docs/ai/definition-of-done.md` |
 
