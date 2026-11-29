@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -17,7 +17,9 @@ updates:
     description: "Added images guidance and 2 Home Assistant reference examples."
   - date: "2026-11-26"
     description: "Named the picture component by its element, hui-image."
-ai_instructions: "Apply when a page or dashboard shows a picture. Use the picture card (type: picture), picture entity card (type: picture-entity) or picture glance card (type: picture-glance) for pictures on a dashboard, and name both the YAML type and the element. Always write the name, state and any alert as text, never only on the picture. Say that the entity picture’s footer text and the glance icons sit over an arbitrary picture, so no contrast can be promised. Say that hui-image gives the raw entity ID as the picture’s alt text. For camera stills, say that hui-image fetches them and there is nothing to configure. This page owns img, picture, map and area and the three picture cards; source belongs to the Audio player page. Quote a contrast ratio only as calculated from theme colours."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the picture cards, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the picture text alternative, the grey look of an off entity, the focus ring and role of each card, and what a Markdown card keeps of your HTML. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a page or dashboard shows a picture. Use the picture card (type: picture), picture entity card (type: picture-entity) or picture glance card (type: picture-glance) for pictures on a dashboard, and name both the YAML type and the element. Always write the name, state and any alert as text, never only on the picture. Say that the entity picture's footer text and the glance icons sit over an arbitrary picture, so no contrast can be promised. Text alternative: the picture card uses alt_text, then the entity name, then no alt at all; the picture entity card gives the entity ID as alt text; the picture glance card gives the entity ID only when state_image is set and an empty alt otherwise; neither has an alt_text key; a glance icon button has a title and no accessible name. For camera stills, say that hui-image fetches them and there is nothing to configure. This page owns img, picture, map and area and the three picture cards; source belongs to the Audio player page. Quote a contrast ratio only as calculated from theme colours. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. A theme sets the bar and icon colours for all three cards together, and cannot change the icon button size, the grey look of an off entity, the broken-picture box or any text alternative. The Civica focus ring reaches only the picture card; the entity and glance cards focus a picture area inside the card and have no focus style of their own."
 ai_related:
   - path: "/home-assistant/pictures-and-embedded-content.html"
     title: "Pictures, rich content and embedded pages"
@@ -71,6 +73,12 @@ component:
     - name: "hui-image"
       origin: "Home Assistant"
       anchor: "child-hui-image"
+  native:
+    tag: hui-image
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-picture-card-background-color, ha-picture-card-text-color, ha-picture-icon-button-color, ha-picture-icon-button-on-color, ha-font-size-l, ha-font-size-s, ha-font-weight-medium, ha-line-height-expanded]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "img"
     - "picture"
@@ -122,6 +130,8 @@ Shows one picture. It has no closing tag.
 - `srcset` and `sizes` offer files of different sizes. `loading="lazy"` waits until the picture is near the screen.
 - `usemap` connects the picture to a `<map>`.
 
+In a Markdown card, Home Assistant keeps only `src`, `alt`, `title`, `width`, `height` and `loading` on an `<img>`. It removes `srcset`, `sizes` and `usemap`, and it removes `<map>`, so an image map does not survive there. It keeps `<picture>` and `<source>` with their `srcset`, `sizes`, `media` and `type`.
+
 Write `alt` to say what the picture tells the reader. If the picture is decoration next to words that say the same thing, use `alt=""` so assistive technology skips it. Never leave `alt` out, because a screen reader may then read the file name. Give a complex diagram a longer description beside it. Make the picture fit its container with `max-width: 100%; height: auto`.
 
 ```html
@@ -165,7 +175,7 @@ Set `alt_text` every time. If you leave it out, the picture takes the entity’s
 
 **What the Civica theme sets.** The card border, square corners, no shadow and card background. The picture itself is not rounded.
 
-**What needs card-mod.** The Civica focus ring on a focusable card is set in the theme’s card-mod settings, so it needs the card-mod integration. Without it the card is focusable, but do not rely on a visible ring.
+**Focus.** The card itself takes focus when it has a tap action or `image_entity` is set, and Enter and Space run the action. It has no role. The Civica focus ring is set in the theme’s card-mod settings, so it needs the card-mod integration. Without it the card is focusable, but do not rely on a visible ring.
 
 <h3 id="child-hui-picture-entity-card"><code>hui-picture-entity-card</code></h3>
 
@@ -178,12 +188,16 @@ The picture entity card, `type: picture-entity`. It shows a picture for an entit
 | `camera_image`, `camera_view` | Show a camera. `auto` shows a still, `live` shows the stream |
 | `state_image` | A different picture for each state |
 | `show_name`, `show_state` | Both default to on |
+| `name` | A name to show instead of the entity name |
+| `show_entity_picture` | Use the entity’s own picture |
+| `state_filter` | A picture filter for each state |
 | `aspect_ratio`, `fit_mode` | The shape, and `cover`, `contain` or `fill` |
+| `theme` | A theme for this card only |
 | `tap_action`, `hold_action`, `double_tap_action` | The tap default is more information |
 
-The bar text is cut off with an ellipsis when it is too long, so a long name is lost. The bar colour is `--ha-picture-card-background-color` (default a 30% black) and the text colour is `--ha-picture-card-text-color` (default white). Civica does not set either, so Home Assistant’s defaults apply. White text over a photo has no contrast you can know in advance, because it depends on the photo. To be safe, write the name and state in a normal card beside or below the picture, and use the bar only as a second copy.
+The bar text is cut off with an ellipsis when it is too long, so a long name is lost. The bar shows the state in the dashboard language, not the raw state value. The bar colour is `--ha-picture-card-background-color` (default a 30% black) and the text colour is `--ha-picture-card-text-color` (default white). Civica does not set either, so Home Assistant’s defaults apply. White text over a photo has no contrast you can know in advance, because it depends on the photo. To be safe, write the name and state in a normal card beside or below the picture, and use the bar only as a second copy.
 
-When the card has a tap action, its picture area can be focused with the keyboard. Do not tell people it is a button.
+When the card has a tap action, its picture area can be focused with the keyboard, and Enter and Space run the action. The card element itself is not the focus target. Home Assistant gives the picture area the role `0`, which is not a role that exists, so a screen reader announces no role. Do not tell people it is a button. The card has no focus style of its own, and the Civica focus ring is written for the card element, so it does not appear here.
 
 <h3 id="child-hui-picture-glance-card"><code>hui-picture-glance-card</code></h3>
 
@@ -194,30 +208,75 @@ The picture glance card, `type: picture-glance`. It shows a picture with a bar o
 | `entities` | The entities to show as icons. Required. Each can have `name`, `icon`, `show_state` and its own actions |
 | `title` | A title in the bar |
 | `image`, `image_entity`, `camera_image`, `camera_view` | The picture source. One is required |
-| `state_image`, `aspect_ratio`, `fit_mode` | As for the picture entity card |
+| `entity` | The entity the picture is for. Required with `state_image` |
+| `state_image`, `state_filter`, `aspect_ratio`, `fit_mode` | As for the picture entity card |
+| `force_dialog` | Open more information on a tap, even for a light or a fan |
+| `theme` | A theme for this card only |
 | `show_state` | Show each state as text under its icon |
 | `tap_action`, `hold_action`, `double_tap_action` | What the picture does |
 
-Entities such as lights and fans toggle with a tap. Other entities open more information. A hold opens more information.
+Entities in the toggle domains (`fan`, `input_boolean`, `light`, `switch`, `group`, `automation`, `humidifier` and `valve`) toggle with a tap, unless `force_dialog` is set. Other entities open more information. A hold opens more information.
 
-Each icon is a button 40 pixels square. That is above the 24 pixel minimum of WCAG 2.5.8, but below Civica’s 44 pixel target, and the theme cannot change it. The icon button has only a `title` of the name and state, so do not rely on it as a name that a screen reader will say. The state text under the icon is shown only when `show_state` is on, and it is cut off when it is long. The icon colours are `--ha-picture-icon-button-color` (grey when off) and `--ha-picture-icon-button-on-color` (white when on). Civica sets neither, and the contrast of a grey or white icon on a photo cannot be known.
+The picture area takes focus when it has a tap action, with the role `button`. Each icon is also a button of its own, 40 pixels square, and is a tab stop unless its tap action is `none`. The row of icons is outside the picture area, so it is not part of the picture’s tap area. The size is above the 24 pixel minimum of WCAG 2.5.8, but below Civica’s 44 pixel target, and the theme cannot change it. The icon button has only a `title` of the name and state, in the form “name : state”, and no label, so a screen reader may say nothing for it. Write the name and state as text elsewhere. The card has no focus style of its own, and the Civica focus ring is written for the card element, so it does not appear on the picture area. The state text under the icon is shown only when `show_state` is on, and it is cut off when it is long. The icon colours are `--ha-picture-icon-button-color` (grey when off) and `--ha-picture-icon-button-on-color` (white when on). Civica sets neither, and the contrast of a grey or white icon on a photo cannot be known.
 
 For a sensible dashboard, give the room’s readings and controls in an ordinary card with text, and keep the glance card as a shortcut.
 
 <h3 id="child-hui-image"><code>hui-image</code></h3>
 
-The picture entity and picture glance cards both draw their picture with the Home Assistant picture image component, `hui-image`. It sets the picture’s `alt` to the raw entity ID, for example `camera.porch`, which is not a description. If the picture fails to load, it shows a grey box with a small broken-picture symbol and no words. While a picture loads it shows a spinner. When the entity is off or unavailable and a fallback picture is used, it turns the picture grey.
+The picture entity and picture glance cards both draw their picture with the Home Assistant picture image component, `hui-image`. Its text alternative is the raw entity ID when the card passes it an entity, for example `camera.porch`, which is not a description, and an empty string otherwise. The picture entity card always passes its entity. The picture glance card passes one only when `state_image` is set, so a glance card with `image`, `image_entity` or `camera_image` has an empty text alternative. If the picture fails to load, it shows a grey box with a small broken-picture symbol and no words. While a picture loads it shows a spinner.
+
+When an entity is set and the picture has no `filter` or `state_filter`, `hui-image` turns the picture grey if the entity cannot be found or its state is `off`, `closed` or `locked`. This applies to an ordinary `image:` picture as well as to a fallback, whenever no `state_image` is set or it has no entry for that state. An unavailable entity is not turned grey by this rule.
 
 Home Assistant fetches a camera still through the same component; there is nothing to configure.
 
 In a picture entity or picture glance card, a camera still refreshes about every 10 seconds, and only while the card is on the screen. Nothing on a dashboard lets you change that rate. For a live view, see [Cameras, streams and snapshots](../home-assistant/cameras.html).
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the three picture cards. These keys apply to every picture card, and a value in the theme applies to all of them:
+
+- `ha-card-*` keys for the card surface, border and square corners. The Civica theme sets them. The picture itself is not rounded.
+- `ha-picture-card-background-color` and `ha-picture-card-text-color` for the bar of the picture entity card and the picture glance card. The defaults are a 30% black and white. The Civica theme sets neither. One value applies to both cards, and no contrast can be promised over a photo.
+- `ha-picture-icon-button-color` and `ha-picture-icon-button-on-color` for the glance icons when off and on. The defaults are grey and white. The Civica theme sets neither. Grey `#a9a9a9` on white calculates at 2.35 to 1, but the real background is the picture.
+- `ha-font-size-l` for the title in the glance card and the name and state in the entity card, and `ha-font-size-s` for the state text under a glance icon. The Civica theme sets both. The glance title also reads `ha-line-height-expanded` and `ha-font-weight-medium`. The entity card bar has a fixed line height of 16 pixels, so large text can be clipped.
+
+A theme cannot change:
+
+- The 40 pixel size of the glance icon buttons. The card sets it on the button itself.
+- The width of the state text under a glance icon, which is cut off at 40 pixels.
+- The grey look of an off entity. The card options `state_filter` and `state_image` change it, but they are card settings, not theme settings.
+- The broken-picture box, which is grey with a fixed symbol.
+- Any text alternative. The picture entity and glance cards offer no `alt_text` key, and a glance icon button has a `title` and no label. Put the name, state and alert in a card with text beside the picture.
+- The bar of the glance card. It sits outside the picture area, so its icons and title are not part of the picture’s tap area.
+
+The Civica focus ring is written for the card element. The picture card is the only one of the three whose card element takes focus, so it is the only one that the ring reaches. The picture entity and glance cards focus a picture area inside the card.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the cards read; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a picture card, a picture entity card and a picture glance card, and check:
+
+- The text alternative is still `alt_text`, then the entity name, for the picture card, and still the entity ID or empty for the other two.
+- An off entity with a plain `image:` is still turned grey, and an unavailable one is not.
+- The picture entity card’s picture area still has the role `0`, and the glance card’s still has the role `button`.
+- The four `ha-picture-*` bar and icon keys still apply.
+- The glance icon buttons are still 40 pixels square and still have a `title` and no label.
+- The toggle domains for the glance card are unchanged.
+- A camera still still refreshes about every 10 seconds while on screen.
+- Which card takes focus: the picture card element, or the picture area inside the other two.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - The picture cards need no extra module and work with the keyboard.
 - The bar over the picture is drawn by Home Assistant. Its text and icon contrast depends on the picture, which Civica cannot control.
 - The picture entity and glance cards cut off long text in the bar.
-- A picture’s `alt` is the entity ID unless the card sets a text alternative, and the picture entity and glance cards offer no `alt_text` key.
+- The picture entity and glance cards offer no `alt_text` key. Their picture’s `alt` is the entity ID, or empty on a glance card with no `state_image`.
+- The picture entity and glance cards have no focus style, and the Civica focus ring does not reach them.
 - Hold and double-tap actions are often missed. Never make them the only way to reach something.
 - Image maps do not resize with the picture, and a dashboard cannot write one.
 
@@ -232,7 +291,7 @@ Success criteria that apply:
 - 1.4.4 Resize Text, 1.4.10 Reflow and 1.4.12 Text Spacing: text in the bar is cut off, not wrapped.
 - 2.1.1 Keyboard, 2.4.7 Focus Visible and 2.4.11 Focus Not Obscured (Minimum): check the focus cue on your dashboard.
 - 2.5.1 Pointer Gestures and 2.5.8 Target Size (Minimum): offer a tap route as well as hold and double-tap.
-- 4.1.2 Name, Role, Value: the glance icons have a `title` only, and the picture’s default `alt` can be an entity ID.
+- 4.1.2 Name, Role, Value: the glance icons have a `title` only, the picture entity card’s picture area has an invalid role, and the picture’s default `alt` is an entity ID or empty.
 
 Say what the picture is for, and keep one idea to a card.
 
