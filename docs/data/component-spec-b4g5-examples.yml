@@ -7,10 +7,10 @@ examples:
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-todo-title"><div class="civica-card-demo__body">
       <h2 id="spec-todo-title" style="font-size:1.375rem;margin:0 0 12px">Weekend shopping</h2>
-      <p style="display:flex;gap:8px;margin:0 0 16px"><input type="text" aria-label="Add item" placeholder="Add item" style="flex:1;min-width:0;min-height:44px;padding:0 8px;border:2px solid #6f777b;font:inherit"><button type="button" style="min-height:44px;padding:0 16px;font:inherit">Add</button></p>
+      <p style="display:flex;gap:8px;margin:0 0 16px"><input type="text" aria-label="Add item" placeholder="Add item" style="flex:1;min-width:0;min-height:44px;padding:0 8px;border:2px solid #6f777b;font:inherit"><button type="button" style="min-height:44px;padding:0 16px;font:inherit;display:inline-flex;align-items:center;gap:8px">[[mdi:plus 24]]Add</button></p>
       <h3 style="font-size:1rem;margin:0 0 8px">Active</h3>
       <ul style="list-style:none;margin:0 0 16px;padding:0">
-      <li style="padding:8px 0;border-bottom:1px solid #cecece"><label style="display:flex;gap:12px;align-items:flex-start"><input type="checkbox" style="width:24px;height:24px;margin:0;flex:none"><span>Milk<br><span style="color:#484949;font-size:.875rem">🕐 Today</span></span></label></li>
+      <li style="padding:8px 0;border-bottom:1px solid #cecece"><label style="display:flex;gap:12px;align-items:flex-start"><input type="checkbox" style="width:24px;height:24px;margin:0;flex:none"><span>Milk<br><span style="color:#484949;font-size:.875rem;display:inline-flex;align-items:center;gap:8px">[[mdi:clock-outline 16 inactive]]Today</span></span></label></li>
       <li style="padding:8px 0"><label style="display:flex;gap:12px;align-items:flex-start"><input type="checkbox" style="width:24px;height:24px;margin:0;flex:none"><span>Light bulbs for the hall<br><span style="color:#484949;font-size:.875rem">Check the bulb type in the hall light first.</span></span></label></li>
       </ul>
       <h3 style="font-size:1rem;margin:0 0 8px;padding-top:12px;border-top:1px solid #cecece">Completed</h3>
@@ -84,19 +84,20 @@ examples:
       </section>
   spec-weather-written-forecast:
     title: A written forecast to sit beside a weather forecast card
-    description: "A card for a Markdown card or Entities card placed next to a weather forecast card. It writes out the current condition and temperature, then each of the next three days with its condition, high and low in degrees Celsius. The real forecast card shows each day’s condition as an icon only, which is why the words are repeated here."
+    description: "A card for a Markdown card or Entities card placed next to a weather forecast card. It writes out the current condition and temperature, then each of the next three days with its condition, high and low in degrees Celsius. Each condition has an icon and its name in words."
     height: 520
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-wx-title"><div class="civica-card-demo__body">
       <h2 id="spec-wx-title" style="font-size:1.375rem;margin:0 0 8px">Weather at home</h2>
-      <p style="margin:0 0 4px"><strong class="civica-card-demo__metric">9°C</strong> Partly cloudy</p>
+      <p style="margin:0 0 4px"><span style="display:inline-flex;align-items:center;gap:8px">[[mdi:weather-partly-cloudy 32 inactive]]<strong class="civica-card-demo__metric">9°C</strong> Partly cloudy</span></p>
       <p style="margin:0 0 16px;color:#484949">Humidity 63%. Observed at 09:30 on 26 November 2026.</p>
-      <table style="border-collapse:collapse;width:100%">
-      <caption style="text-align:left;font-weight:700;padding-bottom:8px">Forecast for the next three days</caption>
+      <div style="overflow-x:auto" tabindex="0" role="region" aria-labelledby="spec-wx-forecast">
+      <table style="border-collapse:collapse;width:100%;min-width:20rem">
+      <caption id="spec-wx-forecast" style="text-align:left;font-weight:700;padding-bottom:8px">Forecast for the next three days</caption>
       <thead><tr><th scope="col" style="text-align:left;border-bottom:2px solid #0b0c0c;padding:6px 8px 6px 0">Day</th><th scope="col" style="text-align:left;border-bottom:2px solid #0b0c0c;padding:6px 8px 6px 0">Condition</th><th scope="col" style="text-align:left;border-bottom:2px solid #0b0c0c;padding:6px 8px 6px 0">High</th><th scope="col" style="text-align:left;border-bottom:2px solid #0b0c0c;padding:6px 0">Low</th></tr></thead>
       <tbody>
-      <tr><th scope="row" style="text-align:left;font-weight:400;border-bottom:1px solid #cecece;padding:6px 8px 6px 0">Friday</th><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0">Light rain</td><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0">10°C</td><td style="border-bottom:1px solid #cecece;padding:6px 0">5°C</td></tr>
-      <tr><th scope="row" style="text-align:left;font-weight:400;border-bottom:1px solid #cecece;padding:6px 8px 6px 0">Saturday</th><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0">Cloudy</td><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0">8°C</td><td style="border-bottom:1px solid #cecece;padding:6px 0">3°C</td></tr>
-      <tr><th scope="row" style="text-align:left;font-weight:400;padding:6px 8px 6px 0">Sunday</th><td style="padding:6px 8px 6px 0">Sunny</td><td style="padding:6px 8px 6px 0">7°C</td><td style="padding:6px 0">1°C</td></tr>
-      </tbody></table>
+      <tr><th scope="row" style="text-align:left;font-weight:400;border-bottom:1px solid #cecece;padding:6px 8px 6px 0">Friday</th><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0"><span style="display:inline-flex;align-items:center;gap:8px">[[mdi:weather-rainy 24 active]]Light rain</span></td><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0">10°C</td><td style="border-bottom:1px solid #cecece;padding:6px 0">5°C</td></tr>
+      <tr><th scope="row" style="text-align:left;font-weight:400;border-bottom:1px solid #cecece;padding:6px 8px 6px 0">Saturday</th><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0"><span style="display:inline-flex;align-items:center;gap:8px">[[mdi:weather-cloudy 24 inactive]]Cloudy</span></td><td style="border-bottom:1px solid #cecece;padding:6px 8px 6px 0">8°C</td><td style="border-bottom:1px solid #cecece;padding:6px 0">3°C</td></tr>
+      <tr><th scope="row" style="text-align:left;font-weight:400;padding:6px 8px 6px 0">Sunday</th><td style="padding:6px 8px 6px 0"><span style="display:inline-flex;align-items:center;gap:8px">[[mdi:weather-sunny 24 warning]]Sunny</span></td><td style="padding:6px 8px 6px 0">7°C</td><td style="padding:6px 0">1°C</td></tr>
+      </tbody></table></div>
       </div></article>
