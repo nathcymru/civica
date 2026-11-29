@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Entity card specification: its settings, the theme keys that reach it and what stays as Home Assistant draws it."
-ai_instructions: "Apply when a dashboard shows one entity as a small card (type entity). The card needs an entity. It shows the name, an icon and the state with its unit, and opens More info when selected unless tap_action says otherwise. The icon colour follows the state and is set by Home Assistant, so write the state in words as well. Do not rely on the icon colour. Say that the Civica focus ring needs the card-mod integration: the card draws its own border and 1 pixel state-colour shadow on focus, and the Civica rule adds a 3 pixel outline and a 3 pixel #FFDD00 shadow. Do not claim contrast, focus appearance or screen-reader announcements for the card."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the entity card, what a theme cannot change, what needs card-mod and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply when a dashboard shows one entity as a small card (type entity). The card needs an entity. It shows the name, an icon and the state with its unit, and opens More info when selected unless tap_action says otherwise. The icon colour follows the state and is set by Home Assistant, so write the state in words as well. Do not rely on the icon colour. Say that the Civica focus ring needs the card-mod integration: the card draws its own border and 1 pixel state-colour shadow on focus, and the Civica rule adds a 3 pixel outline and a 3 pixel #FFDD00 shadow. Do not claim contrast, focus appearance or screen-reader announcements for the card. Tier: theme keys only. By default only a light icon is tinted by state; every other entity uses the state-icon-color key unless color or state_color is set. The card sets its own state colour and, for an inactive icon, uses state-icon-color rather than state-inactive-color. The paddings, line heights and footer layout are fixed, and changing them needs the card-mod integration. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/components/cards.html"
     title: "Card (base surface)"
@@ -34,6 +36,12 @@ component:
     - name: "hui-entity-card"
       origin: "Lovelace"
       anchor: "child-hui-entity-card"
+  native:
+    tag: hui-entity-card
+    tier: native-variable
+    keys: [ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-background, secondary-text-color, ha-font-size-l, ha-font-weight-medium, ha-font-size-3xl, ha-line-height-condensed, state-icon-color, state-active-color]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-entity-card"
 ---
@@ -81,11 +89,42 @@ Keys:
 - `theme` applies a theme to this card.
 - `tap_action`, `hold_action` and `double_tap_action` set what the card does. Without a `tap_action`, the card is a tab stop and selecting it opens More info.
 
-**What the Civica theme sets.** The card uses the theme’s square corners, 1 pixel border, no shadow and card background. The name uses `secondary-text-color`, the icon uses `state-icon-color` unless `color` or `state_color` applies, or the entity is a light, in which case the icon takes the state colour. The state uses the card’s own text colour. An active state uses `state-active-color` and an inactive one `state-inactive-color`.
+**What the Civica theme sets.** The card uses the theme’s square corners, 1 pixel border, no shadow and card background. The name uses `secondary-text-color`, the icon uses `state-icon-color` unless `color` or `state_color` applies, or the entity is a light, in which case the icon takes the state colour. The state uses the card’s own text colour. A light that is on takes `state-active-color`.
 
 **What stays as Home Assistant draws it.** The icon colour follows the entity’s state and is set by Home Assistant. The type sizes and weights are Home Assistant’s defaults.
 
 **What needs card-mod.** The Civica yellow focus ring around a card comes from the theme’s card-mod settings, so it needs the card-mod integration. On focus the card draws its own border and a 1 pixel shadow in the state colour. Where card-mod is installed, the Civica rule adds a 3 pixel outline and a 3 pixel `#FFDD00` shadow, so the card shows the Civica ring.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the entity card. It reads these keys without setting them again, so a value in the theme applies to every entity card:
+
+- `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow` and `ha-card-background` for the card edge and fill. The Civica theme sets all five.
+- `secondary-text-color` and `ha-font-size-l` for the name and the unit, and `ha-font-weight-medium` for the weight of the name. The Civica theme sets all three.
+- `ha-font-size-3xl` for the size of the value. The Civica theme does not set it, so the value keeps Home Assistant’s default size.
+- `ha-line-height-condensed` for the line height. The Civica theme sets it.
+- `state-icon-color` for the icon. By default only a light is tinted by its state, and every other entity uses this colour, unless you set `color` or `state_color: true` on the card. The Civica theme sets it. A light that is on follows `state-active-color` and the light colour keys.
+
+A theme cannot set the card’s own state colour or the accent colour of the footer, which the card sets itself. For an inactive icon the card uses `state-icon-color`, so `state-inactive-color` does not change it. The padding of the header and the value, the 40 pixel line height of the name and icon, the transitions and the way a footer stacks below the card are fixed by the card.
+
+Card-mod is needed to change the value weight, the header padding, the line height or the spacing. Card-mod is also needed for the Civica focus ring. The card draws its own focus cue, a border and a 1 pixel shadow in the state colour. Check on your own dashboard which focus cue shows when the Civica ring is also set. This page records no selector.
+
+This page does not cover how a graph or other footer is coloured. The footer’s accent colour is set on the footer only when you give the card a `color`.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you add a style, keep it to one entity card, because a broad selector would be applied to every entity card on the dashboard.
+
+<h2 id="after-an-update">After an update</h2>
+
+Check the keys against Home Assistant 2026.11.1, the version this page was checked against by reading its source. After an update, open a dashboard with entity cards in both modes and check:
+
+- Only a light is tinted by its state unless you set `color` or `state_color`.
+- The name, the unit and the value keep their size.
+- The focus cue is still visible when you tab to a card.
+- A card with a footer still shows the footer below the value.
+
+If an inactive icon starts to follow `state-inactive-color`, the card has stopped setting its own inactive colour. If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 

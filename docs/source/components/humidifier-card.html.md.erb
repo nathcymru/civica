@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Humidifier card specification: its dial, the keys it accepts, how the Civica theme colours it and what stays as Home Assistant draws it."
-ai_instructions: "Apply when a dashboard shows or sets the target humidity of a humidifier or dehumidifier (type: humidifier). Use one entity from the humidifier domain for each card. The dial colour follows the state colour of the entity, not the primary colour: on is the theme blue, and off and unavailable share one colour, so say the state in words. The name is a paragraph, not a heading. The card writes the target and the current reading as text. Do not show a target for a device that reports none, and never show 0 for a missing value. Say that changing the number size or dial thickness needs the card-mod integration. Do not claim a measured contrast for the arc or the focus cue."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the humidifier card and its dial, what a theme cannot change, what needs card-mod and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply when a dashboard shows or sets the target humidity of a humidifier or dehumidifier (type: humidifier). Use one entity from the humidifier domain for each card. The dial colour follows the state colour of the entity, not the primary colour: on is the theme blue, and the off and unavailable colours are the same value in the Civica theme, with the off arc drawn transparent, so say the state in words. The name is a paragraph, not a heading. The card writes the target and the current reading as text. Do not show a target for a device that reports none, and never show 0 for a missing value. Say that changing the number size or dial thickness needs the card-mod integration. Do not claim a measured contrast for the arc or the focus cue. Tier: theme keys only. The state-active-color, state-inactive-color and state-unavailable-color keys recolour the arc, and the empty track follows the disabled-color key, which the Civica theme does not set. The arc thickness, the white handle, the glow and the label size need the card-mod integration. The card is not focusable, so the Civica card focus ring does not appear; focus lands on the dial and on the information button. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/components/control-circular-slider.html"
     title: "Control circular slider"
@@ -34,6 +36,12 @@ component:
     - name: "hui-humidifier-card"
       origin: "Lovelace"
       anchor: "child-hui-humidifier-card"
+  native:
+    tag: hui-humidifier-card
+    tier: native-variable
+    keys: [ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-background, state-active-color, state-inactive-color, state-unavailable-color, disabled-color, ha-font-size-l, ha-line-height-expanded, secondary-text-color, ha-border-radius-pill]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-humidifier-card"
 ---
@@ -93,12 +101,43 @@ The two features for a humidifier are `humidifier-toggle` and `humidifier-modes`
 
 **What stays as Home Assistant draws it.**
 
-- The dial colour follows the state of the entity, not the primary colour. A humidifier that is on uses the theme blue, `#1D70B8` in light mode and `#C0D7EB` in dark mode. Off and idle use the inactive colour and unavailable uses the unavailable colour. The Civica theme gives both the same value, `#484949` in light mode and `#CBD0D3` in dark mode. So the colour cannot tell off from unavailable; the state is written in words as well.
+- The dial colour follows the state of the entity, not the primary colour. A humidifier that is on uses the theme blue, `#1D70B8` in light mode and `#C0D7EB` in dark mode. Off uses the inactive colour and unavailable uses the unavailable colour. The Civica theme gives both the same value, `#484949` in light mode and `#CBD0D3` in dark mode. When the humidifier is off the coloured part of the arc is drawn fully transparent, so only the empty track shows. Do not rely on colour to tell the states apart; the state is written in words as well.
 - The empty part of the arc is a faint tint of Home Assistant’s default disabled colour.
 - The size of the number, the thickness of the arc and the appearance of the keyboard focus (the arc gets thicker) are Home Assistant’s own.
 - The name is 19 pixels, scaled, centred and cut off with an ellipsis when it is too long.
 
 **What needs card-mod.** Changing the number size, the arc thickness or the focus cue needs the card-mod integration. Keep the name short instead of relying on that.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of the card and the dial. The card reads these keys without setting them again, so a value in the theme applies to every humidifier card:
+
+- `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow` and `ha-card-background` for the card edge and fill. The Civica theme sets all five.
+- `state-active-color`, `state-inactive-color` and `state-unavailable-color` for the arc of the dial. The Civica theme sets all three, so an arc that is on is the theme blue. A humidifier-specific colour key, if you set one, takes priority over these. The Civica theme sets none. When the humidifier is off the coloured arc is drawn fully transparent, so `state-inactive-color` is hardly seen on this card. The empty track follows `disabled-color`.
+- `disabled-color` for the empty track, which the card draws at a fixed 30% strength. The Civica theme does not set it, so the track takes Home Assistant’s default colour. A theme cannot make the track stronger.
+- `ha-font-size-l` and `ha-line-height-expanded` for the name. The Civica theme sets the first and not the second.
+- `secondary-text-color` for the information button and the disabled label, and `ha-border-radius-pill` for the shape of that button. The Civica theme sets the first and not the second.
+
+A theme cannot set the colour of the action label and the faint glow behind the dial, which the card sets while the device is humidifying or drying. It cannot change the 320 pixel width of the dial, the 36 pixel number, the white handle or the padding of the name and the container.
+
+Card-mod is needed for the arc thickness, the handle colour, the glow and the label size. The dial is two shadow boundaries past the card surface: the path runs from the card, through its surface and the humidifier control, then the dial and the drawing inside it. The size of the control also changes its layout. This page records no selector.
+
+The card cannot take focus, so the Civica focus ring on the card does not appear. Focus lands on the dial, and on the information button. For the dial’s own focus cue, see [Control circular slider](control-circular-slider.html).
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you add a style, keep it to one humidifier card and name every step of the path rather than matching all dials, because a broad match can reach dials on other cards.
+
+<h2 id="after-an-update">After an update</h2>
+
+Check the keys against Home Assistant 2026.11.1, the version this page was checked against by reading its source. After an update, open a dashboard with a humidifier card, once on and once off, in both modes, and check:
+
+- The arc is still the Civica blue when on and the empty track is still visible.
+- The target and the current reading are still written as numbers.
+- The dial and the information button still show a focus cue.
+- Any card-mod style still applies. If the dial goes back to Home Assistant’s look, a name in the path has probably changed, so check each step again.
+
+If the arc stops following the state keys, the dial has probably changed how it takes its colour.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -106,7 +145,7 @@ The two features for a humidifier are `humidifier-toggle` and `humidifier-modes`
 - The dial can be moved with the keyboard as well as by dragging.
 - The target and the current reading are written as numbers.
 - The name is a paragraph, so the card adds no extra level-one heading. Put a [Heading](heading.html) above it if the section needs one.
-- Colour carries the on, off and unavailable state, and off and unavailable look the same, so the card’s words must carry the difference.
+- Colour carries the on state, and the off and unavailable colours are the same value, so the card’s words must carry the difference.
 - The plus and minus buttons disappear at the smallest size.
 - Setting the target by the plus and minus buttons waits one second, so the change is not instant.
 

@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Sensor card specification: its options, the graph footer, what Civica changes and what stays as Home Assistant draws it."
-ai_instructions: "Apply when a dashboard shows one numeric reading as a card (type: sensor). The entity must be in the counter, input_number, number or sensor domain. Options are entity, name, icon, color, graph (line), unit, detail, theme, hours_to_show and limits. The graph is a small line with no text alternative, so write the range beside it. Long names and values are cut off with an ellipsis and the card is two rows high. The card is a button only if it has a tap action; by default a tap opens more information. Civica's thicker focus ring needs the card-mod integration. Do not claim the graph is accessible, do not state a contrast ratio for state colours, and do not claim the reading is fresh."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the sensor card, how it differs from the entity card, what needs card-mod and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply when a dashboard shows one numeric reading as a card (type: sensor). The entity must be in the counter, input_number, number or sensor domain. Options are entity, name, icon, color, graph (line), unit, detail, theme, hours_to_show and limits. The graph is a small line with no text alternative, so write the range beside it. Long names and values are cut off with an ellipsis and the card is two rows high. The card is a button only if it has a tap action; by default a tap opens more information. Civica's thicker focus ring needs the card-mod integration. Do not claim the graph is accessible, do not state a contrast ratio for state colours, and do not claim the reading is fresh. Tier: theme keys only, the same keys as the entity card. A sensor icon is never tinted by state from a theme: no state colours exist for plain sensors, so the only route is the color option on the card. The value alignment and direction are fixed, and changing them needs the card-mod integration. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/styles/chart-colour.html"
     title: "Chart colours"
@@ -43,6 +45,12 @@ component:
     - name: "hui-sensor-card"
       origin: "Lovelace"
       anchor: "child-hui-sensor-card"
+  native:
+    tag: hui-sensor-card
+    tier: native-variable
+    keys: [ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-background, secondary-text-color, ha-font-size-l, ha-font-weight-medium, ha-font-size-3xl, ha-line-height-condensed, state-icon-color]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-sensor-card"
 ---
@@ -109,6 +117,37 @@ hours_to_show: 24
 - The icon takes a state colour only if you set `color`. It never colours itself from the state alone.
 
 **What needs card-mod.** A thicker Civica focus ring needs the card-mod integration. Without it the focus mark is Home Assistant’s 1 pixel shadow. Changing the value or name style also needs card-mod.
+
+<h2 id="override">Override</h2>
+
+The sensor card is drawn by the same code as the [Entity card](entity-card.html), so the same theme keys reach it. It reads these keys without setting them again, so a value in the theme applies to every sensor card:
+
+- `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow` and `ha-card-background` for the card edge and fill. The Civica theme sets all five.
+- `secondary-text-color` and `ha-font-size-l` for the name and the unit, and `ha-font-weight-medium` for the weight of the name. The Civica theme sets all three.
+- `ha-font-size-3xl` for the size of the value. The Civica theme does not set it, so the value keeps Home Assistant’s default size.
+- `ha-line-height-condensed` for the line height. The Civica theme sets it.
+- `state-icon-color` for the icon. The Civica theme sets it.
+
+The sensor card differs from the entity card in two ways. First, a sensor never gets the light tint, because plain sensors have no state colours. A theme therefore cannot tint the icon by state, and the only route is the `color` option on the card, which applies while the sensor has a value. Second, the card clips anything outside its edge, and the value is laid out left to right with its text aligned by `float-start`. That key also controls other elements, so it is not a setting for this card alone.
+
+A theme cannot set the card’s own state colour or the accent colour of the footer. The paddings, the line heights and the way a footer stacks below the value are fixed by the card.
+
+Card-mod is needed to change the value alignment or direction, the weight of the value or the spacing. It is also needed for the Civica focus ring, which works as it does on the entity card. This page does not cover how the line of the graph footer is drawn. For the colour of a graph line, see [Chart colours](../styles/chart-colour.html). This page records no selector.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you add a style, keep it to one sensor card, because a broad selector would be applied to every sensor card on the dashboard.
+
+<h2 id="after-an-update">After an update</h2>
+
+Check the keys against Home Assistant 2026.11.1, the version this page was checked against by reading its source. After an update, open a dashboard with sensor cards in both modes and check:
+
+- The name, the unit and the value keep their size and stay on one line.
+- The icon is not tinted unless you set `color`.
+- The card still accepts only the four entity types listed above.
+- An outer focus ring or shadow is not cut off at the card’s edge.
+
+If the card changes its look, check whether it is still built on the entity card, because the keys on this page are the entity card’s. If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 

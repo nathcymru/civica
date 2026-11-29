@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Glance card specification: configuration, what each cell shows, the theme colours it uses, its focus style and its limits."
-ai_instructions: "Apply to the Home Assistant glance card (type glance). It shows a row of entities, each with a name, an icon and a state, and is for reading, not for controlling. Keep to 5 columns or fewer, use short names, and keep the state as words, not only an icon or colour. Each cell is a plain block, not a button, even when it has an action, and its keyboard focus is a background tint with no outline unless card-mod adds one. Long names are cut short. Do not claim a contrast ratio for the focus tint, that cells are announced as buttons, or that long names stay readable. For controls use a Tile or Entities card."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the glance card, what a theme cannot change, why the card-level focus ring does not appear and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply to the Home Assistant glance card (type glance). It shows a row of entities, each with a name, an icon and a state, and is for reading, not for controlling. Keep to 5 columns or fewer, use short names, and keep the state as words, not only an icon or colour. Each cell is a plain block, not a button, even when it has an action, and its keyboard focus is a background tint with no outline unless card-mod adds one. Long names are cut short. Do not claim a contrast ratio for the focus tint, that cells are announced as buttons, or that long names stay readable. For controls use a Tile or Entities card. Tier: theme keys only. The card itself cannot take focus, so the Civica focus ring on the card does not appear, and each cell's focus cue is a background tint that a theme key cannot turn into an outline. The column width is set by the columns option, not by the theme. An inactive icon takes the state-icon-color key, not state-inactive-color. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/components/cards.html"
     title: "Card (base surface)"
@@ -34,6 +36,12 @@ component:
     - name: "hui-glance-card"
       origin: "Lovelace"
       anchor: "child-hui-glance-card"
+  native:
+    tag: hui-glance-card
+    tier: native-variable
+    keys: [ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-background, ha-card-header-color, ha-card-header-font-family, ha-card-header-font-size, state-icon-color, state-active-color, state-unavailable-color, divider-color, warning-color, ha-line-height-normal, ha-picture-border-radius, ha-border-radius-square, ha-border-radius-lg, ha-border-radius-sm, state-badge-border-radius]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "glance"
     - "hui-glance-card"
@@ -93,7 +101,7 @@ The card uses the theme’s card heading colour, size and font, and the primary 
 
 <h3 id="focus">Keyboard focus</h3>
 
-A cell with an action can be reached with the keyboard. Home Assistant shows focus by tinting the cell’s background with `divider-color` (#CECECE in light mode, #50565A in dark mode) and rounding its corners. It draws no outline. The Civica theme adds an outline and yellow ring to the card as a whole, but not to the cells inside it. With card-mod, which needs the card-mod integration, you can add one to the cells:
+A cell with an action can be reached with the keyboard. Home Assistant shows focus by tinting the cell’s background with `divider-color` (#CECECE in light mode, #50565A in dark mode) and rounding its corners. It draws no outline. The Civica outline and yellow ring are set for the card as a whole, but the card itself cannot take focus, so the ring does not appear on a glance card, and it is not set for the cells inside it. With card-mod, which needs the card-mod integration, you can add one to the cells:
 
 ```yaml
 type: glance
@@ -109,6 +117,36 @@ entities:
 ```
 
 A cell is a plain block, not a button, and it has no button role of its own. A cell cannot be given a name that includes its state. If people need to operate the entity, use a Tile or Entities card, or write the same names and states in text.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the look of the card, the icons and the warning tint. The glance card reads these keys without setting them again, so a value in the theme applies to every glance card:
+
+- `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow` and `ha-card-background` for the card edge and fill, and `ha-card-header-color`, `ha-card-header-font-family` and `ha-card-header-font-size` for the title. The Civica theme sets all of them.
+- `state-active-color`, `state-icon-color` and `state-unavailable-color` for the icon in each cell. The Civica theme sets all three, so an active icon is the theme blue. A `color` option on the card changes how the icon is coloured.
+- `warning-color` for the tint of a cell whose entity cannot be found. The Civica theme sets it.
+- `divider-color` for the background that shows a cell has focus. The Civica theme sets it.
+- `ha-line-height-normal` for the line height, and `ha-picture-border-radius` and `ha-border-radius-square` for the corners of a picture and an update badge. The Civica theme sets all three, so a picture and the badge of an update entity are square.
+- `state-badge-border-radius`, `ha-border-radius-lg` and `ha-border-radius-sm` for the round badge, the corner of the focus background and the corner of the warning tint. The Civica theme sets none of them, so the badge stays round and Home Assistant’s corners apply.
+
+A theme cannot set the column width, which the card sets from the `columns` option. It cannot change the paddings, the 40 pixel size of the badge or the warning padding. Inside the badge `state-inactive-color` is reset, so an inactive icon takes `state-icon-color`.
+
+The cell focus cue is a background tint in `divider-color` with no outline, and no theme key turns it into a ring. A visible ring needs card-mod, with a rule on the cell inside the card. The title is drawn by the card surface, so its keys are on [Card (base surface)](cards.html).
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you add a style, keep it to one glance card and to the cells inside it, because a broad selector would be applied to every glance card on the dashboard.
+
+<h2 id="after-an-update">After an update</h2>
+
+Check the keys against Home Assistant 2026.11.1, the version this page was checked against by reading its source. After an update, open a dashboard with a glance card in both modes and check:
+
+- Tab to a cell and check that the focus cue is still visible, and whether it has become an outline.
+- An active icon still takes the Civica blue and a missing entity still shows the warning tint.
+- The columns still follow the `columns` option and the names stay on one line.
+- The title still takes the Civica heading style.
+
+If a key stops applying, the card has probably renamed it. If your own focus style stops working, the class name of the cell has probably changed.
 
 <h2 id="limits">Advantages and limitations</h2>
 

@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Button card specification: configuration, theme keys, the focus ring and the limits of the card."
-ai_instructions: "Apply to the Home Assistant button card (type button). Keep the name visible and show the state in words, because the state colour alone must not carry the meaning. Hold and double-tap actions are gestures, so never make them the only way to do something. The Civica focus ring on the card needs the card-mod integration. Do not describe the card as having primary or danger variants. Never claim measured contrast of the state colour or the touch target size."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the button card, what a theme cannot change, what needs card-mod and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply to the Home Assistant button card (type button). Keep the name visible and show the state in words, because the state colour alone must not carry the meaning. Hold and double-tap actions are gestures, so never make them the only way to do something. The Civica focus ring on the card needs the card-mod integration. Do not describe the card as having primary or danger variants. Never claim measured contrast of the state colour or the touch target size. Tier: theme keys only. The card sets the state colour, the inactive colour and the ripple itself, so a theme cannot set them, and the inactive icon takes the state-icon-color key, not state-inactive-color. Changing the focus ring, the icon scale or the ripple needs the card-mod integration, and the Civica focus rule may not win over the card's own, so tell the reader to check the focus cue on their dashboard. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/components/buttons.html"
     title: "Button"
@@ -34,6 +36,12 @@ component:
     - name: "hui-button-card"
       origin: "Lovelace"
       anchor: "child-hui-button-card"
+  native:
+    tag: hui-button-card
+    tier: native-variable
+    keys: [state-icon-color, state-active-color, state-unavailable-color, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-background, ha-font-size-l, ha-line-height-condensed, secondary-text-color]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-button-card"
 ---
@@ -86,7 +94,7 @@ Keys:
 
 With no `tap_action`, the card toggles entities that can be toggled and opens More info for the rest.
 
-Theme keys that reach it: `ha-card-border-radius` (square), `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow`, `ha-card-background`, `state-icon-color`, `state-active-color`, `state-inactive-color`, `primary-text-color`, `secondary-text-color`, `ha-font-size-l` and `ha-color-focus`.
+Theme keys that reach it: `ha-card-border-radius` (square), `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow`, `ha-card-background`, `state-icon-color`, `state-active-color`, `primary-text-color`, `secondary-text-color`, `ha-font-size-l` and `ha-color-focus`.
 
 By default Home Assistant shows keyboard focus on this card as a 1px coloured edge, and the icon grows slightly. Civica replaces that with a thicker dark outline and a gold ring, but only when the card-mod integration is installed. Without card-mod, the card keeps Home Assistant’s own focus look.
 
@@ -101,6 +109,37 @@ card_mod:
 ```
 
 You cannot give this card primary or danger variants, add visible text beyond the name and state, or change the fact that it behaves as a button, with a theme or YAML.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for most of the button card. It reads these keys without setting them again, so a value in the theme applies to every button card:
+
+- `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow` and `ha-card-background` for the card edge and fill. The Civica theme sets all five.
+- `state-active-color` and the other state colour keys, which give the icon its colour while the entity is active. In the Civica theme that is the theme blue. A `color` option on the card replaces it, and it applies only while the entity is active.
+- `state-icon-color`, the icon colour for entities with no state colour, and also the colour of an inactive icon. The Civica theme sets it.
+- `state-unavailable-color` for an unavailable entity. The Civica theme sets it.
+- `ha-font-size-l`, `ha-line-height-condensed` and `secondary-text-color` for the name and the state text. The Civica theme sets all three.
+
+A theme cannot set the card’s own state colour, which the card works out and sets on itself. The card also sets its inactive colour to `state-icon-color`, so `state-inactive-color` does not change an inactive button. A theme also cannot change the ripple colour and strength, the focus shadow, the way the icon grows to 1.2 times its size when focused or pressed, the 0.9rem size of the state text or the padding of the card.
+
+Card-mod is needed for the Civica focus ring, square corners on the icon, the ripple and the icon size or scale. The card draws its own focus cue: a 1 pixel shadow and border in the state colour, and no outline. The Civica focus rule uses the same kind of selector as the card’s own outline rule, so check which one applies on your own dashboard. This page records no selector.
+
+The card has no reduced-motion rule for the icon scale, and a theme cannot add one.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you add a style, keep it to one button card, because a broad selector would be applied to every button card on the dashboard.
+
+<h2 id="after-an-update">After an update</h2>
+
+Check the keys against Home Assistant 2026.11.1, the version this page was checked against by reading its source. After an update, open a dashboard with button cards in both modes and check:
+
+- An active icon still takes the Civica blue and an inactive icon still takes the icon colour.
+- The focus cue is still visible when you tab to a card.
+- The corners and border still match your other cards.
+- Pulses on an alarm panel or a jammed lock still run as before.
+
+If an inactive icon starts to follow `state-inactive-color`, the card has stopped setting its own inactive colour. If the state colours stop applying, check the `color` option and the list of entity types that have a state colour.
 
 <h2 id="limits">Advantages and limitations</h2>
 
