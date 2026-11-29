@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Thermostat card specification: its dial, the keys it accepts, how the Civica theme colours it and what stays as Home Assistant draws it."
-ai_instructions: "Apply when a dashboard shows or sets the target temperature of a climate or water heater entity (type: thermostat). Use one entity from the climate or water_heater domain for each card, otherwise Home Assistant shows an error. The card writes the target and the current temperature as text, and the dial is never the only way to read them. The heating arc is Home Assistant's own orange, which the Civica theme does not set, and it is below 3:1 against the light card by calculation, so say Heating in words. Cooling uses the theme blue. The name is a paragraph, not a heading. The card has no tap, hold or double-tap action. Do not publish a delay for the dial, a measured focus cue or a contrast claim for the arc. Say that changing the dial itself needs custom code."
+  - date: "2026-11-29"
+    description: "Added the override section: what the theme already sets, the path card-mod would take to the dial and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply when a dashboard shows or sets the target temperature of a climate or water heater entity (type: thermostat). Use one entity from the climate or water_heater domain for each card, otherwise Home Assistant shows an error. The card writes the target and the current temperature as text, and the dial is never the only way to read them. The heating arc is Home Assistant's own orange, which the Civica theme does not set, and it is below 3:1 against the light card by calculation, so say Heating in words. Cooling uses the theme blue. The name is a paragraph, not a heading. The card has no tap, hold or double-tap action. Do not publish a delay for the dial, a measured focus cue or a contrast claim for the arc. Say that changing the dial itself needs custom code. Tier: card-mod for the dial only, through the path recorded in the front matter; theme keys cannot change the dial colours because the card sets them from the state. Checked against Home Assistant 2026.11.1 by reading its source, not tested live; give no CSS."
 ai_related:
   - path: "/components/control-circular-slider.html"
     title: "Control circular slider"
@@ -43,6 +45,26 @@ component:
     - name: "hui-thermostat-card"
       origin: "Lovelace"
       anchor: "child-hui-thermostat-card"
+  native:
+    tag: hui-thermostat-card
+    tier: card-mod
+    keys: [primary-text-color, secondary-text-color, clear-background-color, disabled-color]
+    scope: card-mod-card-yaml
+    shadow_path:
+      - hui-thermostat-card
+      - "$"
+      - ha-card
+      - ha-state-control-climate-temperature
+      - "$"
+      - ha-control-circular-slider
+      - "$"
+      - svg
+    verified:
+      core: "2026.11.1"
+      frontend_commit: "e32bc0696ebefde323f5b791269ad0c57f3f99d9"
+      date: "2026-11-29"
+      method: source
+    performance: "One narrow selector inside one card; no wildcards."
   tags:
     - "hui-thermostat-card"
     - "thermostat"
@@ -123,6 +145,32 @@ Off and unavailable look the same, so the card’s words carry the difference. B
 **What stays as Home Assistant draws it.** The dial shape, the 270 degree arc, the arc thickness and the focus cue on the dial and buttons are Home Assistant’s own. The card has no public variables for the dial. The name is 19 pixels, centred and cut off with an ellipsis when it is too long.
 
 **What needs extra tools.** Changing the dial’s size or arc, hiding the information button, replacing the paragraph name with a real heading and adding tap actions are not available from a theme or from the card’s keys. Changing the dial would need custom code or the card-mod integration. Keep the name short instead. Where people need a different layout, use a [Markdown card](markdown-card.html) with the readings written out beside an [Entities card](entities-card-and-entity-rows.html) row.
+
+<h2 id="override">Override</h2>
+
+The Civica theme already sets `primary-text-color`, `secondary-text-color` and `clear-background-color`, which the card and its dial read, and `card-mod-theme` styles the card surface. It does not set `disabled-color`, the colour of the empty track, so Home Assistant’s default applies.
+
+The dial colours are not theme keys. The card works them out from the device’s state and sets them on the dial’s container, then the dial sets its own colours from those. Changing the arc thickness or the handle needs card-mod, and the path crosses three shadow boundaries in order: the card, the card’s `ha-card` and the climate control inside it, the dial, then the `svg`. The first two names sit in the card’s own shadow root, so they need no extra step.
+
+Limits of an override:
+
+- The handle is a fixed white and cannot be recoloured with a variable.
+- The size of the control changes with the card width, and some of its text and buttons appear only at certain widths, so a style written for one width can miss at another.
+- The card measures the control to cap its width, so do not move or hide the control’s container.
+
+This page gives no ready-made style. It was checked against Home Assistant 2026.11.1 by reading its source, and it was not tested on a running dashboard. Which theme keys feed the state colours was not checked, so the table above is the only guide to the colours.
+
+<h2 id="performance">Performance</h2>
+
+Keep any style to one thermostat card and to the dial inside it. A selector this deep is cheap when it names every hop, and it becomes costly if you replace a hop with a broad match across the dashboard. Do not set `transition` or `stroke-width` on the arc, because the dial moves it as the target changes. See the [Control circular slider](control-circular-slider.html) for the dial’s own limits.
+
+<h2 id="after-an-update">After an update</h2>
+
+After you update Home Assistant, open a dashboard with a thermostat card and check:
+
+- The target and current temperature are still written as text.
+- The dial colours still match the state in the table above.
+- Any card-mod style still applies. If the dial returns to Home Assistant’s look, a name in the path has probably changed, so check each hop again.
 
 <h2 id="limits">Advantages and limitations</h2>
 

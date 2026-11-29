@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Light card specification: what the card shows, what Civica changes, what stays as Home Assistant draws it and what to use when you need the state as text."
-ai_instructions: "Apply when a dashboard shows one light as a light card (type: light). Say that at rest the card writes no state and no brightness: it shows the state by the lamp icon colour and shows the brightness number only while the dial is dragged. The dial and the lamp button have no accessible name from this card, and the card has no option to add one. The lit lamp colour is Home Assistant's default amber, which Civica does not set, and is about 1.6 to 1 on a white card as calculated, so never rely on it. The filled part of the dial and its track are almost the same colour, so give the value in text elsewhere. When the state must be readable as text, recommend a tile card or an entities card. Never claim a screen reader reading."
+  - date: "2026-11-29"
+    description: "Added the override section: what the theme already sets, what card-mod can and cannot reach in the light card and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply when a dashboard shows one light as a light card (type: light). Say that at rest the card writes no state and no brightness: it shows the state by the lamp icon colour and shows the brightness number only while the dial is dragged. The dial and the lamp button have no accessible name from this card, and the card has no option to add one. The lit lamp colour is Home Assistant's default amber, which Civica does not set, and is about 1.6 to 1 on a white card as calculated, so never rely on it. The filled part of the dial and its track are almost the same colour, so give the value in text elsewhere. When the state must be readable as text, recommend a tile card or an entities card. Never claim a screen reader reading. Tier: card-mod for the dial only, through the path recorded in the front matter; the card sets the dial colours itself from primary-color and slider-track-color. Checked against Home Assistant 2026.11.1 by reading its source, not tested live; give no CSS."
 ai_related:
   - path: "/components/control-circular-slider.html"
     title: "Control circular slider"
@@ -34,6 +36,24 @@ component:
     - name: "hui-light-card"
       origin: "Lovelace"
       anchor: "child-hui-light-card"
+  native:
+    tag: hui-light-card
+    tier: card-mod
+    keys: [primary-color, slider-track-color, state-icon-color, state-unavailable-color, secondary-text-color, state-light-active-color]
+    scope: card-mod-card-yaml
+    shadow_path:
+      - hui-light-card
+      - "$"
+      - ha-card
+      - ha-control-circular-slider
+      - "$"
+      - svg
+    verified:
+      core: "2026.11.1"
+      frontend_commit: "e32bc0696ebefde323f5b791269ad0c57f3f99d9"
+      date: "2026-11-29"
+      method: source
+    performance: "One narrow selector inside one card; no wildcards."
   tags:
     - "hui-light-card"
     - "light"
@@ -93,6 +113,34 @@ Dragging the dial sets the brightness in whole percentages from 1 to 100. The ca
 - The name text sits over the lower part of the dial area, and its size is fixed by the card.
 
 **To get the state as text.** Use a tile card, which writes the state beside the name and can carry a brightness control, or an entities card. Put the name and state in text next to a light card if you keep the dial. See [Button card](button-card.html) and [Card features (tile and area inline controls)](card-features.html).
+
+<h2 id="override">Override</h2>
+
+The Civica theme already sets `primary-color`, `slider-track-color`, `state-icon-color`, `state-unavailable-color` and `secondary-text-color`, which the card reads. The card passes `primary-color` to the dial as the filled arc and `slider-track-color` as the track, so those two keys change the dial without card-mod. It does not set `state-light-active-color`, so a lit lamp takes Home Assistant’s amber unless the light reports a colour.
+
+Card-mod is needed for what the keys cannot reach: the arc thickness, the handle and the track opacity, which the card fixes. The path crosses the card, its `ha-card` and the dial, then the `svg` inside the dial. The dial and the lamp button sit in the card’s own shadow root, so they need no extra step.
+
+Limits of an override:
+
+- The lamp button gets its colour and a brightness filter in its own inline style, which beats a stylesheet rule.
+- The dial’s visibility is also set inline.
+- The card finds its brightness number by its class and writes into it. Hiding or removing that element can stop the number appearing, so only change how it looks.
+- The handle is a fixed white.
+
+The brightness remark under “What stays as Home Assistant draws it” is the only style suggested on this page, and it needs trying on your own dashboard first. It was checked against Home Assistant 2026.11.1 by reading its source, and it was not tested on a running dashboard.
+
+<h2 id="performance">Performance</h2>
+
+Keep any style to one light card. Name every hop of the path rather than matching all dials or all `svg` elements, because a broad match can reach dials on other cards. The card changes the brightness number for half a second after each drag, so a style that animates it adds work during the drag. For the dial itself, see the [Control circular slider](control-circular-slider.html).
+
+<h2 id="after-an-update">After an update</h2>
+
+After you update Home Assistant, open a dashboard with a light card and check:
+
+- The dial still draws in the Civica blue on the grey track.
+- The lamp button still switches the light and the three-dot button still opens more information.
+- The brightness number still shows while you drag the dial.
+- Any card-mod style still applies. If the dial or the number goes back to Home Assistant’s look, a name in the path has probably changed, so check each hop again.
 
 <h2 id="limits">Advantages and limitations</h2>
 
