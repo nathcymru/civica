@@ -198,7 +198,7 @@ The picture glance card, `type: picture-glance`. It shows a picture with a bar o
 | `show_state` | Show each state as text under its icon |
 | `tap_action`, `hold_action`, `double_tap_action` | What the picture does |
 
-Entities such as lights and fans switch on a tap. Other entities open more information. A hold opens more information.
+Entities such as lights and fans toggle with a tap. Other entities open more information. A hold opens more information.
 
 Each icon is a button 40 pixels square. That is above the 24 pixel minimum of WCAG 2.5.8, but below Civica’s 44 pixel target, and the theme cannot change it. The icon button has only a `title` of the name and state, so do not rely on it as a name that a screen reader will say. The state text under the icon is shown only when `show_state` is on, and it is cut off when it is long. The icon colours are `--ha-picture-icon-button-color` (grey when off) and `--ha-picture-icon-button-on-color` (white when on). Civica sets neither, and the contrast of a grey or white icon on a photo cannot be known.
 
