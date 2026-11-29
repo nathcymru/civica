@@ -18,10 +18,10 @@ test('slider, exact field and steps share a decimal draft while the reported tem
   await expect(page.getByRole('button', { name: 'Decrease target temperature by 0.5 degrees Celsius' })).toBeDisabled();
   await page.keyboard.press('End'); await expect(field).toHaveValue('28');
   await expect(page.getByRole('button', { name: 'Increase target temperature by 0.5 degrees Celsius' })).toBeDisabled();
-  await expect(page.locator('.c-example-canvas strong')).toHaveText('19.5 °C');
+  await expect(page.locator('.c-example-canvas strong')).toHaveText('19.5°C');
   await page.getByRole('button', { name: 'Preview target temperature request' }).click();
-  await expect(page.locator('[data-demo-status]')).toContainText('28 °C accepted locally');
-  await expect(page.locator('.c-example-canvas strong')).toHaveText('19.5 °C');
+  await expect(page.locator('[data-demo-status]')).toContainText('28°C accepted locally');
+  await expect(page.locator('.c-example-canvas strong')).toHaveText('19.5°C');
 });
 
 test('invalid exact values retain the draft text and last valid thumb, with no accepted outcome', async ({ page }) => {
@@ -47,13 +47,13 @@ test('invalid exact values retain the draft text and last valid thumb, with no a
 
 test('a keyboard step to either endpoint preserves focus on the exact-value field', async ({ page }) => {
   await page.goto(example('slider-brightness'));
-  const field = page.getByLabel('Exact brightness (per cent)', { exact: true });
+  const field = page.getByLabel('Exact brightness (%)', { exact: true });
   await field.fill('99');
-  const increase = page.getByRole('button', { name: 'Increase brightness by 1 per cent' });
+  const increase = page.getByRole('button', { name: 'Increase brightness by 1%' });
   await increase.focus(); await page.keyboard.press('Enter');
   await expect(increase).toBeDisabled(); await expect(field).toBeFocused(); await expect(field).toHaveValue('100');
   await field.fill('2');
-  const decrease = page.getByRole('button', { name: 'Decrease brightness by 1 per cent' });
+  const decrease = page.getByRole('button', { name: 'Decrease brightness by 1%' });
   await decrease.focus(); await page.keyboard.press('Space');
   await expect(decrease).toBeDisabled(); await expect(field).toBeFocused(); await expect(field).toHaveValue('1');
 });
@@ -66,7 +66,7 @@ test('signed values and zero remain usable with exact entry and keyboard endpoin
   await expect(page.getByRole('slider')).toHaveValue('-2.5');
   await page.getByRole('button', { name: 'Increase offset by 0.5 degrees Celsius' }).click();
   await expect(field).toHaveValue('-2');
-  await field.fill('0'); await expect(page.locator('[data-slider-output]')).toHaveText('0 °C');
+  await field.fill('0'); await expect(page.locator('[data-slider-output]')).toHaveText('0°C');
   await page.getByRole('slider').focus(); await page.keyboard.press('Home');
   await expect(field).toHaveValue('-5');
   await page.keyboard.press('End'); await expect(field).toHaveValue('5');
@@ -80,7 +80,7 @@ test('failed slider requests retain their draft and report without sending netwo
   await expect(page.locator('[data-demo-status]')).toContainText('Example request failed. The 40% draft is retained.');
   await expect(page.locator('.c-example-canvas strong')).toHaveText('25%');
   await expect(page.getByRole('slider')).toHaveValue('40');
-  await page.getByLabel('Exact volume (per cent)', { exact: true }).fill('45');
+  await page.getByLabel('Exact volume (%)', { exact: true }).fill('45');
   await expect(page.locator('[data-demo-status]')).toBeEmpty();
   expect(mutations).toEqual([]);
 });

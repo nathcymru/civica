@@ -39,7 +39,7 @@
     const spokenUnit = unit === '%' ? 'per cent' : unit === '°C' ? 'degrees Celsius' : unit;
     const precision = Math.max(...[min, max, step].map(value => (String(value).split('.')[1] || '').length));
     const normalise = value => Number(value.toFixed(precision));
-    const display = value => `${value}${unit === '%' ? '' : ' '}${unit}`;
+    const display = value => `${value}${unit}`;
     const message = `Enter a number from ${min} to ${max} in steps of ${step}${step < 1 ? '. Use a decimal point' : ''}.`;
     form.noValidate = true;
     const validate = () => {
