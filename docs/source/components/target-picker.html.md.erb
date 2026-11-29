@@ -55,7 +55,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-The target picker asks what an action applies to. People can choose floors, areas, devices, entities and labels in one field, for example to switch off everything in the kitchen except the extractor fan. They meet it in the automation editor’s action targets, in script and blueprint inputs and in service forms.
+The target picker asks what an action applies to. People can choose floors, areas, devices, entities and labels in one field, for example to turn off everything in the kitchen except the extractor fan. They meet it in the automation editor’s action targets, in script and blueprint inputs and in service forms.
 
 It is a form element, not a card, so a dashboard author cannot place it from YAML. What an author controls is the wording of the form and which targets the form offers. For what an entity, a device and an area mean, and how to keep a saved target, see [Entity, device and area pickers](../home-assistant/target-pickers.html). For the schema that puts it into a form, see [Schema selectors and configuration forms](../home-assistant/schema-selectors.html).
 
@@ -106,7 +106,7 @@ In a form, the selector key is `target`, and the form always allows exclusions. 
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
-Give the picker a visible label, written in terms of the task, such as “What should the automation switch off?”, and use helper text to say what the choice changes. Keep native filters so the list is short. Say why a list is empty. Keep a saved target that can no longer be found visible with its reason, and never replace it silently. Show exclusions in words, not only by position.
+Give the picker a visible label, written in terms of the task, such as “What should the automation turn off?”, and use helper text to say what the choice changes. Keep native filters so the list is short. Say why a list is empty. Keep a saved target that can no longer be found visible with its reason, and never replace it silently. Show exclusions in words, not only by position.
 
 Success criteria that apply:
 
