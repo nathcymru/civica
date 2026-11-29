@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Markdown card specification: its options, the tags it keeps and removes, and how the theme changes its text."
-ai_instructions: "Apply when a dashboard card shows written content (type: markdown). Content is Markdown with HTML, filtered for safety. Headings, paragraphs, lists, links, images, tables, details, abbr, mark, kbd, sub, sup and blockquote alerts survive. Every id, class, style, aria, lang, tabindex and hidden attribute is removed, and main, menu, math, time, label, button, form, iframe, style, script and custom elements are shown as plain text. A Markdown table cannot have a caption or header cell scope, so name it in the line above. Links to another site open in a new window with no warning, so say so in the link text. The Civica theme sets no --markdown-* variable; links use primary-color. Content is a Jinja template; say live values only when the template reads an entity."
+  - date: "2026-11-29"
+    description: "Added the override section: the --markdown-* keys, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the page: the card reads entity_id, not entity_ids, and shows the content as written only when the template cannot be sent for rendering."
+ai_instructions: "Apply when a dashboard card shows written content (type: markdown). Content is Markdown with HTML, filtered for safety. Headings, paragraphs, lists, links, images, tables, details, abbr, mark, kbd, sub, sup and blockquote alerts survive. Every id, class, style, aria, lang, tabindex and hidden attribute is removed, and main, menu, math, time, label, button, form, iframe, style, script and custom elements are shown as plain text. A Markdown table cannot have a caption or header cell scope, so name it in the line above. Links to another site open in a new window with no warning, so say so in the link text. The Civica theme sets no --markdown-* variable; links use primary-color. Content is a Jinja template; say live values only when the template reads an entity. To name the entities that trigger a new render, set entity_id: the card does not read entity_ids. If the template cannot be sent for rendering, the card shows the content as written; a template error otherwise shows no content and may show an alert. The theme keys are the --markdown-* variables, card-text-align, primary-color and the global font keys; the Civica theme sets none of the --markdown-* variables. A theme cannot change heading sizes other than level two, the filter, the card padding or link underlining. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/article.html"
     title: "Article"
@@ -54,6 +56,12 @@ component:
         - name: "ha-markdown-element"
           origin: "Home Assistant"
           anchor: "child-ha-markdown--ha-markdown-element"
+  native:
+    tag: hui-markdown-card
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-header-color, ha-card-header-font-size, primary-text-color, divider-color, primary-color, card-text-align, markdown-link-color, markdown-image-background-color, markdown-image-border-radius, markdown-list-indent, markdown-svg-background-color, markdown-svg-color, markdown-code-background-color, markdown-code-text-color, markdown-table-border-collapse, markdown-table-border-width, markdown-table-border-style, markdown-table-border-color, markdown-table-padding-inline, markdown-table-padding-block, markdown-table-text-align, ha-font-family-body, ha-font-family-code, ha-font-size-s, ha-font-size-xl, ha-font-weight-bold, ha-line-height-condensed, ha-border-radius-sm, ha-space-4]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-markdown-card"
     - "ha-markdown"
@@ -83,7 +91,7 @@ From top to bottom:
 1. An optional title in the card header.
 2. The content, drawn with 16 pixels of padding.
 
-If there is no content, the card shows the error “Content required”. If the content is a template that fails, Home Assistant shows the content as you wrote it.
+If there is no content, the card shows the error “Content required”. If Home Assistant cannot send the template for rendering, the card shows the content as you wrote it. If the template itself fails, the card shows no content and may show an alert above it.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
@@ -103,7 +111,7 @@ content: |
 | `content` | The text. Required. It is a Jinja template that Home Assistant renders, so it can read entities |
 | `title` | Text in the card header |
 | `text_only` | Draws no header, background, border or shadow, and uses 2 pixels of padding above and below and 4 at the sides |
-| `entity_ids` | Entities that trigger a new render |
+| `entity_id` | Entities that trigger a new render. Home Assistant’s type definition names this key `entity_ids`, but the card reads `entity_id` |
 | `show_empty` | When `false`, hides the card if the result is empty. The card is shown by default |
 | `card_size` | The height the layout reserves |
 | `theme` | Applies a theme to this card |
@@ -115,7 +123,7 @@ A single new line in the text becomes a line break. If you set an action, the wh
 
 **What stays as Home Assistant draws it.** The Civica theme sets no `--markdown-*` variable, so these keep Home Assistant’s values: list indent, link colour, code background, table border and padding, and image radius. The theme sets no code background or heading size either.
 
-**What needs the card-mod integration.** The Civica focus ring around a card with an action comes from the theme’s card-mod settings. Test any card-mod selector into the Markdown content in your own dashboard.
+**Focus.** A card with an action can take focus, so the Civica focus ring around it, which comes from the theme’s card-mod setting, applies. See [Override](#override).
 
 <h3 id="child-ha-markdown"><code>ha-markdown</code></h3>
 
@@ -143,13 +151,58 @@ That has three effects. You cannot name a region or a table, so name a table in 
 
 **Tables.** Markdown has no caption and cannot set header scope, because `scope` and `headers` are removed. A table sits in a box that scrolls sideways when it is too wide. That box has no name and may not be reachable by keyboard in every browser, so keep tables narrow. Check this in your own browser.
 
-**Styles.** Links use `--markdown-link-color`, then `--primary-color`. The other variables are `--markdown-list-indent`, `--markdown-image-border-radius`, `--markdown-code-background-color`, `--markdown-code-text-color` and the `--markdown-table-*` set. They inherit into the content, so a theme or a card’s `card_mod` style on the card can set them. The Civica theme sets none of them.
+**Styles.** Links use `--markdown-link-color`, then `--primary-color`. The other variables are `--markdown-list-indent`, `--markdown-image-border-radius`, `--markdown-code-background-color`, `--markdown-code-text-color` and the `--markdown-table-*` set. They inherit into the content, so a theme can set them. The Civica theme sets none of them.
 
 <h3 id="child-ha-markdown--ha-markdown-element"><code>ha-markdown-element</code></h3>
 
 The element inside `ha-markdown` that does the work. It turns the Markdown into HTML in the background, filters it, and draws it. It has no slots or parts, and a dashboard author cannot place it.
 
 It adds the behaviours described above: links to another site open in a new window, and the alert and icon elements load when they first appear.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the Markdown card. It reads these keys without setting them again, so a value in the theme applies to every Markdown card:
+
+- `ha-card-*` and `ha-card-header-*` keys for the card surface and the title. The Civica theme sets them.
+- `primary-text-color` for text, and the global font keys for family and size. The Civica theme sets them.
+- `markdown-link-color` for links, and `primary-color` when it is not set. The Civica theme sets `primary-color` only.
+- `markdown-code-background-color` and `markdown-code-text-color` for code and preformatted text, with `ha-font-family-code` for the font.
+- `markdown-list-indent` for the indent of lists, and `markdown-image-background-color` and `markdown-image-border-radius` for images.
+- `markdown-svg-background-color` and `markdown-svg-color` for SVG images.
+- `markdown-table-border-collapse`, `-border-width`, `-border-style`, `-border-color`, `-padding-inline`, `-padding-block` and `-text-align` for tables. The border colour falls back to `divider-color`.
+- `card-text-align` for the alignment of the text.
+- `ha-font-size-xl` and `ha-font-weight-bold` for level-two headings.
+
+The Civica theme sets none of the `markdown-*` keys, `card-text-align` or `ha-font-size-xl`, so those take Home Assistant’s values.
+
+A card with an action can take focus. The Civica focus ring around it comes from the theme’s card-mod setting and needs the card-mod integration.
+
+A theme cannot change:
+
+- The size of headings other than level two. The level-two size comes from `ha-font-size-xl`, which is shared with the rest of the interface.
+- What the filter keeps and removes, the line breaks from single new lines, or links opening in a new window.
+- Whether links are underlined.
+- The box around a table and its scrolling, and the 16 pixel padding of the card.
+- The width of the left border of a block quote.
+- Labels, ids, languages and captions, which the filter removes.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys add no selector. Name only the entities that matter in `entity_id`.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a Markdown card in both modes and check:
+
+- The `markdown-*` keys still change links, code, lists and tables.
+- The card still reads `entity_id` and not `entity_ids`.
+- The filter still keeps and removes the tags and attributes listed above.
+- A card with an action still takes focus and shows the focus ring.
+- “Content required” is still the message for an empty card.
+- Block quotes starting `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` and `[!CAUTION]` still become alerts.
+- Links to another site still open in a new window.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -159,7 +212,7 @@ It adds the behaviours described above: links to another site open in a new wind
 - A table cannot have a caption or header scope in Markdown. The line above it must name it.
 - A wide table scrolls inside the card. A keyboard user may not be able to scroll it.
 - The text colour and link colour come from the theme. Links may not be underlined; test your links.
-- It is a template, so a typing mistake can show the raw text.
+- It is a template, so a mistake in it shows no content and may show an alert. The raw text appears only when the template cannot be sent for rendering.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 

@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the To-do list card specification: the to-do and shopping list cards, their settings, what the Civica theme changes and where people need help in words."
-ai_instructions: "Apply when a dashboard shows a to-do or shopping list (type: todo-list or type: shopping-list). The sort key is display_order, never sort. The shopping list card does not need the Shopping List integration: it uses any to-do list. Reordering works only by dragging, so choose a sorted order instead of relying on it. Overdue is shown by colour and a past relative time, so write due dates in words in the item description. The icon buttons and the add field have no written label of their own, so say in the card title what to do. The Civica focus ring needs the card-mod integration and does not apply to the card itself. Quote contrast only as calculated from theme colours."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the card, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the page: the third section for items with no status, the size of the icon buttons and what happens when an item is added to a list with a due date period."
+ai_instructions: "Apply when a dashboard shows a to-do or shopping list (type: todo-list or type: shopping-list). The sort key is display_order, never sort. The shopping list card does not need the Shopping List integration: it uses any to-do list. Reordering is done by dragging, so choose a sorted order instead of relying on it. Overdue is shown by colour and a past relative time, so write due dates in words in the item description. The add button and the delete button carry a tooltip title but no label, and the menu buttons have neither, so say in the card title what to do. The card has up to three sections: Active, Completed and No status. When due_date_period is set, adding an item opens the edit dialog instead of adding it straight away. Only the add button is set to 32 pixels; a theme cannot change that. The card itself cannot take focus, so the Civica card focus ring never appears around it. Quote contrast only as calculated from theme colours. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/todo-and-reminders.html"
     title: "To-do lists, reminders and household tasks"
@@ -40,6 +42,12 @@ component:
     - name: "hui-shopping-list-card"
       origin: "Lovelace"
       anchor: "child-hui-shopping-list-card"
+  native:
+    tag: hui-todo-list-card
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-header-color, ha-card-header-font-size, primary-text-color, secondary-text-color, divider-color, primary-color, warning-color, ha-font-size-s, ha-font-weight-medium, ha-icon-button-size]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-todo-list-card"
     - "hui-shopping-list-card"
@@ -67,6 +75,7 @@ From top to bottom:
 - An add row: a text field with the placeholder “Add item” and an icon button.
 - A section called Active, with one row for each open item. Each row has a checkbox, the item name, an optional description in Markdown (cut off after three lines) and an optional due date with a clock icon.
 - A section called Completed, with the ticked items struck through.
+- A third section called No status, for items that have no status.
 - A menu beside the Active heading with “Reorder items”. It shows only when the list can move items and no fixed order is set.
 - A menu beside the Completed heading with “Remove completed items”. It shows only when the list can delete items, and removing asks for confirmation first. Hiding the section headings hides both menus.
 
@@ -92,9 +101,9 @@ display_order: duedate_asc
 | `title` | The card title |
 | `hide_completed` | Hides the Completed section |
 | `hide_create` | Hides the add row |
-| `hide_section_headers` | Hides the Active and Completed headings |
+| `hide_section_headers` | Hides the section headings |
 | `display_order` | `none` (manual), `alpha_asc`, `alpha_desc`, `duedate_asc` or `duedate_desc` |
-| `due_date_period` | Shows only items due in a period, such as today or this week |
+| `due_date_period` | Shows only items due in a period, such as today or this week. With it set, adding an item opens the edit dialog instead of adding it straight away |
 | `item_tap_action` | `edit` (the default) opens the item; `toggle` ticks it |
 | `theme` | A theme for this card only |
 
@@ -104,9 +113,7 @@ What the list can do depends on the list’s own features. The add row appears o
 
 **What the Civica theme sets.** The card surface has square corners, a 1 pixel border and no shadow, and the title uses the Civica heading size. Text uses `primary-text-color`. Descriptions and due dates use `secondary-text-color` at 14 pixels. Dividers use `divider-color`, and links in descriptions use the theme’s primary colour. A due date in the past uses `warning-color`. Calculated from the theme colours, the warning colour is about 5.5 to 1 on white and 10 to 1 on the dark surface. The checkbox colours follow the theme’s primary colour and are owned by [Checkbox](checkboxes.html).
 
-**What stays as Home Assistant draws it.** The 14 pixel text size is set for the whole theme, not for this card. The focus ring on rows, checkboxes and buttons is Home Assistant’s own.
-
-**What needs card-mod.** The Civica focus ring is part of the theme’s card-mod settings and needs the card-mod integration. The card itself cannot take focus, so the ring never appears around it. Any other change to the card’s inner parts also needs card-mod, and you should test it on a real dashboard.
+**What stays as Home Assistant draws it.** The 14 pixel text size is set for the whole theme, not for this card. The focus cues on rows, checkboxes and buttons come from those parts, not from the card. See [Override](#override).
 
 <h3 id="child-hui-shopping-list-card"><code>hui-shopping-list-card</code></h3>
 
@@ -119,11 +126,49 @@ type: shopping-list
 title: Shopping
 ```
 
+<h2 id="override">Override</h2>
+
+A theme is enough for the to-do list card. It reads these keys without setting them again, so a value in the theme applies to every to-do list card and shopping list card:
+
+- `ha-card-*` and `ha-card-header-*` keys for the card surface and the title. The Civica theme sets them.
+- `primary-text-color` and `ha-font-weight-medium` for the section headings. The heading size is inherited, so a theme cannot set it from this card.
+- `secondary-text-color` and `ha-font-size-s` for descriptions and due dates. The Civica theme sets both.
+- `warning-color` for a due date in the past. Calculated from the Civica colours, `#8A6100` on white is 5.54 to 1 and `#DED3B8` on `#24282B` is 9.99 to 1. A completed item’s past due date uses `secondary-text-color` instead.
+- `primary-color` for links in descriptions, and for the checkbox colour, which the [Checkbox](checkboxes.html) page owns.
+- `divider-color` for the lines between sections. The Civica theme sets it.
+- `ha-icon-button-size` for the icon buttons. The card sets its own 32 pixel size on the add button only, so the key sets the default size of the other icon buttons, not the add button. The Civica theme does not set it.
+
+A theme cannot change:
+
+- The size of the add button. The card fixes it at 32 pixels.
+- The three-line limit on descriptions, the 40 pixel minimum height of a row and the section heading size.
+- The focus ring around the card. The card cannot take focus, so the Civica card focus ring never appears. People reach the add field, the checkboxes, the items, the icon buttons and the menu buttons instead, and each draws its own focus cue.
+- Names for the add, delete and menu buttons. The add and delete buttons carry a tooltip title but no label, and the menu buttons have neither. Say in the card title what to do.
+- The way items are reordered, which is by dragging.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys add no selector. Keep lists short, and use `due_date_period` to hide items that are not due yet.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a to-do list card in both modes and check:
+
+- The card still reads `display_order` and still ignores `sort`.
+- The Active, Completed and No status headings are still level-two headings.
+- Past due dates still use the warning colour, and a completed item’s past due date still uses the secondary text colour.
+- The add and delete buttons still carry a title rather than a label.
+- Adding an item to a list with `due_date_period` still opens the edit dialog.
+- Removing one item still asks for no confirmation, and removing completed items still asks.
+- The shopping list card still picks the first Shopping List integration list when `entity` is not set.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - One native card adds, ticks off, edits and removes items without extra modules.
 - A completed item is shown three ways: a ticked checkbox, a line through the text and its place under Completed.
-- Reordering works only by dragging with a pointer or finger. There is no keyboard route. Choose `alpha_asc` or `duedate_asc` so nobody needs to reorder by hand.
+- Reordering is done by dragging with a pointer or finger, and this page documents no keyboard route. Choose `alpha_asc` or `duedate_asc` so nobody needs to reorder by hand.
 - A due date in the past is shown by the warning colour and a past time such as “3 hours ago”. The card never writes “overdue”. Put the due date in words in the item description when it matters.
 - The add and delete buttons are icons. The add field has only the placeholder “Add item”, which disappears while typing. Say in the card title or nearby text what the list is for.
 - Descriptions are cut off after three lines, so spaced or enlarged text can hide part of a note. Keep notes short.
@@ -133,7 +178,7 @@ title: Shopping
 
 Use one list for one purpose and give the card a title that says which. Write items as short instructions, one job in each. Keep lists short enough to see at a glance, and use `due_date_period` to hide items that are not due yet. Say due dates in words, for example “Due Friday”, in the description.
 
-If people only need to read a list, use a [Markdown card](markdown-card.html) or an [Entities card](entities-card-and-entity-rows.html), which have no controls to get wrong. People who cannot drag can still complete and delete an item from its edit dialog, which opens when they select the item.
+If people only need to read a list, use a [Markdown card](markdown-card.html) or an [Entities card](entities-card-and-entity-rows.html), which have no controls to get wrong. Selecting an item opens its edit dialog by default (`item_tap_action: edit`). Space ticks the item and Enter runs the tap action.
 
 Success criteria that apply:
 
@@ -141,8 +186,8 @@ Success criteria that apply:
 - 1.4.1 Use of Colour: completed and overdue items need more than colour. Completed has a line and a section. Overdue needs words.
 - 1.4.3 Contrast (Minimum): secondary text is small, so check it on your own dashboard.
 - 1.4.10 Reflow and 1.4.12 Text Spacing: descriptions are cut off after three lines.
-- 2.1.1 Keyboard and 2.5.7 Dragging Movements: reordering is by dragging only.
-- 2.5.8 Target Size (Minimum): the checkbox target is 40 pixels by default and the icon buttons are 32 pixels.
+- 2.1.1 Keyboard and 2.5.7 Dragging Movements: reordering is done by dragging.
+- 2.5.8 Target Size (Minimum): the add button is 32 pixels. The delete and menu buttons use the default icon button size.
 - 3.3.2 Labels or Instructions: the add field has a placeholder only.
 - 4.1.2 Name, Role, Value: icon buttons need a clear name. Check them on your dashboard.
 
