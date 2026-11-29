@@ -1,0 +1,103 @@
+---
+title: "Borders, corners and focus"
+description: "Use the Civica border widths, square corners and focus ring, and add no shadows, in Home Assistant and in a maintained custom card."
+group: "Structure"
+nav_order: 11
+no_contents: true
+last_reviewed_on: 2026-11-29
+review_in: 3 months
+published_on: "2026-11-29"
+updated_on: "2026-11-29"
+updates:
+  - date: "2026-11-29"
+    description: "First published, with the Civica border widths, square corners, focus ring shape and the rule of no shadows."
+ai_instructions: "Apply when shaping a maintained custom card or checking a native Home Assistant element. Border widths: ha-border-width-sm 1px, ha-border-width-md 2px, ha-border-width-lg 3px; cards 1px (ha-card-border-width), form controls 2px (wa-form-control-border-width), buttons 2px (mdc-button-outline-width). Corners are square (0px) on cards, buttons, dialogs, pictures, form controls and panels; keep native circles and pills that carry meaning, such as the notification badge (civica-notification-badge-border-radius 10em). No shadows: ha-card-box-shadow and ha-switch-thumb-box-shadow are none. Focus ring: wa-focus-ring-width 3px, wa-focus-ring-offset 2px, wa-focus-ring-style solid, colour wa-focus-ring-color (black in light mode, yellow in dark mode); the card cue uses ha-color-focus. The extra card focus outline needs the card-mod integration. In custom card CSS use these keys with var(), never the number. Colours belong to /styles/colour-web-app.html; dividers between groups to /styles/structure-section-break.html. Do not show rule IDs or name outside sources in page text."
+ai_related:
+  - path: "/styles/structure.html"
+    title: "Structure"
+    relationship: "Overview of all structure pages."
+  - path: "/styles/colour-web-app.html"
+    title: "Web app colours"
+    relationship: "Owns border and focus colours."
+  - path: "/styles/structure-section-break.html"
+    title: "Section break"
+    relationship: "Owns dividers and borders between groups."
+  - path: "/styles/structure-spacing.html"
+    title: "Spacing"
+    relationship: "Owns spacing."
+  - path: "/components/tile-card.html"
+    title: "Tile card"
+    relationship: "Owns the tile card focus cue."
+  - path: "/components/control-circular-slider.html"
+    title: "Circular slider"
+    relationship: "Owns the circular slider focus cue."
+---
+
+# Borders, corners and focus
+
+Civica draws every card, button and field with a plain border, square corners and no shadow. Use the theme keys below in a maintained custom card, so it looks like the native cards around it. Colours are on [Web app colours](colour-web-app.html).
+
+## Border widths
+
+Use the thinnest border that does the job.
+
+| Key | Width | Use it for |
+| --- | --- | --- |
+| `ha-border-width-sm` | 1px | Small borders |
+| `ha-border-width-md` | 2px | Medium borders |
+| `ha-border-width-lg` | 3px | Large borders |
+| `ha-card-border-width` | 1px | The edge of a card |
+| `wa-form-control-border-width` | 2px | Text fields and other form controls |
+| `mdc-button-outline-width` | 2px | The outline of an outlined button |
+
+Dividers and borders between groups are on [Section break](structure-section-break.html).
+
+## Square corners
+
+Corners are square. These keys are all `0px`:
+
+- `ha-card-border-radius`
+- `ha-button-border-radius`
+- `ha-dialog-border-radius`
+- `ha-picture-border-radius` and `ha-picture-border-radius-sm`
+- `ha-border-radius-square`
+- `mdc-shape-small`, `mdc-shape-medium` and `mdc-shape-large`
+- `wa-form-control-border-radius`
+- `wa-panel-border-radius`
+
+Keep a native circle or pill where it carries meaning, as on a switch, a gauge or the notification badge. The badge uses `civica-notification-badge-border-radius`, set to `10em`.
+
+## No shadows
+
+Civica adds no shadow. `ha-card-box-shadow` and `ha-switch-thumb-box-shadow` are both `none`. Separate things with a border or with [spacing](structure-spacing.html), not with depth.
+
+## Focus ring
+
+A keyboard user needs to see where they are. The focus ring is a solid 3px ring, set 2px away from the element.
+
+| Key | Value |
+| --- | --- |
+| `wa-focus-ring-width` | 3px |
+| `wa-focus-ring-offset` | 2px |
+| `wa-focus-ring-style` | solid |
+| `wa-focus-ring-color` | Black in light mode, yellow in dark mode |
+
+A card gets an extra cue when the card-mod integration is installed. It has a 3px dark outline, set 3px away, and a 3px ring in `ha-color-focus` (yellow).
+
+The tile card and the circular slider keep their own native focus cue. See [Tile card](../components/tile-card.html) and [Circular slider](../components/control-circular-slider.html).
+
+## In a custom card
+
+Use the keys with `var()`. Never write the number, so the card follows the theme.
+
+```css
+ha-card {
+  border: var(--ha-card-border-width) solid var(--ha-card-border-color);
+  border-radius: var(--ha-card-border-radius);
+  box-shadow: var(--ha-card-box-shadow);
+}
+.civica-button:focus-visible {
+  outline: var(--wa-focus-ring-width) var(--wa-focus-ring-style) var(--wa-focus-ring-color);
+  outline-offset: var(--wa-focus-ring-offset);
+}
+```
