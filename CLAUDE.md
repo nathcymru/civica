@@ -16,3 +16,37 @@ Never name GOV.UK, ONS or NHS in page text, headings, captions, alt text or exam
 - Never edit the files listed in `.claude/protected-baseline.json` or in `historical_files` of `docs/data/naming-inventory.json`.
 - Before saying a page matches a reference, measure the reference and the built page at 1280px and 320px, and compare screenshots.
 - Use the specialist agents in `.claude/agents/` for page work, in the order writer, editor, illustrator, data visualiser, editor. An agent never approves its own work.
+
+## Layers and names
+
+- Layer 1: theme YAML tokens (`themes/civica.yaml`, `design-system/palettes.json`, `design-system/themes.json`). Names are `--civica-*` plus native Home Assistant keys.
+- Layer 2: overrides of native Home Assistant elements, through `card-mod` theme keys or the companion module (`ui/src`).
+- Layer 3: custom cards and primitives (`card/src`, `ui/src`).
+- Order of authority: `docs/source/design-contract.json`, then the page, then the data file.
+
+## Task routing
+
+Load only the files for your task. Component pages are resolved with `docs/source/reference/component-index.json.erb` (the published `reference/component-index.json`): look up the tag, then read the one owning page.
+
+| Task | Read, in order |
+| --- | --- |
+| Build or change the theme | `design-contract.json`, `design-system/palettes.json`, `docs/source/styles/colour.html.md.erb`, the typography and structure index pages, `themes/civica.yaml` |
+| Override a native element (Layer 2) | the element's owning component page, `design-system/upstream-sources.json`, `docs/ai/definition-of-done.md` |
+| Build a custom card or primitive (Layer 3) | `card/src/styles.ts`, the token pages above, the writing guide, `docs/data/ha-terminology.json`, `docs/ai/definition-of-done.md` |
+| Write any text a user can see | `docs/source/content/index.html.md.erb`, `writing-guidelines/states-and-errors`, `writing-guidelines/numbers-measurements-dates-time`, both A to Z pages, `docs/data/ha-terminology.json` |
+| Write or change a pattern | the pattern page, the component pages it uses, the writing guide |
+| Write or rewrite a docs page | the `civica-docforge` skill and the agent order above |
+| Repair after a Home Assistant update | `design-system/upstream-sources.json`, the affected component pages, `docs/ai/definition-of-done.md` |
+
+## Never
+
+- Never hardcode a colour, size, radius, shadow or font value where a token exists.
+- Never write a `card-mod` selector that was not checked against the pinned frontend source, and never use broad wildcard selectors.
+- Never inject styles into Shadow Roots with custom JavaScript.
+- Never ship a card without `setConfig`, `set hass`, `getCardSize` and a `window.customCards` entry.
+- Never show a raw Home Assistant state value to a reader; use the lexicon wording.
+- Never invent a Home Assistant element, key or version; verify it first and say when it is unverified.
+
+## Definition of done
+
+Nothing is complete until it passes `docs/ai/definition-of-done.md`.
