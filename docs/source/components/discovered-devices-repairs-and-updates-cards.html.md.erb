@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Discovered devices, repairs and updates cards specification: the three cards, their shared options, theme colours and limits."
-ai_instructions: "Apply to the three Home Assistant admin cards: type discovered-devices, type repairs and type updates. They share the options hide_empty, vertical and the three tap actions. They are shown only to administrators, so never rely on them as the only route to repairs or updates. Tapping opens the add-integration dialog, the repairs screen or the updates screen unless a tap action is set. The count is written in words, so colour is not the only cue. Do not claim a contrast ratio or a live announcement of count changes. Link to the updates and repairs page for what the counts mean."
+  - date: "2026-11-29"
+    description: "Corrected how the cards show keyboard focus and who sees them, and added the override section: the theme keys for the three cards, what a theme cannot change and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the three Home Assistant admin cards: type discovered-devices, type repairs and type updates. They share the options hide_empty, vertical and the three tap actions. They are shown only to administrators, so never rely on them as the only route to repairs or updates. Tapping opens the add-integration dialog, the repairs screen or the updates screen unless a tap action is set. The count is written in words, so colour is not the only cue. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. The icon colour is info-color for discovered devices and updates and warning-color for repairs; the card frame takes the ha-card keys. The focus cue belongs to the tile inside the card, so a theme cannot change it and the Civica card outline never appears. Do not claim a contrast ratio or a live announcement of count changes. Link to the updates and repairs page for what the counts mean."
 ai_related:
   - path: "/home-assistant/updates-and-repairs.html"
     title: "Updates, repairs and maintenance"
@@ -37,6 +39,12 @@ component:
     - name: "hui-updates-card"
       origin: "Lovelace"
       anchor: "child-hui-updates-card"
+  native:
+    tag: hui-discovered-devices-card
+    tier: native-variable
+    keys: [info-color, warning-color, ha-card-border-radius, ha-card-border-width, ha-card-box-shadow, ha-tile-icon-border-radius, primary-text-color, secondary-text-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-discovered-devices-card"
     - "hui-repairs-card"
@@ -78,9 +86,9 @@ vertical: false
 
 Each card is six columns wide by default, one row high (two when vertical). The wording is Home Assistant’s own and follows the language of the person using it, so do not replace it.
 
-**What the Civica theme sets.** The card background, its 1 pixel border (`#CECECE` in light mode, `#50565A` in dark mode), square corners, the text colours, and the information and warning colours for the icons. Where the card-mod integration is installed, the Civica card style also draws a 3 pixel focus outline around the card.
+**What the Civica theme sets.** The card background, its 1 pixel border (`#CECECE` in light mode, `#50565A` in dark mode), square corners, the text colours, and the information and warning colours for the icons.
 
-**What stays as Home Assistant draws it.** The icons, the wording, the tile layout, and who can see the card. Only administrators see it, and `hide_empty` is the only way to hide it for them. The focus cue on the tile inside the card is Home Assistant’s own.
+**What stays as Home Assistant draws it.** The icons, the wording, the tile layout, and who can see the card. Only administrators see it, and `hide_empty` also hides it when the count is zero. The focus cue is Home Assistant’s own: the card border takes the colour of the tile icon and a 1 pixel ring appears around the card.
 
 <h3 id="child-hui-discovered-devices-card"><code>hui-discovered-devices-card</code></h3>
 
@@ -93,6 +101,35 @@ Each card is six columns wide by default, one row high (two when vertical). The 
 <h3 id="child-hui-updates-card"><code>hui-updates-card</code></h3>
 
 `type: updates`. The title is “Updates”. The text beneath is “1 update available” or “2 updates available”, or “Up to date”. It counts updates that can be installed. Tapping opens the updates screen. The icon uses the information colour.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours and the frame of these cards. These keys apply to all three:
+
+- `info-color` for the icon of the discovered devices and updates cards, and `warning-color` for the icon of the repairs card. The Civica theme sets both. The same colour is used for the focus border and the ripple.
+- `ha-card-*` keys for the card frame. The Civica theme sets them, and `ha-card-border-radius` also sets the corners of the tile inside.
+- `primary-text-color` and `secondary-text-color` for the title and the count. The Civica theme sets both. The size and weight keys for the text start with `ha-tile-info-primary-` and `ha-tile-info-secondary-`, and the Civica theme sets none of them.
+- `ha-tile-icon-border-radius` for the shape of the icon. Home Assistant’s default is a full circle. The Civica theme does not set it.
+
+A theme cannot change these:
+
+- The focus cue. The tile inside the card takes focus, not the card, so the Civica card focus outline never appears on these cards. The cue is a border in the tile colour with a 1 pixel ring.
+- The icons, the wording, the tile layout and who sees the card. The cards hide themselves from people who are not administrators.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a maintenance view as an administrator and check:
+
+- The icon colours still come from `info-color` and `warning-color`.
+- The tile is still the part that takes focus, and the focus cue is still a tile-colour border with a 1 pixel ring.
+- The counts and titles still read as on this page.
+- The cards are still hidden from people who are not administrators.
+
+If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -113,7 +150,7 @@ Success criteria that apply:
 
 - 1.4.1 Use of Colour: the count in words carries the meaning, and the icon colour only supports it.
 - 1.4.3 and 1.4.11 Contrast: the icon colours and the text colours come from the theme, and the count in words carries the meaning.
-- 2.1.1 Keyboard, 2.4.7 Focus Visible and 2.5.8 Target Size (Minimum): the whole tile is the target.
+- 2.1.1 Keyboard, 2.4.7 Focus Visible and 2.5.8 Target Size (Minimum): the whole tile is the target, and its focus cue is a border and a thin ring in the tile colour.
 - 4.1.2 Name, Role, Value: the tile’s name is its title and count.
 - 4.1.3 Status Messages: do not rely on a count change being announced.
 

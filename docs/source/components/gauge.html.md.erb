@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Gauge specification: the gauge element and the gauge card, their colours, segments and needle, and why the number and a word for the state must always be shown."
-ai_instructions: "Apply to the Home Assistant gauge card (type gauge) and the ha-gauge element it uses. The entity must give a number. Severity colours come from the theme's error, success, warning and info colours; segments can use any colour. The gauge is an image-like drawing with no accessible name or value of its own, so always show the name, number, unit and a word for the state as text. Colour never carries the reading alone. Segment labels and bands appear only with a needle; without a needle the arc is one colour. Do not claim a contrast ratio for the arc, screen reader behaviour or reduced-motion behaviour for the gauge."
+  - date: "2026-11-29"
+    description: "Corrected how the track colour reaches the gauge and what the card exposes to keyboard and assistive technology, and added the override section: the theme keys for the gauge card, what a theme cannot change and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the Home Assistant gauge card (type gauge) and the ha-gauge element it uses. The entity must give a number. Severity colours come from the theme's error, success, warning and info colours; segments can use any colour. The drawing has no accessible name, role or value of its own, so always show the name, number, unit and a word for the state as text. The card takes keyboard focus when it has the default tap action or a real one. Colour never carries the reading alone. Segment labels and bands appear only with a needle; without a needle the arc is one colour. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. The track colour is the primary background colour, a theme key that also changes every surface that reads it; the Civica theme redeclares it on the gauge through its card-mod rule, so the track needs the card-mod integration. A theme cannot change the needle shape, the one second sweep or the lack of a reduced-motion rule. Do not claim a contrast ratio for the arc."
 ai_related:
   - path: "/components/bar-meter.html"
     title: "Bar / meter"
@@ -38,6 +40,12 @@ component:
     - name: "hui-gauge-card"
       origin: "Lovelace"
       anchor: "child-hui-gauge-card"
+  native:
+    tag: hui-gauge-card
+    tier: native-variable
+    keys: [error-color, success-color, warning-color, info-color, primary-text-color, card-background-color, primary-background-color, ha-font-size-l, ha-card-border-radius, ha-card-border-width, ha-card-box-shadow]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "gauge"
     - "ha-gauge"
@@ -81,7 +89,7 @@ Colours the gauge reads from the theme:
 | Needle outline | `card-background-color` | #FFFFFF | #24282B |
 | Default first level | `info-color` | #1D70B8 | #C0D7EB |
 
-Calculated from these colours, the track against the card is 3.06 to 1 in light mode and 3.25 to 1 in dark mode, in every Civica theme, so the unfilled part of the arc can be seen. The track colour reaches the gauge through `card-mod`; without it the gauge uses the page background colour, which is white in the light theme and so is not visible on a white card. The arc against the track is lower, so write the number and the state as text. The arc fills with a one-second sweep. The theme does not change this, and the sweep is not turned off for people who prefer reduced motion.
+Calculated from these colours, the track against the card is 3.06 to 1 in light mode and 3.25 to 1 in dark mode, in every Civica theme, so the unfilled part of the arc can be seen. The track colour is the primary background colour. Home Assistant reads it from the theme, and the Civica theme redeclares it on the gauge as `civica-gauge-track` through its `card-mod` rule, so the track needs the card-mod integration. Without that, the track would take the page background colour, which is white in the light theme and so is not visible on a white card. The arc against the track is lower, so write the number and the state as text. The arc fills with a one-second sweep. The theme does not change this, and the sweep is not turned off for people who prefer reduced motion.
 
 <h3 id="child-hui-gauge-card"><code>hui-gauge-card</code></h3>
 
@@ -119,7 +127,41 @@ Segment colours are fixed, so they stay the same in light and dark modes. The ol
 | Success | `success-color` | #0F7A52 | #BCDACF |
 | Information | `info-color` | #1D70B8 | #C0D7EB |
 
-The card gets its look from the Civica card theme. To change the arc colour for one card, use card-mod, which needs the card-mod integration, and set `--gauge-color` on the gauge. The text size of the middle value is set by `--ha-font-size-l`. A Gauge card cannot be given its own accessible name or role. The nearest alternative is to put the name, number, unit and state in text next to it, or use an [HTML meter or bar](bar-meter.html) for a bounded reading.
+The card gets its look from the Civica card theme. The text size of the middle value is set by `ha-font-size-l`. The card takes keyboard focus when it has the default tap action or a real one, but the drawing inside it has no accessible name, role or value. The nearest alternative is to put the name, number, unit and state in text next to it, or use an [HTML meter or bar](bar-meter.html) for a bounded reading.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours and the text of a Gauge card, except the Civica track colour, which needs the card-mod integration. These keys apply to every Gauge card:
+
+- `error-color`, `warning-color`, `success-color` and `info-color` for the arc of a gauge that uses the severity setting. The Civica theme sets all four. A segment colour set in the card configuration is fixed and ignores the theme.
+- `primary-text-color` for the value text and the needle, and `card-background-color` for the needle outline. The Civica theme sets both.
+- `primary-background-color` for the track. A theme key reaches the track, but it also changes every surface that reads it. The Civica theme sets it to the page background and redeclares it on the gauge as `civica-gauge-track` through its `card-mod` rule, so only the track changes. Without the card-mod integration, the track takes the page background colour.
+- `ha-font-size-l` for the size of the value text. The Civica theme sets it to 19 pixels.
+- `ha-card-*` keys for the card surface. The Civica theme sets them.
+
+A theme cannot change these:
+
+- The shape of the needle, and the one second sweep when the arc fills or the needle moves. There is no rule for people who prefer reduced motion.
+- The name, role and value of the drawing. The drawing has none, so put the reading in text beside it.
+- The width of the gauge, which is no more than 250 pixels, and the cut-off of a long name.
+
+The Civica focus outline on a card does apply to this card, because the card itself takes focus when it has the default tap action or a real one.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a dashboard with a Gauge card with severity colours, one with segments and a needle, and one with a tap action, and check:
+
+- The severity colours still come from `error-color`, `success-color`, `warning-color` and `info-color`.
+- The track is still visible against the card.
+- The value text size still follows `ha-font-size-l`.
+- The card is still a tab stop under the same conditions, and its outline still shows the Civica focus ring.
+- The drawing still has no role or name. If it gains one, update the advice on this page.
+
+If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -128,7 +170,7 @@ The card gets its look from the Civica card theme. To change the arc colour for 
 - The gauge has no accessible name or value, so the reading must also be in text.
 - Colour bands need words, such as “Normal”, because colour alone is not enough.
 - A needle shows every band at once and is harder to read precisely.
-- The track is visible only when `card-mod` is installed.
+- The card is a tab stop when it has the default tap action or a real one, and the drawing inside it is not focusable.
 - The card does not wrap a long name; it is cut short.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>

@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Alarm panel card specification: configuration, theme keys, keypad and the limits of the card."
-ai_instructions: "Apply to the Home Assistant alarm-panel card (type alarm-panel). The entity must be in the alarm_control_panel domain. Show the state as text, never by colour or the pulse alone. Do not change the code entry flow or add a confirm step in a theme. The keypad shape needs card-mod. Use the word alarm only for a real alarm that has sounded. A calm state does not mean the house is safe."
+  - date: "2026-11-29"
+    description: "Corrected which theme keys reach the chip, the code field and the keypad, and added the override section: what a theme can and cannot change and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the Home Assistant alarm-panel card (type alarm-panel). The entity must be in the alarm_control_panel domain. Show the state as text, never by colour or the pulse alone. Do not change the code entry flow or add a confirm step in a theme. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. The keypad radius comes from ha-border-radius-4xl, a shared key. The state chip colour comes from the state colour keys, and its radius follows ha-assist-chip-container-shape, which the Civica theme does not set, so ha-button-border-radius does not square it. The code field does not read input-fill-color. The pulse and the code entry flow cannot be changed by a theme. The card itself never takes focus, so the Civica card focus outline does not appear on it; the keypad draws its own 2 pixel ring. Use the word alarm only for a real alarm that has sounded. A calm state does not mean the house is safe."
 ai_related:
   - path: "/components/devices.html"
     title: "Device controls"
@@ -37,6 +39,12 @@ component:
     - name: "hui-alarm-panel-card"
       origin: "Lovelace"
       anchor: "child-hui-alarm-panel-card"
+  native:
+    tag: hui-alarm-panel-card
+    tier: native-variable
+    keys: [ha-card-border-radius, ha-card-border-width, ha-card-box-shadow, ha-card-background, ha-card-border-color, ha-button-height, ha-button-border-radius, ha-border-radius-4xl, ha-font-size-2xl, state-inactive-color, state-active-color, state-unavailable-color, red-color, error-color, primary-color, text-primary-color, card-background-color, ha-color-border-neutral-quiet, ha-color-border-neutral-loud, ha-color-form-background-hover, ha-color-form-background-disabled, ha-color-border-danger-normal]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-alarm-panel-card"
 ---
@@ -59,8 +67,8 @@ This page covers:
 Inside one card:
 
 1. A heading with the entity name, and a chip beside it that shows the state in words. Selecting the chip opens More info.
-2. The arm buttons, shown while the alarm is disarmed. Otherwise only Disarm is shown.
-3. A Code field, unless the entity has a default code.
+2. The arm buttons, shown while the alarm is disarmed. Otherwise only Disarm is shown, as a button in the danger style.
+3. A Code field, only when the entity needs a code and has no default code. It is a password field.
 4. A keypad, when the entity needs a numeric code: digits 1 to 9, Clear and 0.
 
 If the entity cannot be found, the card shows a warning instead.
@@ -85,19 +93,48 @@ Keys:
 - `states` lists the arm buttons: `arm_away`, `arm_home`, `arm_night`, `arm_vacation` or `arm_custom_bypass`. The default is `arm_home` and `arm_away`, limited to what the entity supports.
 - `theme` applies a theme to this card.
 
-Theme keys that reach it: `ha-card-border-radius` (square), `ha-card-background`, `ha-card-border-color`, `ha-card-header-*`, `ha-button-border-radius` (square), `state-inactive-color`, `state-active-color`, `red-color`, `error-color`, `input-fill-color`, `primary-text-color`, `ha-color-focus` and the `ha-font-size-*` keys. The state chip takes its colour from the alarm’s state.
+You cannot change the code entry flow or add a confirmation step with a theme or YAML.
 
-The keypad keys stay round, because the Civica theme does not set `ha-border-radius-4xl`. With the card-mod integration you can make them square:
+<h2 id="override">Override</h2>
+
+A theme is enough for most of this card. These keys apply to every Alarm panel card:
+
+- `ha-card-*` keys for the card surface, border and header. The Civica theme sets them.
+- `ha-button-height` and `ha-button-border-radius` for the arm and disarm buttons. The Civica theme sets 44 pixels and square corners. They do not reach the state chip, which sets its own 16 pixel corners, so the chip stays rounded. Its radius follows `ha-assist-chip-container-shape`, which the Civica theme does not set.
+- The state colour keys for the chip: `state-unavailable-color` when the alarm is unavailable, otherwise a key for the exact state in the form `state-alarm_control_panel-<state>-color`, then `state-active-color` or `state-inactive-color`. The Civica theme sets the general keys but no per-state alarm key, so Home Assistant’s own colours apply for armed (green), arming, disarming and pending (orange) and triggered (red). The chip text uses `text-primary-color`.
+- `card-background-color`, `primary-color` and the `ha-color-border-*` and `ha-color-form-background-*` keys for the code field. The Civica theme sets `card-background-color` and `primary-color`. The field does not read `input-fill-color`, so that key changes nothing here.
+- `ha-border-radius-4xl` for the keypad corners. Home Assistant’s default is 28 pixels, which makes the keys round, and the Civica theme does not set it. The key is shared, so check other cards after you change it. A theme that squares the keypad could say:
 
 ```yaml
-type: alarm-panel
-entity: alarm_control_panel.house
-card_mod:
-  style: |
-    ha-control-button { --control-button-border-radius: 0; }
+ha-border-radius-4xl: var(--ha-border-radius-square)
 ```
 
-You cannot change the code entry flow or add a confirmation step with a theme or YAML.
+- `ha-font-size-2xl` for the digits on the keypad. The Civica theme does not set it.
+- `red-color` for the Clear key. The Civica theme sets it.
+
+A theme cannot change these:
+
+- The pulse and the code entry flow. The chip pulses once a second while the alarm is triggered, arming or pending, fading to fully transparent each time, and the card has no rule for people who prefer reduced motion.
+- The keypad focus ring. It is a 2 pixel ring in `control-button-focus-color`, which defaults to the secondary text colour. The Civica theme does not set it, and the yellow focus ring (`ha-color-focus`) does not reach it.
+- The card’s own focus outline. The card itself never takes focus, so the Civica card outline does not appear on it. The chip, the buttons and the keypad keys are real buttons and take focus on their own.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a dashboard with an Alarm panel card in each of its states and check:
+
+- The keypad still shows the digits 1 to 9, Clear and 0.
+- The chip still pulses in the triggered, arming and pending states.
+- The keypad corners still follow `ha-border-radius-4xl`.
+- The chip is still rounded when the button radius is square.
+- The code field still ignores `input-fill-color`.
+- The chip colour still follows the state colour keys in the same order.
+- The keypad focus ring is still a 2 pixel ring and still ignores `ha-color-focus`.
+
+If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 

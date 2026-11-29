@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Energy cards specification: the thirteen Energy cards, their settings, the Civica energy colours and what needs the Civica companion."
   - date: "2026-11-26"
     description: "Added the power sources graph, compare, grid balance, Sankey, power Sankey, water Sankey and water flow Sankey cards."
-ai_instructions: "Apply when a dashboard shows Home Assistant Energy cards (types energy-distribution, energy-usage-graph, energy-solar-graph, energy-gas-graph, energy-water-graph, energy-devices-graph, energy-devices-detail-graph, energy-sources-table, the four energy gauges, energy-grid-balance, energy-sankey, power-sankey, water-sankey, water-flow-sankey, power-sources-graph, energy-compare and energy-date-selection). The theme sets the energy colours in both modes. Chart geometry, 1.5px power lines and the values table come only from the optional Civica companion, which covers the usage, solar, gas, water, devices and devices detail graphs and the power sources graph; the distribution diagram, Sankey cards, gauges, grid balance card, sources table, compare notice and date selector stay as Home Assistant draws them. Always give the unit, the period and a text version of any value that is shown only on hover. Do not quote a contrast ratio for the energy colours, and do not infer savings."
+  - date: "2026-11-29"
+    description: "Corrected the total consumption colour, the card frame, the grid gauge and balance wording, the colours of the percentage gauges, the sources table keyboard and name, the date selector focus, the flow animation and the Untracked node, and added the override section: the theme keys that reach the Energy cards, what a theme cannot restyle and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a dashboard shows Home Assistant Energy cards (types energy-distribution, energy-usage-graph, energy-solar-graph, energy-gas-graph, energy-water-graph, energy-devices-graph, energy-devices-detail-graph, energy-sources-table, the four energy gauges, energy-grid-balance, energy-sankey, power-sankey, water-sankey, water-flow-sankey, power-sources-graph, energy-compare and energy-date-selection). The theme sets the energy colours in both modes. Chart geometry and the values table come only from the optional Civica companion, which covers the usage, solar, gas, water, devices and devices detail graphs and the power sources graph; the distribution diagram, Sankey cards, gauges, grid balance card, sources table, compare notice and date selector stay as Home Assistant draws them. Override: theme keys only, and the keys are the ones Home Assistant 2026.11.1 reads. The eight energy role colours reach the cards; energy-consumption-color has no reader, and the usage line follows primary-text-color. The graph and Sankey drawings are canvas, so a theme cannot restyle the plot, axes or tooltips. The three percentage gauges use the severity colours, not the energy colours. The compare card is a notice, not a card with the card frame. The sources table rows respond to a pointer only. Always give the unit, the period and a text version of any value that is shown only on hover. Do not quote a contrast ratio for the energy colours, and do not infer savings."
 ai_related:
   - path: "/components/charts.html"
     title: "Statistic and statistics graph cards"
@@ -99,6 +101,12 @@ component:
     - name: "hui-energy-compare-card"
       origin: "Lovelace"
       anchor: "child-hui-energy-compare-card"
+  native:
+    tag: hui-energy-distribution-card
+    tier: native-variable
+    keys: [energy-grid-consumption-color, energy-grid-return-color, energy-solar-color, energy-gas-color, energy-water-color, energy-non-fossil-color, energy-battery-in-color, energy-battery-out-color, primary-text-color, secondary-text-color, divider-color, primary-color, error-color, success-color, warning-color, info-color, ha-border-radius-circle, ha-border-radius-sm, ha-card-border-radius, ha-card-border-width, ha-card-box-shadow]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-energy-distribution-card"
     - "hui-energy-sankey-card"
@@ -173,21 +181,19 @@ Every card accepts `title` and `collection_key`. Cards that share a `collection_
 | Water | `energy-water-color` | #50A1A5 |
 | Non-fossil | `energy-non-fossil-color` | #50A1A5 |
 | Battery in and out | `energy-battery-in-color`, `energy-battery-out-color` | #7F65B7 |
-| Total consumption | `energy-consumption-color` | #0B0C0C in light mode, #FFFFFF in dark mode |
+| Total consumption | `energy-consumption-color` | #0B0C0C in light mode, #FFFFFF in dark mode. No Energy card reads this key, so it changes nothing today. The usage line on the power sources graph follows `primary-text-color` |
 
-The role colours are the same in light and dark modes. Two roles, water and non-fossil, share a colour, so label them in words. These keys replace Home Assistant’s default energy colours. The card frame uses the theme’s card keys: square corners, a 1 pixel border and no shadow.
+The role colours are the same in light and dark modes. Two roles, water and non-fossil, share a colour, so label them in words. These keys replace Home Assistant’s default energy colours. A card can also take a key for one item, such as `energy-solar-color-2`, which Home Assistant reads first. Without it, Home Assistant lightens or darkens the base colour for each item. The Civica theme sets none of them. Every Energy card except the compare notice uses the theme’s card keys: square corners, a 1 pixel border and no shadow. The compare notice is an alert, not a card.
 
-**What needs the Civica companion.** Chart geometry, 1.5 pixel power lines and the values table behind a chart come from the optional Civica companion, not from the theme. It covers six Energy graph cards and the power sources graph. The distribution diagram, the Sankey cards, the gauges, the grid balance card, the sources table, the compare notice and the date selector stay as Home Assistant draws them, and take only the theme keys.
-
-**What needs card-mod.** Changes to the card frame beyond the theme keys need the card-mod integration.
+**What needs the Civica companion.** Chart geometry and the values table behind a chart come from the optional Civica companion, not from the theme. It covers six Energy graph cards and the power sources graph. The distribution diagram, the Sankey cards, the gauges, the grid balance card, the sources table, the compare notice and the date selector stay as Home Assistant draws them, and take only the theme keys.
 
 <h3 id="child-hui-energy-distribution-card"><code>hui-energy-distribution-card</code></h3>
 
-`type: energy-distribution`. A diagram of how energy moves between the grid, solar panels, a battery, gas, water and the home. Extra setting: `link_dashboard`, which adds a button to the Energy dashboard. It takes the energy colours from the theme. The Civica companion does not restyle it. Read the numbers on the diagram out in words nearby when they matter, and see [Energy flow and other chart families](../home-assistant/energy-flow-and-other-charts.html).
+`type: energy-distribution`. A diagram of how energy moves between the grid, solar panels, a battery, gas, water and the home. Extra setting: `link_dashboard`, which adds a button to the Energy dashboard. It takes the energy colours from the theme. The Civica companion does not restyle it. The card header is a first-level heading. The circles are round because of `ha-border-radius-circle`, which the Civica theme does not set. Only the low-carbon circle is a link, and it opens in a new tab. The dots that show flow keep moving, and there is no rule for people who prefer reduced motion. Read the numbers on the diagram out in words nearby when they matter, and see [Energy flow and other chart families](../home-assistant/energy-flow-and-other-charts.html).
 
 <h3 id="child-hui-energy-sankey-card"><code>hui-energy-sankey-card</code></h3>
 
-`type: energy-sankey`. A flow chart of the electricity used over the chosen period, in kWh. The grid, solar panels and battery supply the home, energy sent back to the grid and into the battery is shown, and the home’s use is split by device. Choosing a node opens that entity’s More info. Extra settings: `layout` (`auto`, `vertical` or `horizontal`), `group_by_floor` and `group_by_area` (both on by default), `max_devices` and `show_values`. With `auto`, the chart runs vertically on a small screen and horizontally otherwise. `max_devices` applies to each parent node, not to the whole chart: where a parent has more devices than the limit, the smallest are grouped into that parent’s “Other” node, and the limit is 20 unless you set one. Devices below 0.1% of the home’s total are grouped into “Other” as well. `show_values` shows the values on the chart and is off by default. The Civica companion does not restyle it, and it has no values table, so give the main values in words or in the [sources table](#child-hui-energy-sources-table-card).
+`type: energy-sankey`. A flow chart of the electricity used over the chosen period, in kWh. The grid, solar panels and battery supply the home, energy sent back to the grid and into the battery is shown, and the home’s use is split by device. Choosing a node opens that entity’s More info. The nodes are drawn on a canvas, so do not rely on a keyboard route to them. The card header is a first-level heading. The chart also has an “Untracked” node for energy that no device accounts for. Extra settings: `layout` (`auto`, `vertical` or `horizontal`), `group_by_floor` and `group_by_area` (both on by default), `max_devices` and `show_values`. With `auto`, the chart runs vertically on a small screen and horizontally otherwise. `max_devices` applies to each parent node, not to the whole chart: where a parent has more devices than the limit, the smallest are grouped into that parent’s “Other” node, and the limit is 20 unless you set one. Devices below 0.1% of the home’s total are grouped into “Other” as well. `show_values` shows the values on the chart and is off by default. The Civica companion does not restyle it, and it has no values table, so give the main values in words or in the [sources table](#child-hui-energy-sources-table-card).
 
 <h3 id="child-hui-power-sankey-card"><code>hui-power-sankey-card</code></h3>
 
@@ -203,63 +209,99 @@ The role colours are the same in light and dark modes. Two roles, water and non-
 
 <h3 id="child-hui-energy-usage-graph-card"><code>hui-energy-usage-graph-card</code></h3>
 
-`type: energy-usage-graph`. Energy used over the chosen period, as stacked columns. Extra settings: `show_legend` and `expand_legend`. The Civica companion restyles it.
+`type: energy-usage-graph`. Energy used over the chosen period, as stacked columns. The title is not a heading. Extra settings: `show_legend` and `expand_legend`. The Civica companion restyles it.
 
 <h3 id="child-hui-energy-solar-graph-card"><code>hui-energy-solar-graph-card</code></h3>
 
-`type: energy-solar-graph`. Solar energy produced over the period, with a forecast when a solar forecast is set up. No extra settings. The Civica companion restyles it.
+`type: energy-solar-graph`. The title is not a heading. Solar energy produced over the period, with a forecast when a solar forecast is set up. No extra settings. The Civica companion restyles it.
 
 <h3 id="child-hui-energy-gas-graph-card"><code>hui-energy-gas-graph-card</code></h3>
 
-`type: energy-gas-graph`. Gas used over the period. No extra settings. The Civica companion restyles it.
+`type: energy-gas-graph`. The title is not a heading. Gas used over the period. No extra settings. The Civica companion restyles it.
 
 <h3 id="child-hui-energy-water-graph-card"><code>hui-energy-water-graph-card</code></h3>
 
-`type: energy-water-graph`. Water used over the period. No extra settings. The Civica companion restyles it.
+`type: energy-water-graph`. The title is not a heading. Water used over the period. No extra settings. The Civica companion restyles it.
 
 <h3 id="child-hui-energy-devices-graph-card"><code>hui-energy-devices-graph-card</code></h3>
 
-`type: energy-devices-graph`. Energy used by individual devices, as bars or as a pie. Extra settings: `max_devices`, `hide_compound_stats`, `modes` (`bar` or `pie`) and `expand_legend`. A header button changes the view. The Civica companion restyles the bar view only; the pie stays as Home Assistant draws it.
+`type: energy-devices-graph`. The title is not a heading. Energy used by individual devices, as bars or as a pie. Extra settings: `max_devices`, `hide_compound_stats`, `modes` (`bar` or `pie`) and `expand_legend`. A header button changes the view. The Civica companion restyles the bar view only; the pie stays as Home Assistant draws it.
 
 <h3 id="child-hui-energy-devices-detail-graph-card"><code>hui-energy-devices-detail-graph-card</code></h3>
 
-`type: energy-devices-detail-graph`. Each device’s use over time. Extra settings: `max_devices` and `expand_legend`. The Civica companion restyles it.
+`type: energy-devices-detail-graph`. The title is a first-level heading. Each device’s use over time. Extra settings: `max_devices` and `expand_legend`. The Civica companion restyles it.
 
 <h3 id="child-hui-power-sources-graph-card"><code>hui-power-sources-graph-card</code></h3>
 
-`type: power-sources-graph`. Power over the chosen period, as lines in kW for solar, grid, battery and the home’s consumption, drawn from the power sensors in the Energy configuration. The legend shows each source’s current power. Extra settings: `show_legend` and `expand_legend`. With no data for the period it says so. The Civica companion restyles it.
+`type: power-sources-graph`. The title is a first-level heading. Power over the chosen period, as lines in kW for solar, grid, battery and the home’s consumption, drawn from the power sensors in the Energy configuration. The legend shows each source’s current power. Extra settings: `show_legend` and `expand_legend`. With no data for the period it says so. The Civica companion restyles it.
 
 <h3 id="child-hui-energy-sources-table-card"><code>hui-energy-sources-table-card</code></h3>
 
-`type: energy-sources-table`. A table of energy sources with a label of “Energy sources”. Extra settings: `types`, which lists the source types to include, and `show_only_totals`. It is a real table, so its headers and rows keep their meaning. It takes its text and divider colours from the theme. It is also the best text version of the graph cards, so show it beside a graph when exact values matter.
+`type: energy-sources-table`. A table of energy sources with a label of “Energy sources”. Extra settings: `types`, which lists the source types to include, and `show_only_totals`. The title is a first-level heading. It is a real table, so its headers and rows keep their meaning, but its name “Energy sources” is fixed English text. A row responds to a pointer only and cannot be reached with a keyboard. It takes its text and divider colours from the theme. It is also the best text version of the graph cards, so show it beside a graph when exact values matter.
 
 <h3 id="child-hui-energy-grid-neutrality-gauge-card"><code>hui-energy-grid-neutrality-gauge-card</code></h3>
 
-`type: energy-grid-neutrality-gauge`. A gauge showing whether the home sent more energy to the grid than it took from it. Home Assistant explains the needle by colour, with a purple area for net export and a blue area for net import, in an information tooltip. It uses the grid return and grid consumption colours. No extra settings. Add a sentence that states the result in words, so the meaning never depends on the colour of the needle.
+`type: energy-grid-neutrality-gauge`. A gauge showing whether the home sent more energy to the grid than it took from it. The name above the gauge already says “Net exported to the grid” or “Net imported from the grid”. An information tooltip explains the needle with a purple area for net export and a blue area for net import. With the Civica theme the return colour is dark navy and the consumption colour is blue, so the tooltip’s word “purple” does not match. Rely on the name above the gauge, not on the colour. No extra settings.
 
 <h3 id="child-hui-energy-grid-balance-card"><code>hui-energy-grid-balance-card</code></h3>
 
-`type: energy-grid-balance`. A compact card with a title (“Grid energy balance” unless you set `title`) and a sum in kWh: energy imported from the grid, minus energy exported to it, equals the net. Under it a bar grows left for export and right for import, and marks the net on the side it falls. Each part has a sentence in a tooltip, such as “Net energy imported”. It uses the grid consumption and grid return colours. The sum already states the result, but say “net import” or “net export” in words nearby, so the meaning never depends on which side the bar grows.
+`type: energy-grid-balance`. A compact card with a title (“Grid energy balance” unless you set `title`) and a sum in kWh: energy imported from the grid, minus energy exported to it, equals the net. Under it a bar grows left for export and right for import, and marks the net on the side it falls. The title is not a heading. Each part has a sentence in a tooltip, such as “Net energy imported”, but the visible text does not say net import or net export. It uses the grid consumption and grid return colours. Say “net import” or “net export” in words nearby, so the meaning never depends on which side the bar grows.
 
 <h3 id="child-hui-energy-solar-consumed-gauge-card"><code>hui-energy-solar-consumed-gauge-card</code></h3>
 
-`type: energy-solar-consumed-gauge`. A gauge showing how much of the solar energy produced the home used itself. No extra settings.
+`type: energy-solar-consumed-gauge`. A gauge showing how much of the solar energy produced the home used itself. It colours the arc with the severity colours, not the energy colours. No extra settings.
 
 <h3 id="child-hui-energy-carbon-consumed-gauge-card"><code>hui-energy-carbon-consumed-gauge-card</code></h3>
 
-`type: energy-carbon-consumed-gauge`. A gauge showing how much of the electricity the home used was generated from non-fossil sources. No extra settings.
+`type: energy-carbon-consumed-gauge`. A gauge showing how much of the electricity the home used was generated from non-fossil sources. It colours the arc with the severity colours, not the energy colours. No extra settings.
 
 <h3 id="child-hui-energy-self-sufficiency-gauge-card"><code>hui-energy-self-sufficiency-gauge-card</code></h3>
 
-`type: energy-self-sufficiency-gauge`. A gauge showing how much of the electricity the home used came from on-site sources, such as solar panels or batteries. No extra settings.
+`type: energy-self-sufficiency-gauge`. A gauge showing how much of the electricity the home used came from on-site sources, such as solar panels or batteries. It colours the arc with the severity colours: green above 75, yellow below 50 and the plain colour between. No extra settings.
 
 <h3 id="child-hui-energy-date-selection-card"><code>hui-energy-date-selection-card</code></h3>
 
-`type: energy-date-selection`. Chooses the period that the other Energy cards show. Extra settings: `vertical_opening_direction` (`auto`, `up` or `down`), `opening_direction` (`auto`, `right`, `left`, `center` or `inline`) and `disable_compare`. Put it at the top of the view, above the cards it controls, and give every card the same `collection_key`.
+`type: energy-date-selection`. Chooses the period that the other Energy cards show. Extra settings: `vertical_opening_direction` (`auto`, `up` or `down`), `opening_direction` (`auto`, `right`, `left`, `center` or `inline`) and `disable_compare`. Put it at the top of the view, above the cards it controls, and give every card the same `collection_key`. The date range area is not a tab stop, so check how people reach the picker without a pointer.
 
 <h3 id="child-hui-energy-compare-card"><code>hui-energy-compare-card</code></h3>
 
-`type: energy-compare`. A notice that says which period is being compared with which. It has a button that switches between comparing with the previous period and with the previous year, and a close button that ends the comparison. It stays hidden while comparison is off, and in the card editor it shows a sample notice. It takes no extra settings. Put it directly under the [date selector](#child-hui-energy-date-selection-card), and give it the same `collection_key`.
+`type: energy-compare`. A notice, drawn as an alert rather than a card, that says which period is being compared with which. It has a button that switches between comparing with the previous period and with the previous year, and a close button that ends the comparison. It stays hidden while comparison is off, and in the card editor it shows a sample notice. It takes no extra settings. Put it directly under the [date selector](#child-hui-energy-date-selection-card), and give it the same `collection_key`.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of the Energy cards. These keys apply to every Energy card:
+
+- The eight role keys: `energy-grid-consumption-color`, `energy-grid-return-color`, `energy-solar-color`, `energy-gas-color`, `energy-water-color`, `energy-non-fossil-color`, `energy-battery-in-color` and `energy-battery-out-color`. The Civica theme sets all eight. They colour the distribution diagram, the graphs, the Sankey cards, the sources table bullets, the grid balance bars and the grid neutrality gauge.
+- `primary-text-color` for the usage line on the power sources graph, the centre line of the grid balance card and the table text, with `divider-color` for table dividers. `primary-color` colours the home bullet in the sources table.
+- `error-color`, `success-color`, `warning-color` and `info-color` for the arc of the solar, carbon and self-sufficiency gauges. The Civica theme sets them.
+- `ha-border-radius-circle` for the circles of the distribution diagram. The Civica theme does not set it.
+- `ha-card-*` keys for the card surface. The Civica theme sets them. The compare notice is an alert and does not use them.
+
+The graph and Sankey cards draw on a canvas, so a theme cannot restyle the plot, the axes or the tooltips. Only the colour keys above reach them, and the optional Civica companion changes only the graph cards named in [Statistic and statistics graph cards](charts.html#energy-panel-charts).
+
+A theme cannot change these:
+
+- The flow dots in the distribution diagram. They keep moving, and nothing stops them for people who prefer reduced motion.
+- The wording of the neutrality gauge tooltip, which names the colours purple and blue.
+- Which parts take focus. Most parts do not: the circles in the distribution diagram except the low-carbon circle, the gauges, the date range area, the table rows and the Sankey nodes. Buttons, icon buttons, the link buttons in the compare notice, the graph header button and the low-carbon circle do.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the card reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open the Energy dashboard and a dashboard with each Energy card, and check:
+
+- The eight role colours still apply, and a per-item key such as `energy-solar-color-2` is still read first.
+- Whether `energy-consumption-color` has gained a reader. Until it has, the usage line follows `primary-text-color`.
+- The percentage gauges still use the severity colours.
+- The sources table rows still need a pointer, and its name is still fixed English text.
+- The Sankey cards still show an “Untracked” node, and `max_devices` still applies to each parent with a default of 20.
+- The flow dots in the distribution diagram still have no rule for reduced motion.
+- The list of Energy cards still matches the twenty on this page, including the water cards.
+
+If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
