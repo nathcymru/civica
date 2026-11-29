@@ -10498,7 +10498,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/_/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, off",
+        "hint": "This sensor reports on or off. What that means depends on the sensor type, so check the sensor's own name."
+      }
     },
     {
       "id": "HT-native-binary-sensor-state-on",
@@ -10516,7 +10521,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/_/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-state-on",
+      "slots": {
+        "state_line": "On since {since}",
+        "accessible_name": "{name}, on",
+        "hint": "This sensor reports on or off. What that means depends on the sensor type, so check the sensor's own name."
+      }
     },
     {
       "id": "HT-native-binary-sensor-battery-entity-class-battery",
@@ -10552,7 +10562,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/battery/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-state-off",
+      "slots": {
+        "state_line": "Normal",
+        "accessible_name": "{name}, battery normal"
+      }
     },
     {
       "id": "HT-native-binary-sensor-battery-state-on",
@@ -10570,7 +10584,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/battery/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-state-on",
+      "slots": {
+        "state_line": "Low since {since}",
+        "accessible_name": "{name}, battery low"
+      }
     },
     {
       "id": "HT-native-binary-sensor-battery-charging-entity-class-battery-charging",
@@ -10606,7 +10624,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/battery_charging/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-charging-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-charging-state-off",
+      "slots": {
+        "state_line": "Not charging",
+        "accessible_name": "{name}, not charging"
+      }
     },
     {
       "id": "HT-native-binary-sensor-battery-charging-state-on",
@@ -10624,7 +10646,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/battery_charging/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-charging-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-battery-charging-state-on",
+      "slots": {
+        "state_line": "Charging",
+        "accessible_name": "{name}, charging"
+      }
     },
     {
       "id": "HT-native-binary-sensor-carbon-monoxide-entity-class-carbon-monoxide",
@@ -10660,7 +10686,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/carbon_monoxide/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-carbon-monoxide-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-carbon-monoxide-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no carbon monoxide detected",
+        "hint": "This is the reported state, not a separate check."
+      }
     },
     {
       "id": "HT-native-binary-sensor-carbon-monoxide-state-on",
@@ -10678,7 +10709,13 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/carbon_monoxide/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-carbon-monoxide-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-carbon-monoxide-state-on",
+      "slots": {
+        "state_line": "Detected since {since}",
+        "accessible_name": "{name}, carbon monoxide detected",
+        "hint": "Check the detector.",
+        "error_banner": "{name} has detected carbon monoxide. Check the detector and follow your own safety plan."
+      }
     },
     {
       "id": "HT-native-binary-sensor-cold-entity-class-cold",
@@ -10714,7 +10751,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/cold/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-cold-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-cold-state-off",
+      "slots": {
+        "state_line": "Normal",
+        "accessible_name": "{name}, temperature normal"
+      }
     },
     {
       "id": "HT-native-binary-sensor-cold-state-on",
@@ -10732,7 +10773,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/cold/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-cold-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-cold-state-on",
+      "slots": {
+        "state_line": "Cold since {since}",
+        "accessible_name": "{name}, cold"
+      }
     },
     {
       "id": "HT-native-binary-sensor-connectivity-entity-class-connectivity",
@@ -10768,7 +10813,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/connectivity/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-connectivity-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-connectivity-state-off",
+      "slots": {
+        "state_line": "Disconnected since {since}",
+        "accessible_name": "{name}, disconnected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-connectivity-state-on",
@@ -10786,7 +10835,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/connectivity/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-connectivity-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-connectivity-state-on",
+      "slots": {
+        "state_line": "Connected",
+        "accessible_name": "{name}, connected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-door-entity-class-door",
@@ -10822,7 +10875,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/door/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-door-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-door-state-off",
+      "slots": {
+        "state_line": "Closed",
+        "accessible_name": "{name}, closed"
+      }
     },
     {
       "id": "HT-native-binary-sensor-door-state-on",
@@ -10840,7 +10897,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/door/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-door-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-door-state-on",
+      "slots": {
+        "state_line": "Open since {since}",
+        "accessible_name": "{name}, open"
+      }
     },
     {
       "id": "HT-native-binary-sensor-garage-door-entity-class-garage-door",
@@ -10876,7 +10937,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/garage_door/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-garage-door-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-garage-door-state-off",
+      "slots": {
+        "state_line": "Closed",
+        "accessible_name": "{name}, closed"
+      }
     },
     {
       "id": "HT-native-binary-sensor-garage-door-state-on",
@@ -10894,7 +10959,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/garage_door/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-garage-door-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-garage-door-state-on",
+      "slots": {
+        "state_line": "Open since {since}",
+        "accessible_name": "{name}, open"
+      }
     },
     {
       "id": "HT-native-binary-sensor-gas-entity-class-gas",
@@ -10930,7 +10999,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/gas/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-gas-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-gas-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no gas detected",
+        "hint": "This is the reported state, not a separate check."
+      }
     },
     {
       "id": "HT-native-binary-sensor-gas-state-on",
@@ -10948,7 +11022,13 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/gas/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-gas-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-gas-state-on",
+      "slots": {
+        "state_line": "Detected since {since}",
+        "accessible_name": "{name}, gas detected",
+        "hint": "Check the detector.",
+        "error_banner": "{name} has detected gas. Check the detector and follow your own safety plan."
+      }
     },
     {
       "id": "HT-native-binary-sensor-glass-break-entity-class-glass-break",
@@ -10984,7 +11064,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/glass_break/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-glass-break-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-glass-break-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no glass break detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-glass-break-state-on",
@@ -11002,7 +11086,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/glass_break/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-glass-break-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-glass-break-state-on",
+      "slots": {
+        "state_line": "Glass break detected",
+        "accessible_name": "{name}, glass break detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-heat-entity-class-heat",
@@ -11038,7 +11126,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/heat/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-heat-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-heat-state-off",
+      "slots": {
+        "state_line": "Normal",
+        "accessible_name": "{name}, temperature normal"
+      }
     },
     {
       "id": "HT-native-binary-sensor-heat-state-on",
@@ -11056,7 +11148,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/heat/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-heat-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-heat-state-on",
+      "slots": {
+        "state_line": "Hot since {since}",
+        "accessible_name": "{name}, hot"
+      }
     },
     {
       "id": "HT-native-binary-sensor-light-entity-class-light",
@@ -11092,7 +11188,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/light/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-light-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-light-state-off",
+      "slots": {
+        "state_line": "No light",
+        "accessible_name": "{name}, no light detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-light-state-on",
@@ -11110,7 +11210,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/light/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-light-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-light-state-on",
+      "slots": {
+        "state_line": "Light detected",
+        "accessible_name": "{name}, light detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-lock-entity-class-lock",
@@ -11146,7 +11250,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/lock/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-lock-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-lock-state-off",
+      "slots": {
+        "state_line": "Locked",
+        "accessible_name": "{name}, locked",
+        "hint": "This is the reported state, not a separate check of the door."
+      }
     },
     {
       "id": "HT-native-binary-sensor-lock-state-on",
@@ -11164,7 +11273,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/lock/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-lock-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-lock-state-on",
+      "slots": {
+        "state_line": "Unlocked since {since}",
+        "accessible_name": "{name}, unlocked"
+      }
     },
     {
       "id": "HT-native-binary-sensor-moisture-entity-class-moisture",
@@ -11200,7 +11313,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/moisture/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moisture-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moisture-state-off",
+      "slots": {
+        "state_line": "Dry",
+        "accessible_name": "{name}, dry"
+      }
     },
     {
       "id": "HT-native-binary-sensor-moisture-state-on",
@@ -11218,7 +11335,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/moisture/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moisture-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moisture-state-on",
+      "slots": {
+        "state_line": "Wet since {since}",
+        "accessible_name": "{name}, wet",
+        "error_banner": "{name} has detected moisture. Check the area in person."
+      }
     },
     {
       "id": "HT-native-binary-sensor-motion-entity-class-motion",
@@ -11254,7 +11376,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/motion/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-motion-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-motion-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no motion detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-motion-state-on",
@@ -11272,7 +11398,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/motion/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-motion-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-motion-state-on",
+      "slots": {
+        "state_line": "Detected",
+        "accessible_name": "{name}, motion detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-moving-entity-class-moving",
@@ -11308,7 +11438,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/moving/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moving-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moving-state-off",
+      "slots": {
+        "state_line": "Not moving",
+        "accessible_name": "{name}, not moving"
+      }
     },
     {
       "id": "HT-native-binary-sensor-moving-state-on",
@@ -11326,7 +11460,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/moving/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moving-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-moving-state-on",
+      "slots": {
+        "state_line": "Moving",
+        "accessible_name": "{name}, moving"
+      }
     },
     {
       "id": "HT-native-binary-sensor-occupancy-entity-class-occupancy",
@@ -11362,7 +11500,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/occupancy/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-occupancy-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-occupancy-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no occupancy detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-occupancy-state-on",
@@ -11380,7 +11522,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/occupancy/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-occupancy-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-occupancy-state-on",
+      "slots": {
+        "state_line": "Detected",
+        "accessible_name": "{name}, occupancy detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-opening-entity-class-opening",
@@ -11416,7 +11562,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/opening/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-opening-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-opening-state-off",
+      "slots": {
+        "state_line": "Closed",
+        "accessible_name": "{name}, closed"
+      }
     },
     {
       "id": "HT-native-binary-sensor-opening-state-on",
@@ -11434,7 +11584,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/opening/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-opening-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-opening-state-on",
+      "slots": {
+        "state_line": "Open since {since}",
+        "accessible_name": "{name}, open"
+      }
     },
     {
       "id": "HT-native-binary-sensor-plug-entity-class-plug",
@@ -11470,7 +11624,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/plug/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-plug-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-plug-state-off",
+      "slots": {
+        "state_line": "Unplugged",
+        "accessible_name": "{name}, unplugged"
+      }
     },
     {
       "id": "HT-native-binary-sensor-plug-state-on",
@@ -11488,7 +11646,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/plug/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-plug-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-plug-state-on",
+      "slots": {
+        "state_line": "Plugged in",
+        "accessible_name": "{name}, plugged in"
+      }
     },
     {
       "id": "HT-native-binary-sensor-power-entity-class-power",
@@ -11524,7 +11686,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/power/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-power-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-power-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, power off"
+      }
     },
     {
       "id": "HT-native-binary-sensor-power-state-on",
@@ -11542,7 +11708,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/power/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-power-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-power-state-on",
+      "slots": {
+        "state_line": "On",
+        "accessible_name": "{name}, power on"
+      }
     },
     {
       "id": "HT-native-binary-sensor-presence-entity-class-presence",
@@ -11578,7 +11748,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/presence/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-presence-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-presence-state-off",
+      "slots": {
+        "state_line": "Away",
+        "accessible_name": "{name}, reported away",
+        "hint": "This is what the device reported. It does not show where a person is."
+      }
     },
     {
       "id": "HT-native-binary-sensor-presence-state-on",
@@ -11596,7 +11771,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/presence/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-presence-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-presence-state-on",
+      "slots": {
+        "state_line": "Home",
+        "accessible_name": "{name}, reported home",
+        "hint": "This is what the device reported. It does not show where a person is."
+      }
     },
     {
       "id": "HT-native-binary-sensor-problem-entity-class-problem",
@@ -11632,7 +11812,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/problem/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-problem-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-problem-state-off",
+      "slots": {
+        "state_line": "No problem reported",
+        "accessible_name": "{name}, no problem reported"
+      }
     },
     {
       "id": "HT-native-binary-sensor-problem-state-on",
@@ -11650,7 +11834,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/problem/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-problem-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-problem-state-on",
+      "slots": {
+        "state_line": "Problem since {since}",
+        "accessible_name": "{name}, problem reported",
+        "error_banner": "{name} has reported a problem. Check the device."
+      }
     },
     {
       "id": "HT-native-binary-sensor-running-entity-class-running",
@@ -11686,7 +11875,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/running/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-running-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-running-state-off",
+      "slots": {
+        "state_line": "Not running",
+        "accessible_name": "{name}, not running"
+      }
     },
     {
       "id": "HT-native-binary-sensor-running-state-on",
@@ -11704,7 +11897,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/running/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-running-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-running-state-on",
+      "slots": {
+        "state_line": "Running",
+        "accessible_name": "{name}, running"
+      }
     },
     {
       "id": "HT-native-binary-sensor-safety-entity-class-safety",
@@ -11740,7 +11937,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/safety/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-safety-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-safety-state-off",
+      "slots": {
+        "state_line": "No safety issue reported",
+        "accessible_name": "{name}, no safety issue reported",
+        "hint": "This is the reported state, not a separate check."
+      }
     },
     {
       "id": "HT-native-binary-sensor-safety-state-on",
@@ -11758,7 +11960,13 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/safety/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-safety-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-safety-state-on",
+      "slots": {
+        "state_line": "Safety issue reported since {since}",
+        "accessible_name": "{name}, safety issue reported",
+        "hint": "Check the device.",
+        "error_banner": "{name} has reported a safety issue. Check the device and follow your own safety plan."
+      }
     },
     {
       "id": "HT-native-binary-sensor-smoke-entity-class-smoke",
@@ -11794,7 +12002,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/smoke/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-smoke-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-smoke-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no smoke detected",
+        "hint": "This is the reported state, not a separate check."
+      }
     },
     {
       "id": "HT-native-binary-sensor-smoke-state-on",
@@ -11812,7 +12025,13 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/smoke/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-smoke-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-smoke-state-on",
+      "slots": {
+        "state_line": "Detected since {since}",
+        "accessible_name": "{name}, smoke detected",
+        "hint": "Check the detector.",
+        "error_banner": "{name} has detected smoke. Check the detector and follow your own safety plan."
+      }
     },
     {
       "id": "HT-native-binary-sensor-sound-entity-class-sound",
@@ -11848,7 +12067,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/sound/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-sound-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-sound-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no sound detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-sound-state-on",
@@ -11866,7 +12089,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/sound/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-sound-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-sound-state-on",
+      "slots": {
+        "state_line": "Detected",
+        "accessible_name": "{name}, sound detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-tamper-entity-class-tamper",
@@ -11902,7 +12129,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/tamper/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-tamper-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-tamper-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no tampering detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-tamper-state-on",
@@ -11920,7 +12151,12 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/tamper/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-tamper-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-tamper-state-on",
+      "slots": {
+        "state_line": "Tampering detected since {since}",
+        "accessible_name": "{name}, tampering detected",
+        "error_banner": "{name} has detected tampering. Check the device in person."
+      }
     },
     {
       "id": "HT-native-binary-sensor-update-entity-class-update",
@@ -11956,7 +12192,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/update/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-update-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-update-state-off",
+      "slots": {
+        "state_line": "Up to date",
+        "accessible_name": "{name}, up to date"
+      }
     },
     {
       "id": "HT-native-binary-sensor-update-state-on",
@@ -11974,7 +12214,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/update/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-update-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-update-state-on",
+      "slots": {
+        "state_line": "Update available",
+        "accessible_name": "{name}, update available"
+      }
     },
     {
       "id": "HT-native-binary-sensor-vibration-entity-class-vibration",
@@ -12010,7 +12254,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/vibration/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-vibration-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-vibration-state-off",
+      "slots": {
+        "state_line": "Clear",
+        "accessible_name": "{name}, no vibration detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-vibration-state-on",
@@ -12028,7 +12276,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/vibration/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-vibration-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-vibration-state-on",
+      "slots": {
+        "state_line": "Detected",
+        "accessible_name": "{name}, vibration detected"
+      }
     },
     {
       "id": "HT-native-binary-sensor-window-entity-class-window",
@@ -12064,7 +12316,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/window/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-window-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-window-state-off",
+      "slots": {
+        "state_line": "Closed",
+        "accessible_name": "{name}, closed"
+      }
     },
     {
       "id": "HT-native-binary-sensor-window-state-on",
@@ -12082,7 +12338,11 @@
       "source_id": "ha-domain-binary_sensor",
       "native_label_pointer": "/entity_component/window/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-window-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-binary-sensor-window-state-on",
+      "slots": {
+        "state_line": "Open since {since}",
+        "accessible_name": "{name}, open"
+      }
     },
     {
       "id": "HT-native-button-entity-class",
