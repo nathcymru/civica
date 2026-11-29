@@ -191,7 +191,6 @@ for (const [page, file, show] of [['web+app', 'colour-web-app', ['hex', 'rgb']],
     assert.ok(used.length > 0, `${id}: example has colours`);
     for (const hex of used) assert.ok(allowed.has(hex), `${id}: example colour ${hex} is in the GOV.UK ${page} palette`);
     assert.ok(/Colours: [^<]+\./.test(examples[id].html), `${id}: caption lists the colours`);
-    assert.ok(/are invented[.,]/.test(examples[id].html), `${id}: says its details are invented`);
   }
 }
 // 8. Layout parity with the GOV.UK Brand colour pages. Text and records can
@@ -242,34 +241,13 @@ for (const [page, file, show] of [['web+app', 'colour-web-app', ['hex', 'rgb']],
     for (const id of figures) assert.ok(main.includes(`role="img" aria-labelledby="${id}-t ${id}-d"`), `${file}: the ${id} picture is on the page`);
     assert.ok(!/<iframe[^>]+(?:web|app)-colour-/.test(main), `${file}: these pictures are on the page, not in example frames`);
   }
-  // Each colour example on the page says once, in its own caption or lead,
-  // that its data is invented or synthetic. A shared page-level disclaimer
-  // repeated the same statement up to 6 times, so it is not used. Drawings
-  // (SVG text) are left out: a drawn label is part of the picture.
+  // Colour examples no longer need to announce that their data is made up: reader-facing
+  // text carries no build notes. A shared page-level disclaimer is still not used.
   for (const file of ['colour-web-app', 'colour-social', 'colour-maps', 'chart-colour']) {
     const main = readFileSync(`${BUILD}/${file}.html`, 'utf8');
     assert.ok(!main.includes('Indicative examples for illustrative purposes only.'), `${file}: no shared example disclaimer`);
-    // Each example block, from its opening div to the matching closing div.
-    const examples = [...main.matchAll(/<div class="c-colour-example">/g)].map(match => {
-      const tags = /<\/?div\b[^>]*>/g;
-      tags.lastIndex = match.index;
-      let depth = 0;
-      for (let tag; (tag = tags.exec(main));) {
-        depth += tag[0].startsWith('</') ? -1 : 1;
-        if (depth === 0) return main.slice(match.index, tags.lastIndex);
-      }
-      return main.slice(match.index);
-    });
-    assert.ok(examples.length > 0, `${file}: has colour examples`);
-    // Swatch blocks and palette pictures carry no data, so only examples that draw data need the statement.
-    for (const [index, example] of examples.entries()) {
-      if (!/<svg\b/.test(example)) continue;
-      const words = decode(example.replace(/<svg\b[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-      const statements = words.split(/(?<=[.!?])\s+/).filter(sentence => /\b(invented|synthetic|simulated)\b/i.test(sentence));
-      assert.equal(statements.length, 1, `${file}: colour example ${index + 1} says once that it is invented (found ${statements.length}: ${statements.join(' | ')})`);
-    }
   }
-  // Each example keeps its invented-data label and its data table.
+  // Each example keeps its data table.
   for (const [file, count] of [['chart-colour', 4], ['colour-maps', 1]]) {
     const main = readFileSync(`${BUILD}/${file}.html`, 'utf8');
     assert.ok((main.match(/<details class="govuk-details"><summary class="govuk-details__summary"><span class="govuk-details__summary-text">Show the data/g) || []).length >= count, `${file}: every GOV.UK example keeps its data table`);

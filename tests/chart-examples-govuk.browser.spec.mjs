@@ -34,7 +34,7 @@ const paintedWithoutColour = svg => svg.evaluate(root => [...root.querySelectorA
 const ids = ['chart-govuk-single', 'chart-govuk-multiple', 'chart-govuk-divergent', 'chart-govuk-social'];
 
 for (const id of ids) {
-  test(`${id} uses exactly its listed GOV.UK colours, labels synthetic data and works at 320px`, async ({ page }) => {
+  test(`${id} uses exactly its listed GOV.UK colours, and works at 320px`, async ({ page }) => {
     const spec = examples[id];
     const listed = spec.colour_reference.govuk_colours;
     expect(spec.colour_reference.source).toBe(govuk.pages.charts.url);
@@ -61,9 +61,7 @@ for (const id of ids) {
     await expect(svg.locator(`desc#${descId}`)).toHaveCount(1);
     await expect(svg.locator(':scope > g')).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas.locator('figure figcaption')).toHaveCount(1);
-    await expect(canvas).toContainText('Synthetic data');
-    await expect(canvas).toContainText('not readings from a Home Assistant instance');
-    // The caption carries the one simulation statement; the drawing carries no label or data note.
+    // The drawing carries no label or data note.
     expect((await svg.locator('text').allTextContents()).join(' ')).not.toMatch(/Illustrative|invented|synthetic/i);
     await expect(canvas.getByRole('table')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${id}: no horizontal scroll`).toBe(true);

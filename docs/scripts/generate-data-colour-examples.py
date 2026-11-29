@@ -204,7 +204,7 @@ def categorical():
     html = ''.join([
         '<section aria-labelledby="categorical-heading">',
         '<h2 class="govuk-heading-m" id="categorical-heading">A History graph card with the Civica theme</h2>',
-        '<p class="govuk-body"><strong>Synthetic data.</strong> '
+        '<p class="govuk-body">'
         'Relative humidity from 4 room sensors every 3 hours on 12 November 2026, Europe/London, '
         'drawn in light and dark mode.</p>',
         line_chart('light'),
@@ -232,7 +232,7 @@ def categorical():
     }
     return {
         'title': 'Four humidity sensors in a History graph card, in light and dark mode',
-        'description': 'A History graph card of synthetic relative humidity in four rooms over one day, coloured civica-chart-1 to civica-chart-4 by entity position, with a legend, a gap for missing readings and a matching table.',
+        'description': 'A History graph card of relative humidity in four rooms over one day, coloured civica-chart-1 to civica-chart-4 by entity position, with a legend, a gap for missing readings and a matching table.',
         'height': 1500,
         'html': html,
         'chart_data': record,
@@ -397,7 +397,7 @@ def quantitative():
     html = ''.join([
         '<section aria-labelledby="quantitative-heading">',
         '<h2 class="govuk-heading-m" id="quantitative-heading">A week of room readings as two heatmaps</h2>',
-        '<p class="govuk-body"><strong>Synthetic data.</strong> '
+        '<p class="govuk-body">'
         'Daily readings for 5 rooms, Monday 9 to Sunday 15 November 2026, Europe/London; each cell prints its value.</p>',
         '<section class="c-data-colour-reference" aria-labelledby="sequential-heading">',
         '<h3 class="govuk-heading-m" id="sequential-heading">An amount: energy used each day, 0 to 2 kWh</h3>',
@@ -428,7 +428,7 @@ def quantitative():
 
     return {
         'title': 'Sequential and divergent heatmaps with explicit missing data',
-        'description': 'Two heatmaps of synthetic Home Assistant data for 5 rooms over a week: daily energy on a 5-step Blues scale, and the difference from a 20 °C target on a Blues and Reds scale with a neutral centre. Every cell shows its value, missing readings are crossed, and matching tables give every value.',
+        'description': 'Two heatmaps of Home Assistant data for 5 rooms over a week: daily energy on a 5-step Blues scale, and the difference from a 20 °C target on a Blues and Reds scale with a neutral centre. Every cell shows its value, missing readings are crossed, and matching tables give every value.',
         'height': 2300,
         'html': html,
         'colour_reference': {

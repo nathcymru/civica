@@ -5,13 +5,12 @@
 examples:
   data-colour-categorical:
     title: Four humidity sensors in a History graph card, in light and dark mode
-    description: A History graph card of synthetic relative humidity in four rooms over one day, coloured civica-chart-1 to civica-chart-4 by entity position, with a legend, a gap for missing readings and a matching table.
+    description: A History graph card of relative humidity in four rooms over one day, coloured civica-chart-1 to civica-chart-4 by entity position, with a legend, a gap for missing readings and a matching table.
     height: 1500
     html: |-
       <section aria-labelledby="categorical-heading">
       <h2 class="govuk-heading-m" id="categorical-heading">A History graph card with the Civica theme</h2>
-      <p class="govuk-body">
-      <strong>Synthetic data.</strong> Relative humidity from 4 room sensors every 3 hours on 12 November 2026, Europe/London, drawn in light and dark mode.</p>
+      <p class="govuk-body">Relative humidity from 4 room sensors every 3 hours on 12 November 2026, Europe/London, drawn in light and dark mode.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Light mode: relative humidity, 12 November 2026 (%)</figcaption>
       <svg role="img" aria-labelledby="categorical-light-title categorical-light-desc" viewBox="0 0 228 236" style="display:block;width:100%;max-width:360px;height:auto;font-family:Roboto,Helvetica Neue,Helvetica,Arial,sans-serif;" data-chart="categorical-light" data-chart-mode="light">
@@ -281,13 +280,12 @@ examples:
           role: labels in dark mode
   data-colour-quantitative:
     title: Sequential and divergent heatmaps with explicit missing data
-    description: 'Two heatmaps of synthetic Home Assistant data for 5 rooms over a week: daily energy on a 5-step Blues scale, and the difference from a 20 °C target on a Blues and Reds scale with a neutral centre. Every cell shows its value, missing readings are crossed, and matching tables give every value.'
+    description: 'Two heatmaps of Home Assistant data for 5 rooms over a week: daily energy on a 5-step Blues scale, and the difference from a 20 °C target on a Blues and Reds scale with a neutral centre. Every cell shows its value, missing readings are crossed, and matching tables give every value.'
     height: 2300
     html: |-
       <section aria-labelledby="quantitative-heading">
       <h2 class="govuk-heading-m" id="quantitative-heading">A week of room readings as two heatmaps</h2>
-      <p class="govuk-body">
-      <strong>Synthetic data.</strong> Daily readings for 5 rooms, Monday 9 to Sunday 15 November 2026, Europe/London; each cell prints its value.</p>
+      <p class="govuk-body">Daily readings for 5 rooms, Monday 9 to Sunday 15 November 2026, Europe/London; each cell prints its value.</p>
       <section class="c-data-colour-reference" aria-labelledby="sequential-heading">
       <h3 class="govuk-heading-m" id="sequential-heading">An amount: energy used each day, 0 to 2 kWh</h3>
       <p class="govuk-body">Five steps of Blues, 0.4 kWh each. A value on a boundary goes in the higher step.</p>
@@ -895,12 +893,12 @@ examples:
           role: values on dark cells
   chart-govuk-single:
     title: Single category bar chart
-    description: A bar chart of synthetic daily electricity use in Primary blue, with Black tint 80% grid lines, Black labels and a matching table.
+    description: A bar chart of daily electricity use in Primary blue, with Black tint 80% grid lines, Black labels and a matching table.
     height: 1350
     html: |-
       <section aria-labelledby="single-heading">
       <h2 class="govuk-heading-m" id="single-heading">Single category: one measure, one colour</h2>
-      <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> Electricity used each day from Monday 9 to Sunday 15 November 2026, Europe/London.</p>
+      <p class="govuk-body">Electricity used each day from Monday 9 to Sunday 15 November 2026, Europe/London.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s" id="single-caption">Daily electricity use, 9 to 15 November 2026 (kWh)</figcaption>
       <svg role="img" aria-labelledby="single-title single-desc" viewBox="0 0 320 270" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="single"><title id="single-title">Bar chart of daily electricity use in kilowatt-hours</title><desc id="single-desc">Seven bars, one for each day. Use was lowest on Tuesday at 7.9 kWh and highest on Saturday at 12.7 kWh. The table below gives every value.</desc>
@@ -960,12 +958,12 @@ examples:
           role: labels
   chart-govuk-multiple:
     title: Multiple categories line chart
-    description: Four synthetic room temperatures over a day, each with its own categorical chart colour, its own line style and an end label, with the legend on top and a matching table.
+    description: Four room temperatures over a day, each with its own categorical chart colour, its own line style and an end label, with the legend on top and a matching table.
     height: 1650
     html: |-
       <section aria-labelledby="multiple-heading">
       <h2 class="govuk-heading-m" id="multiple-heading">Multiple categories: four rooms over one day</h2>
-      <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> Temperature reported by four room sensors every 3 hours on Thursday 12 November 2026, Europe/London.</p>
+      <p class="govuk-body">Temperature reported by four room sensors every 3 hours on Thursday 12 November 2026, Europe/London.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Room temperatures, 12 November 2026 (°C)</figcaption>
       <svg role="img" aria-labelledby="multiple-title multiple-desc" viewBox="0 0 320 262" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="multiple"><title id="multiple-title">Line chart of four room temperatures in degrees Celsius over one day</title><desc id="multiple-desc">The living room is a solid line, the kitchen dashed, the bedroom dotted and the study dash-dot. The living room and study are coolest around 06:00 and the kitchen at 03:00; the bedroom is coolest at 15:00. At 21:00 the living room is warmest at 21.4 °C and the study coolest at 16.6 °C. The table below gives every reading.</desc>
@@ -1084,12 +1082,12 @@ examples:
           role: labels
   chart-govuk-divergent:
     title: Divergent stacked bar chart
-    description: Synthetic hours under and over the heating target per room, in blues and reds either side of the target, with the legend on top and a matching table.
+    description: hours under and over the heating target per room, in blues and reds either side of the target, with the legend on top and a matching table.
     height: 1700
     html: |-
       <section aria-labelledby="divergent-chart-heading">
       <h2 class="govuk-heading-m" id="divergent-chart-heading">Above and below a target: hours under and over the heating target</h2>
-      <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> Hours each room spent under or over its heating target while the heating schedule was on, 9 to 15 November 2026, Europe/London. The schedule ran for 42 hours in each room.</p>
+      <p class="govuk-body">Hours each room spent under or over its heating target while the heating schedule was on, 9 to 15 November 2026, Europe/London. The schedule ran for 42 hours in each room.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Hours under and over the heating target, 9 to 15 November 2026</figcaption>
       <svg role="img" aria-labelledby="divergent-title divergent-desc" viewBox="0 0 320 264" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="divergent"><title id="divergent-title">Divergent stacked bar chart of hours under and over the heating target for four rooms</title><desc id="divergent-desc">Hours under the target extend left of the centre line and hours over extend right. The darker outer part of each side is more than 1 °C away from the target. The bedroom spent the most time under target, 21 hours. The kitchen spent the most time over target, 16 hours. The table below gives every value, including hours on target.</desc>
@@ -1178,12 +1176,12 @@ examples:
           role: labels
   chart-govuk-social:
     title: Social media chart
-    description: "A square social graphic of synthetic automation counts as sized circles on Blue shade 50%, using an accent colour, with a matching table."
+    description: "A square social graphic of automation counts as sized circles on Blue shade 50%, using an accent colour, with a matching table."
     height: 1500
     html: |-
       <section aria-labelledby="social-heading">
       <h2 class="govuk-heading-m" id="social-heading">Social format: larger, bolder shapes on a shade background</h2>
-      <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> A square social media graphic of the number of times each automation ran in the 30 days to 15 November 2026.</p>
+      <p class="govuk-body">A square social media graphic of the number of times each automation ran in the 30 days to 15 November 2026.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Most-used automations, 30 days to 15 November 2026</figcaption>
       <svg role="img" aria-labelledby="social-title social-desc" viewBox="0 0 320 320" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="social"><title id="social-title">Social media graphic of the four most-used automations, shown as circles sized by number of runs</title><desc id="social-desc">Hall motion light ran most, 1,184 times, and has the largest, brightest circle. Bathroom fan ran 642 times, landing night light 455 times and back door alert 310 times. The table below gives the same values.</desc>

@@ -332,7 +332,7 @@ web = figure('web-dashboard',
              '<div role="region" aria-label="Dashboard drawing, which scrolls sideways on a narrow screen" tabindex="0" style="overflow-x:auto">'
              + svg('web-dashboard', 'Web palette example: a Home Assistant dashboard in a desktop browser', web_desc, body, 800, 540, 'min-width:600px;')
              + '</div>',
-             'A drawing of a dashboard, not a screenshot: the household, web address, rooms and readings are invented.', p,
+             'A drawing of a dashboard, not a screenshot.', p,
              ['white', 'blue', 'black-tint-80', 'black', 'black-tint-25', 'blue-shade-10'])
 examples['web-colour-dashboard'] = {
     'title': 'A Home Assistant dashboard in the web palette',
@@ -354,7 +354,7 @@ inner = (f'<rect x="10" y="54" width="360" height="48" fill="{p.c("white")}"/>'
 mobile_desc = ('A phone browser at home.morgan.example shows the same Home Assistant dashboard. The Primary blue toolbar has the menu icon, the view tabs Home, Upstairs and Garden in White with Home underlined, and Search and menu icons. '
                'Below it on a White background are the badges 9.5 °C and 1.2 kW, a Living room card with Main light on, with a Primary blue switch, and Lamp off, and Kitchen tiles for Temperature 20.5 °C, Humidity 48 % and Window Closed, and a card about bin day with a link.')
 mobile = figure('mobile-web', '<div style="max-width:340px;margin:0 auto">' + svg('mobile-web', 'Mobile web header: a Home Assistant dashboard in a phone browser', mobile_desc, phone(p, 'mobile-web-clip', inner, 'white'), 380, 760) + '</div>',
-                'A drawing of a phone browser, not a screenshot: the household, web address and readings are invented.', p, ['blue', 'white'])
+                'A drawing of a phone browser, not a screenshot.', p, ['blue', 'white'])
 examples['app-colour-mobile-web-header'] = {
     'title': 'The Primary blue toolbar on the mobile web',
     'description': 'A Home Assistant dashboard in a phone browser: the Primary blue toolbar with the menu icon and view tabs in White.',
@@ -417,7 +417,7 @@ def shopping_screen(p):
 header_figures = []
 for tid, screens, caption, desc in [
     ('app-header-1', [('home', 'Home view'), ('logbook', 'Logbook')],
-     'The Home view and Logbook. A drawing of the Companion app, not a screenshot: the household, rooms and events are invented.',
+     'The Home view and Logbook. A drawing of the Companion app, not a screenshot.',
      ['The Companion app shows the Home view of the dashboard. Under a Primary blue status bar, the Primary blue toolbar has the menu icon, the view tabs Home, Upstairs and Garden in White with Home underlined, and Search and menu icons. '
       'Below are the badges 9.5 °C and 1.2 kW, a Living room card with Main light on and Lamp off, Kitchen tiles for Temperature, Humidity and Window, and a card about bin day.',
       'The Companion app shows Logbook. The Primary blue toolbar has the menu icon and the title Logbook in White. Below are a Period field set to Today and the events for Wednesday 18 November, '
@@ -473,7 +473,7 @@ examples_pictures = [
         'Below are Energy, Map, Logbook, History and To-do lists, then Settings, Notifications and the user Alex Morgan.', phone(p, 'app-examples-b-clip', drawer), 380, 760),
 ]
 example_figure = figure('app-examples', phones(*examples_pictures),
-                        'A drawing of the Companion app, not a screenshot: the household, rooms and readings are invented, and the Accent yellow label is a guide annotation, not part of the app.', p,
+                        'A drawing of the Companion app, not a screenshot. The Accent yellow label is a guide annotation, not part of the app.', p,
                         ['yellow-accent', 'yellow-tint-80', 'black-tint-80', 'black-tint-95', 'blue-shade-25'])
 examples['app-colour-examples'] = {
     'title': 'Tinted tile icons and menu rows in Companion app screens',
