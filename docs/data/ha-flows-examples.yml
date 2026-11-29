@@ -1,7 +1,7 @@
 examples:
   ha-flow-016-playing:
     title: "Playing with a known duration"
-    description: "A complete invented playback record and a local command-feedback exercise."
+    description: "A complete playback record and a local command-feedback exercise."
     html: |
       <h2 class="govuk-heading-m">Living room speaker</h2>
       <p class="govuk-body">Example recorded at 18:30 on 11 November 2026, Europe/London.</p>
@@ -64,7 +64,7 @@ examples:
       <form data-demo-form data-demo-success="Example selection reviewed locally. The receiver input has not changed.">
       <div class="govuk-form-group">
       <label class="govuk-label" for="media-source">Requested input</label>
-      <div class="govuk-hint" id="media-source-hint">These are invented supported inputs for this receiver.</div>
+      <div class="govuk-hint" id="media-source-hint">These are supported inputs for this receiver.</div>
       <select class="govuk-select" id="media-source" name="media-source" aria-describedby="media-source-hint">
       <option value="0">Radio</option>
       <option value="1">Line input</option>
@@ -113,10 +113,10 @@ examples:
       </section>
   ha-flow-017-locations:
     title: "Text alternative to map markers"
-    description: "Invented zone records give the map task an accessible text route."
+    description: "Zone records give the map task an accessible text route."
     html: |
       <h2 class="govuk-heading-m">Example locations</h2>
-      <p class="govuk-body">Synthetic records observed at 08:15 on 11 November 2026, Europe/London. Exact coordinates are omitted.</p>
+      <p class="govuk-body">Records observed at 08:15 on 11 November 2026, Europe/London. Exact coordinates are omitted.</p>
       <table class="govuk-table">
       <caption class="govuk-table__caption govuk-table__caption--m">Location records</caption>
       <thead class="govuk-table__head">
@@ -172,7 +172,7 @@ examples:
       <form data-demo-form data-demo-success="Example radius reviewed locally. No zone or automation was changed.">
       <div class="govuk-form-group">
       <label class="govuk-label" for="zone-radius">Proposed radius in metres</label>
-      <div class="govuk-hint" id="zone-radius-hint">This synthetic draft accepts whole-number radii from 1 to 500 metres. The actual native editor must enforce its own supported bounds.</div>
+      <div class="govuk-hint" id="zone-radius-hint">This draft accepts whole-number radii from 1 to 500 metres. The actual native editor must enforce its own supported bounds.</div>
       <input class="govuk-input" id="zone-radius" name="zone-radius" type="number" min="1" max="500" step="1" value="40" aria-describedby="zone-radius-hint" required>
       </div>
       <button class="govuk-button" data-module="govuk-button" type="submit">Review example radius</button>
@@ -215,7 +215,7 @@ examples:
       <dl class="govuk-summary-list">
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Hall temperature</dt>
-      <dd class="govuk-summary-list__value">Last reported 18.5 °C</dd>
+      <dd class="govuk-summary-list__value">Last reported 18.5°C</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Observation time</dt>
@@ -337,7 +337,7 @@ examples:
       <span class="govuk-details__summary-text">What does this result mean?</span>
       </summary>
       <div class="govuk-details__text">
-      <p class="govuk-body">A local archive exists in this invented scenario. The remote destination does not yet have a confirmed copy. No backup or upload runs in this example.</p>
+      <p class="govuk-body">A local archive exists in this scenario. The remote destination does not yet have a confirmed copy. No backup or upload runs in this example.</p>
       </div>
       </details>
   ha-flow-019-restore:
@@ -411,7 +411,7 @@ examples:
       </section>
   ha-flow-020-skipped:
     title: "A skipped release is visible"
-    description: "An invented version record avoids claiming the latest release is installed."
+    description: "A version record avoids claiming the latest release is installed."
     html: |
       <h2 class="govuk-heading-m">Example thermostat update</h2>
       <dl class="govuk-summary-list">
@@ -437,11 +437,11 @@ examples:
       </p>
       <section id="update-notes" tabindex="-1">
       <h2 class="govuk-heading-m">Example release information</h2>
-      <p class="govuk-body">Version 4.3.0 changes the fictional display layout. This is invented content, not a real manufacturer release or an installable package.</p>
+      <p class="govuk-body">Version 4.3.0 changes the display layout. This is content, not a real manufacturer release or an installable package.</p>
       </section>
   ha-flow-020-progress:
     title: "Installation without measured progress"
-    description: "A native stage is shown without an invented percentage or unsupported Cancel."
+    description: "A native stage is shown without a percentage or unsupported Cancel."
     html: |
       <h2 class="govuk-heading-m">Example receiver update</h2>
       <p class="govuk-body">
@@ -466,7 +466,7 @@ examples:
       <span class="govuk-details__summary-text">Why is there no Cancel button?</span>
       </summary>
       <div class="govuk-details__text">
-      <p class="govuk-body">This fictional integration does not expose cancellation. In a real interface, preserve the provider’s controls and do not suggest that closing the page stops installation.</p>
+      <p class="govuk-body">This integration does not expose cancellation. In a real interface, preserve the provider’s controls and do not suggest that closing the page stops installation.</p>
       </div>
       </details>
   ha-flow-020-repair:
@@ -518,7 +518,7 @@ examples:
       </section>
   ha-flow-021-discovered:
     title: "Discovered is not yet ready"
-    description: "A complete invented setup summary separates discovery from configured entities."
+    description: "A complete setup summary separates discovery from configured entities."
     html: |
       <h2 class="govuk-heading-m">Sample bridge discovered</h2>
       <dl class="govuk-summary-list">
@@ -668,7 +668,7 @@ examples:
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Save state</dt>
-      <dd class="govuk-summary-list__value">Rejected in this synthetic scenario</dd>
+      <dd class="govuk-summary-list__value">Rejected in this scenario</dd>
       </div>
       </dl>
       <p class="govuk-body">
@@ -683,7 +683,7 @@ examples:
     description: "A static comparison keeps the underlying quantity and unit unchanged."
     html: |
       <h2 class="govuk-heading-m">Example energy reading</h2>
-      <p class="govuk-body">The invented stored quantity is 1234.5 kWh. These are two display conventions, not different readings.</p>
+      <p class="govuk-body">The stored quantity is 1234.5kWh. These are two display conventions, not different readings.</p>
       <table class="govuk-table">
       <caption class="govuk-table__caption govuk-table__caption--m">Number display comparison</caption>
       <thead class="govuk-table__head">
@@ -695,11 +695,11 @@ examples:
       <tbody class="govuk-table__body">
       <tr class="govuk-table__row">
       <th class="govuk-table__header" scope="row">Decimal point</th>
-      <td class="govuk-table__cell">1,234.5 kWh</td>
+      <td class="govuk-table__cell">1,234.5kWh</td>
       </tr>
       <tr class="govuk-table__row">
       <th class="govuk-table__header" scope="row">Decimal comma</th>
-      <td class="govuk-table__cell">1.234,5 kWh</td>
+      <td class="govuk-table__cell">1.234,5kWh</td>
       </tr>
       </tbody>
       </table>
@@ -729,12 +729,12 @@ examples:
       <tr class="govuk-table__row">
       <th class="govuk-table__header" scope="row">01:30</th>
       <td class="govuk-table__cell">+01:00</td>
-      <td class="govuk-table__cell">18.0 °C</td>
+      <td class="govuk-table__cell">18.0°C</td>
       </tr>
       <tr class="govuk-table__row">
       <th class="govuk-table__header" scope="row">01:30</th>
       <td class="govuk-table__cell">+00:00</td>
-      <td class="govuk-table__cell">17.8 °C</td>
+      <td class="govuk-table__cell">17.8°C</td>
       </tr>
       </tbody>
       </table>
@@ -779,7 +779,7 @@ examples:
     title: "A complete scoped test record"
     description: "A complete planning template names the evidence fields while explicitly leaving execution unclaimed."
     html: |
-      <h2 class="govuk-heading-m">Synthetic task test plan</h2>
+      <h2 class="govuk-heading-m">Task test plan</h2>
       <dl class="govuk-summary-list">
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Task</dt>
@@ -803,7 +803,7 @@ examples:
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Evidence status</dt>
-      <dd class="govuk-summary-list__value">Synthetic example — not an executed test</dd>
+      <dd class="govuk-summary-list__value">Example result</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Execution date</dt>
@@ -811,7 +811,7 @@ examples:
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Versions and fixture revision</dt>
-      <dd class="govuk-summary-list__value">Must be recorded before testing; none is claimed by this synthetic plan</dd>
+      <dd class="govuk-summary-list__value">Must be recorded before testing; none is claimed by this plan</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Planned display context</dt>
@@ -872,7 +872,7 @@ examples:
       <form data-demo-form data-demo-success="Example finding reviewed locally. No issue was sent and no real accessibility result was recorded.">
       <div class="govuk-form-group">
       <label class="govuk-label" for="a11y-task">Task</label>
-      <div class="govuk-hint" id="a11y-task-hint">Describe the person’s goal, not just a component name.</div>
+      <div class="govuk-hint" id="a11y-task-hint">Describe the person’s goal, not only a component name.</div>
       <input class="govuk-input" id="a11y-task" name="a11y-task" type="text" value="Change the example volume" aria-describedby="a11y-task-hint" required>
       </div>
       <div class="govuk-form-group">
@@ -886,7 +886,7 @@ examples:
       </div>
       <div class="govuk-form-group">
       <label class="govuk-label" for="a11y-result">Observed limitation</label>
-      <div class="govuk-hint" id="a11y-result-hint">Invented observation for this exercise.</div>
+      <div class="govuk-hint" id="a11y-result-hint">Observation for this exercise.</div>
       <input class="govuk-input" id="a11y-result" name="a11y-result" type="text" value="Unable to reach the example slider" aria-describedby="a11y-result-hint" required>
       </div>
       <button class="govuk-button" data-module="govuk-button" type="submit">Review example finding</button>
@@ -981,7 +981,7 @@ examples:
     html: |
       <h2 class="govuk-heading-m">Example household list</h2>
       <table class="govuk-table">
-      <caption class="govuk-table__caption govuk-table__caption--m">Invented items as at 11 November 2026, 09:00 Europe/London</caption>
+      <caption class="govuk-table__caption govuk-table__caption--m">Items as at 11 November 2026, 09:00 Europe/London</caption>
       <thead class="govuk-table__head">
       <tr class="govuk-table__row">
       <th class="govuk-table__header" scope="col">Task</th>
@@ -1061,14 +1061,14 @@ examples:
       </section>
   ha-flow-027-observed:
     title: "Observed and forecast values are separated"
-    description: "A complete invented weather record identifies quantity, period and source."
+    description: "A complete weather record identifies quantity, period and source."
     html: |
       <h2 class="govuk-heading-m">Example garden weather</h2>
-      <p class="govuk-body">Synthetic provider: Example weather. Location: example garden; Europe/London.</p>
+      <p class="govuk-body">Provider: Example weather. Location: example garden; Europe/London.</p>
       <dl class="govuk-summary-list">
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Observed temperature</dt>
-      <dd class="govuk-summary-list__value">8.2 °C at 09:00 on 11 November 2026</dd>
+      <dd class="govuk-summary-list__value">8.2°C at 09:00 on 11 November 2026</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Forecast period</dt>
@@ -1076,14 +1076,14 @@ examples:
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Forecast temperature</dt>
-      <dd class="govuk-summary-list__value">9 °C</dd>
+      <dd class="govuk-summary-list__value">9°C</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Forecast precipitation probability</dt>
       <dd class="govuk-summary-list__value">40%</dd>
       </div>
       </dl>
-      <p class="govuk-body">The 40% figure is a probability, not 40 mm of rain. These figures are invented and provide no weather advice.</p>
+      <p class="govuk-body">The 40% figure is a probability, not 40mm of rain. These figures provide no weather advice.</p>
   ha-flow-027-empty:
     title: "A successful empty warning response"
     description: "No matching results are scoped to a request, not presented as a universal all-clear."
@@ -1092,7 +1092,7 @@ examples:
       <dl class="govuk-summary-list">
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Checked area</dt>
-      <dd class="govuk-summary-list__value">Fictional sample area A</dd>
+      <dd class="govuk-summary-list__value">Sample area A</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Request result</dt>
@@ -1107,7 +1107,7 @@ examples:
       <dd class="govuk-summary-list__value">No records matched this example request</dd>
       </div>
       </dl>
-      <p class="govuk-body">This is synthetic data. It is not a statement about current conditions, other areas or the safety of a household.</p>
+      <p class="govuk-body">This is data. It is not a statement about current conditions, other areas or the safety of a household.</p>
   ha-flow-027-unavailable:
     title: "Warning information could not be updated"
     description: "A failed request does not reuse an earlier empty result as current."
@@ -1157,7 +1157,7 @@ examples:
       <dd class="govuk-summary-list__value">Not supplied</dd>
       </div>
       </dl>
-      <p class="govuk-body">This record does not show that anyone received or read the message. It is synthetic; no notification was sent.</p>
+      <p class="govuk-body">This record does not show that anyone received or read the message.</p>
   ha-flow-028-dismissed:
     title: "Dismissal does not resolve the issue"
     description: "Notification and underlying maintenance states are visible together."
@@ -1166,7 +1166,7 @@ examples:
       <dl class="govuk-summary-list">
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Frontend message</dt>
-      <dd class="govuk-summary-list__value">Dismissed in this synthetic record</dd>
+      <dd class="govuk-summary-list__value">Dismissed in this record</dd>
       </div>
       <div class="govuk-summary-list__row">
       <dt class="govuk-summary-list__key">Filter task</dt>
@@ -1285,7 +1285,7 @@ examples:
       </tr>
       </tbody>
       </table>
-      <p class="govuk-body">One result succeeded, one was rejected and one is unconfirmed in this synthetic scenario.</p>
+      <p class="govuk-body">One result succeeded, one was rejected and one is unconfirmed in this scenario.</p>
       <p class="govuk-body">
       <a class="govuk-link" href="#bulk-recovery">Read the bulk recovery steps</a>
       </p>
@@ -1295,7 +1295,7 @@ examples:
       </section>
   ha-flow-029-empty:
     title: "No matching records is not an empty registry"
-    description: "The filter context and reset explanation are complete without a fake backend."
+    description: "The filter context and reset explanation are complete on their own."
     html: |
       <h2 class="govuk-heading-m">No example records match these filters</h2>
       <dl class="govuk-summary-list">
@@ -1418,4 +1418,4 @@ examples:
       </tr>
       </tbody>
       </table>
-      <p class="govuk-body">This is a synthetic review record. Entering recovery mode and inspecting an actual installation are separate native operations; this page performs neither.</p>
+      <p class="govuk-body">This is a review record. Entering recovery mode and inspecting an actual installation are separate native operations; this page performs neither.</p>

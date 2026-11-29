@@ -407,7 +407,7 @@ examples:
       <p class="govuk-body">Publish a BSL link only after a real translation and its player have been checked with BSL users.</p>
   nhs-bsl-link-unavailable:
     title: "When an existing translation cannot be loaded"
-    description: "A failed translation does not become a silent broken embed. The available text remains reachable and the failed media is not represented by a fake player."
+    description: "A failed translation does not become a silent broken embed. The available text remains reachable and the failed media is not replaced by an empty player."
     height: 560
     html: |
       <h1 class="govuk-heading-l">British Sign Language guidance could not be loaded</h1>
@@ -455,9 +455,9 @@ examples:
       <h1 class="govuk-heading-l">Understand electricity readings</h1>
       <section aria-labelledby="review-reading-title">
       <h2 class="govuk-heading-m" id="review-reading-title">Example electricity reading</h2>
-      <p class="govuk-body">0.42 kW</p>
+      <p class="govuk-body">0.42kW</p>
       <p class="govuk-body">Reading received: <time datetime="2026-11-11T10:42:00Z">11 November 2026 at 10:42 GMT</time>.</p>
-      <p class="govuk-body">Synthetic reading. This is not live household data.</p>
+      <p class="govuk-body">This is not live household data.</p>
       </section>
       <p class="govuk-body">The chart shows recorded readings. A gap means no value was available for that interval; it does not mean zero use.</p>
       <p class="govuk-body-s">Guidance last reviewed: <time datetime="2026-11-11">11 November 2026</time>
@@ -962,7 +962,7 @@ examples:
       </ol>
       </nav>
       <h2 class="govuk-heading-m">Power and energy describe different things</h2>
-      <p class="govuk-body">An example power reading of 0.42 kW describes a rate. An energy value of 0.42 kWh describes an amount over a recorded interval. Keep the chart’s unit visible.</p>
+      <p class="govuk-body">An example power reading of 0.42kW describes a rate. An energy value of 0.42kWh describes an amount over a recorded interval. Keep the chart’s unit visible.</p>
       <p class="govuk-body">The data table lists the plotted observations. It does not replace a missing reading with zero.</p>
       <nav aria-label="Guide pages">
       <a class="govuk-link" href="./nhs-mini-hub-gaps.html" rel="next">Next: Understand gaps and missing values</a>

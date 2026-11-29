@@ -281,7 +281,7 @@ examples:
           role: labels in dark mode
   data-colour-quantitative:
     title: Sequential and divergent heatmaps with explicit missing data
-    description: 'Two heatmaps of synthetic Home Assistant data for 5 rooms over a week: daily energy on a 5-step Blues scale, and the difference from a 20 °C target on a Blues and Reds scale with a neutral centre. Every cell shows its value, missing readings are crossed, and matching tables give every value.'
+    description: 'Two heatmaps of synthetic Home Assistant data for 5 rooms over a week: daily energy on a 5-step Blues scale, and the difference from a 20°C target on a Blues and Reds scale with a neutral centre. Every cell shows its value, missing readings are crossed, and matching tables give every value.'
     height: 2300
     html: |-
       <section aria-labelledby="quantitative-heading">
@@ -289,13 +289,13 @@ examples:
       <p class="govuk-body">
       <strong>Synthetic data.</strong> Daily readings for 5 rooms, Monday 9 to Sunday 15 November 2026, Europe/London; each cell prints its value.</p>
       <section class="c-data-colour-reference" aria-labelledby="sequential-heading">
-      <h3 class="govuk-heading-m" id="sequential-heading">An amount: energy used each day, 0 to 2 kWh</h3>
-      <p class="govuk-body">Five steps of Blues, 0.4 kWh each. A value on a boundary goes in the higher step.</p>
+      <h3 class="govuk-heading-m" id="sequential-heading">An amount: energy used each day, 0 to 2kWh</h3>
+      <p class="govuk-body">Five steps of Blues, 0.4kWh each. A value on a boundary goes in the higher step.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Energy used each day by room, 9 to 15 November 2026 (kWh)</figcaption>
       <svg role="img" aria-labelledby="heatmap-sequential-title heatmap-sequential-desc" viewBox="0 0 232 352" style="display:block;width:100%;max-width:360px;height:auto;font-family:Roboto,Helvetica Neue,Helvetica,Arial,sans-serif;" data-chart="heatmap-sequential">
       <title id="heatmap-sequential-title">Heatmap of energy used each day by room in kilowatt-hours</title>
-      <desc id="heatmap-sequential-desc">A grid of 5 rooms by 7 days. Each cell is shaded from light blue for little energy to dark blue for more, and shows its value. The living room and the study use the most, up to 1.96 kWh; the hall uses the least. The garage used 0.00 kWh on 5 days and has no reading for Wednesday, shown as a crossed empty cell. The table below gives every value.</desc>
+      <desc id="heatmap-sequential-desc">A grid of 5 rooms by 7 days. Each cell is shaded from light blue for little energy to dark blue for more, and shows its value. The living room and the study use the most, up to 1.96kWh; the hall uses the least. The garage used 0.00kWh on 5 days and has no reading for Wednesday, shown as a crossed empty cell. The table below gives every value.</desc>
       <g aria-hidden="true">
       <rect x="0" y="0" width="232" height="352" fill="#FFFFFF"/>
       <text x="20" y="14" text-anchor="middle" font-size="12" fill="#0B0C0C">Mon</text>
@@ -468,13 +468,13 @@ examples:
       </div>
       </section>
       <section class="c-data-colour-reference" aria-labelledby="divergent-heading">
-      <h3 class="govuk-heading-m" id="divergent-heading">A difference: temperature against a 20 °C target</h3>
-      <p class="govuk-body">Each cell is the room’s <strong>average temperature while the heating was scheduled on, minus the 20 °C target</strong>. Blues are below the target, reds above it and Black tint 95% within half a degree. A value on a boundary goes in the step nearer the centre.</p>
+      <h3 class="govuk-heading-m" id="divergent-heading">A difference: temperature against a 20°C target</h3>
+      <p class="govuk-body">Each cell is the room’s <strong>average temperature while the heating was scheduled on, minus the 20°C target</strong>. Blues are below the target, reds above it and Black tint 95% within half a degree. A value on a boundary goes in the step nearer the centre.</p>
       <figure style="margin:0 0 30px;">
-      <figcaption class="govuk-heading-s">Difference from the 20 °C target by room, 9 to 15 November 2026 (°C)</figcaption>
+      <figcaption class="govuk-heading-s">Difference from the 20°C target by room, 9 to 15 November 2026 (°C)</figcaption>
       <svg role="img" aria-labelledby="heatmap-divergent-title heatmap-divergent-desc" viewBox="0 0 232 352" style="display:block;width:100%;max-width:360px;height:auto;font-family:Roboto,Helvetica Neue,Helvetica,Arial,sans-serif;" data-chart="heatmap-divergent">
-      <title id="heatmap-divergent-title">Heatmap of each room’s daily temperature difference from a 20 °C target</title>
-      <desc id="heatmap-divergent-desc">A grid of 5 rooms by 7 days. Blue cells were colder than the 20 °C target, red cells warmer and grey cells within half a degree of it; darker means further from the target. Every cell shows its signed difference. The bedroom was below target all week, down to −2.2 °C; the kitchen was above it, up to +2.1 °C. The hall has no reading for Thursday, shown as a crossed empty cell. The table below gives every value.</desc>
+      <title id="heatmap-divergent-title">Heatmap of each room’s daily temperature difference from a 20°C target</title>
+      <desc id="heatmap-divergent-desc">A grid of 5 rooms by 7 days. Blue cells were colder than the 20°C target, red cells warmer and grey cells within half a degree of it; darker means further from the target. Every cell shows its signed difference. The bedroom was below target all week, down to −2.2°C; the kitchen was above it, up to +2.1°C. The hall has no reading for Thursday, shown as a crossed empty cell. The table below gives every value.</desc>
       <g aria-hidden="true">
       <rect x="0" y="0" width="232" height="352" fill="#FFFFFF"/>
       <text x="20" y="14" text-anchor="middle" font-size="12" fill="#0B0C0C">Mon</text>
@@ -578,7 +578,7 @@ examples:
       </figure>
       <div class="civica-table-scroll" role="region" tabindex="0" aria-label="Daily difference from the heating target by room">
       <table class="govuk-table">
-      <caption class="govuk-table__caption govuk-table__caption--m">Difference from the 20 °C target by room, 9 to 15 November 2026 (°C)</caption>
+      <caption class="govuk-table__caption govuk-table__caption--m">Difference from the 20°C target by room, 9 to 15 November 2026 (°C)</caption>
       <thead class="govuk-table__head">
       <tr class="govuk-table__row">
       <th scope="col" class="govuk-table__header">Room</th>
@@ -650,34 +650,34 @@ examples:
       <ul class="govuk-list" data-chart-colours>
       <li data-chart-colour="blue-tint-80" data-hex="#D2E2F1">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#D2E2F1;">
-      </span>Blue tint 80% <code>#D2E2F1</code>: Under 0.4 kWh</li>
+      </span>Blue tint 80% <code>#D2E2F1</code>: Under 0.4kWh</li>
       <li data-chart-colour="blue-tint-50" data-hex="#8EB8DC">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#8EB8DC;">
-      </span>Blue tint 50% <code>#8EB8DC</code>: 0.4 to 0.8 kWh</li>
+      </span>Blue tint 50% <code>#8EB8DC</code>: 0.4 to 0.8kWh</li>
       <li data-chart-colour="blue-tint-25" data-hex="#5694CA">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#5694CA;">
-      </span>Blue tint 25% <code>#5694CA</code>: 0.8 to 1.2 kWh</li>
+      </span>Blue tint 25% <code>#5694CA</code>: 0.8 to 1.2kWh</li>
       <li data-chart-colour="blue" data-hex="#1D70B8">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#1D70B8;">
-      </span>Primary blue <code>#1D70B8</code>: 1.2 to 1.6 kWh</li>
+      </span>Primary blue <code>#1D70B8</code>: 1.2 to 1.6kWh</li>
       <li data-chart-colour="blue-shade-50" data-hex="#0F385C">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#0F385C;">
-      </span>Blue shade 50% <code>#0F385C</code>: 1.6 to 2.0 kWh</li>
+      </span>Blue shade 50% <code>#0F385C</code>: 1.6 to 2.0kWh</li>
       <li data-chart-colour="blue" data-hex="#1D70B8">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#1D70B8;">
-      </span>Primary blue <code>#1D70B8</code>: −2.5 to −1.5 °C difference</li>
+      </span>Primary blue <code>#1D70B8</code>: −2.5 to −1.5°C difference</li>
       <li data-chart-colour="blue-tint-50" data-hex="#8EB8DC">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#8EB8DC;">
-      </span>Blue tint 50% <code>#8EB8DC</code>: −1.5 to −0.5 °C difference</li>
+      </span>Blue tint 50% <code>#8EB8DC</code>: −1.5 to −0.5°C difference</li>
       <li data-chart-colour="black-tint-95" data-hex="#F3F3F3">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#F3F3F3;">
-      </span>Black tint 95% <code>#F3F3F3</code>: −0.5 to +0.5 °C difference</li>
+      </span>Black tint 95% <code>#F3F3F3</code>: −0.5 to +0.5°C difference</li>
       <li data-chart-colour="red-tint-50" data-hex="#E59A9A">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#E59A9A;">
-      </span>Red tint 50% <code>#E59A9A</code>: +0.5 to +1.5 °C difference</li>
+      </span>Red tint 50% <code>#E59A9A</code>: +0.5 to +1.5°C difference</li>
       <li data-chart-colour="red" data-hex="#CA3535">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CA3535;">
-      </span>Primary red <code>#CA3535</code>: +1.5 to +2.5 °C difference</li>
+      </span>Primary red <code>#CA3535</code>: +1.5 to +2.5°C difference</li>
       <li data-chart-colour="black-tint-80" data-hex="#CECECE">
       <span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CECECE;">
       </span>Black tint 80% <code>#CECECE</code>: cell outlines</li>
@@ -705,7 +705,7 @@ examples:
         measure: Energy used each day
         minimum: 0
         maximum: 2.0
-        boundary_rule: A value on a boundary goes in the higher step; 2.0 kWh is in the top step.
+        boundary_rule: A value on a boundary goes in the higher step; 2.0kWh is in the top step.
         steps:
           - colour: blue-tint-80
             from: 0.0
@@ -771,7 +771,7 @@ examples:
         id: divergent
         family: Blues and Reds, with Black tint 95% from the Neutrals at the centre
         unit: °C
-        measure: Average temperature while the heating was scheduled on, minus the 20 °C target
+        measure: Average temperature while the heating was scheduled on, minus the 20°C target
         minimum: -2.5
         centre: 0
         maximum: 2.5
@@ -844,43 +844,43 @@ examples:
         - id: blue-tint-80
           name: Blue tint 80%
           hex: '#D2E2F1'
-          role: Under 0.4 kWh
+          role: Under 0.4kWh
         - id: blue-tint-50
           name: Blue tint 50%
           hex: '#8EB8DC'
-          role: 0.4 to 0.8 kWh
+          role: 0.4 to 0.8kWh
         - id: blue-tint-25
           name: Blue tint 25%
           hex: '#5694CA'
-          role: 0.8 to 1.2 kWh
+          role: 0.8 to 1.2kWh
         - id: blue
           name: Primary blue
           hex: '#1D70B8'
-          role: 1.2 to 1.6 kWh
+          role: 1.2 to 1.6kWh
         - id: blue-shade-50
           name: Blue shade 50%
           hex: '#0F385C'
-          role: 1.6 to 2.0 kWh
+          role: 1.6 to 2.0kWh
         - id: blue
           name: Primary blue
           hex: '#1D70B8'
-          role: −2.5 to −1.5 °C difference
+          role: −2.5 to −1.5°C difference
         - id: blue-tint-50
           name: Blue tint 50%
           hex: '#8EB8DC'
-          role: −1.5 to −0.5 °C difference
+          role: −1.5 to −0.5°C difference
         - id: black-tint-95
           name: Black tint 95%
           hex: '#F3F3F3'
-          role: −0.5 to +0.5 °C difference
+          role: −0.5 to +0.5°C difference
         - id: red-tint-50
           name: Red tint 50%
           hex: '#E59A9A'
-          role: +0.5 to +1.5 °C difference
+          role: +0.5 to +1.5°C difference
         - id: red
           name: Primary red
           hex: '#CA3535'
-          role: +1.5 to +2.5 °C difference
+          role: +1.5 to +2.5°C difference
         - id: black-tint-80
           name: Black tint 80%
           hex: '#CECECE'
@@ -903,12 +903,12 @@ examples:
       <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> Electricity used each day from Monday 9 to Sunday 15 November 2026, Europe/London.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s" id="single-caption">Daily electricity use, 9 to 15 November 2026 (kWh)</figcaption>
-      <svg role="img" aria-labelledby="single-title single-desc" viewBox="0 0 320 270" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="single"><title id="single-title">Bar chart of daily electricity use in kilowatt-hours</title><desc id="single-desc">Seven bars, one for each day. Use was lowest on Tuesday at 7.9 kWh and highest on Saturday at 12.7 kWh. The table below gives every value.</desc>
+      <svg role="img" aria-labelledby="single-title single-desc" viewBox="0 0 320 270" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="single"><title id="single-title">Bar chart of daily electricity use in kilowatt-hours</title><desc id="single-desc">Seven bars, one for each day. Use was lowest on Tuesday at 7.9kWh and highest on Saturday at 12.7kWh. The table below gives every value.</desc>
       <g aria-hidden="true"><text x="0" y="18" font-size="13" fill="#0B0C0C">kWh</text><line x1="34" y1="222" x2="314" y2="222" stroke="#CECECE" stroke-width="1"/><text x="28" y="226" text-anchor="end" font-size="13" fill="#0B0C0C">0</text><line x1="34" y1="162" x2="314" y2="162" stroke="#CECECE" stroke-width="1"/><text x="28" y="166" text-anchor="end" font-size="13" fill="#0B0C0C">5</text><line x1="34" y1="102" x2="314" y2="102" stroke="#CECECE" stroke-width="1"/><text x="28" y="106" text-anchor="end" font-size="13" fill="#0B0C0C">10</text><line x1="34" y1="42" x2="314" y2="42" stroke="#CECECE" stroke-width="1"/><text x="28" y="46" text-anchor="end" font-size="13" fill="#0B0C0C">15</text><rect data-label="Mon 9" data-value="8.4" x="41" y="121.2" width="26" height="100.8" fill="#1D70B8"/><text x="54" y="116.2" text-anchor="middle" font-size="12" fill="#0B0C0C">8.4</text><text x="54" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Mon</text><text x="54" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">9</text><rect data-label="Tue 10" data-value="7.9" x="81" y="127.2" width="26" height="94.8" fill="#1D70B8"/><text x="94" y="122.2" text-anchor="middle" font-size="12" fill="#0B0C0C">7.9</text><text x="94" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Tue</text><text x="94" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">10</text><rect data-label="Wed 11" data-value="9.6" x="121" y="106.8" width="26" height="115.2" fill="#1D70B8"/><text x="134" y="101.8" text-anchor="middle" font-size="12" fill="#0B0C0C">9.6</text><text x="134" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Wed</text><text x="134" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">11</text><rect data-label="Thu 12" data-value="8.1" x="161" y="124.8" width="26" height="97.2" fill="#1D70B8"/><text x="174" y="119.8" text-anchor="middle" font-size="12" fill="#0B0C0C">8.1</text><text x="174" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Thu</text><text x="174" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">12</text><rect data-label="Fri 13" data-value="10.3" x="201" y="98.4" width="26" height="123.6" fill="#1D70B8"/><text x="214" y="93.4" text-anchor="middle" font-size="12" fill="#0B0C0C">10.3</text><text x="214" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Fri</text><text x="214" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">13</text><rect data-label="Sat 14" data-value="12.7" x="241" y="69.6" width="26" height="152.4" fill="#1D70B8"/><text x="254" y="64.6" text-anchor="middle" font-size="12" fill="#0B0C0C">12.7</text><text x="254" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Sat</text><text x="254" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">14</text><rect data-label="Sun 15" data-value="11.2" x="281" y="87.6" width="26" height="134.4" fill="#1D70B8"/><text x="294" y="82.6" text-anchor="middle" font-size="12" fill="#0B0C0C">11.2</text><text x="294" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">Sun</text><text x="294" y="255" text-anchor="middle" font-size="12" fill="#0B0C0C">15</text></g></svg>
       </figure>
       <p class="govuk-body">Energy is a quantity over a period (kWh), not power at a moment (W). Each bar is one complete day. The value is printed above each bar, so the reading does not depend on the bar colour.</p>
       <div class="civica-table-scroll" role="region" tabindex="0" aria-label="Daily electricity use values"><table class="govuk-table"><caption class="govuk-table__caption govuk-table__caption--m">Daily electricity use, 9 to 15 November 2026</caption><thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Day</th><th scope="col" class="govuk-table__header">Energy (kWh)</th></tr></thead><tbody class="govuk-table__body"><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Monday 9 November 2026</th><td class="govuk-table__cell">8.4</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Tuesday 10 November 2026</th><td class="govuk-table__cell">7.9</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Wednesday 11 November 2026</th><td class="govuk-table__cell">9.6</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Thursday 12 November 2026</th><td class="govuk-table__cell">8.1</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Friday 13 November 2026</th><td class="govuk-table__cell">10.3</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Saturday 14 November 2026</th><td class="govuk-table__cell">12.7</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Sunday 15 November 2026</th><td class="govuk-table__cell">11.2</td></tr></tbody></table></div>
-      <p class="govuk-body">Total for the 7 days: 68.2 kWh. Period: whole days, Europe/London.</p>
+      <p class="govuk-body">Total for the 7 days: 68.2kWh. Period: whole days, Europe/London.</p>
       <h3 class="govuk-heading-s">Colours used</h3>
       <ul class="govuk-list" data-govuk-colours><li data-govuk-colour="blue" data-hex="#1D70B8"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#1D70B8;"></span>Primary blue <code>#1D70B8</code>: bars</li><li data-govuk-colour="black-tint-80" data-hex="#CECECE"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CECECE;"></span>Black tint 80% <code>#CECECE</code>: grid lines and axis</li><li data-govuk-colour="black" data-hex="#0B0C0C"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#0B0C0C;"></span>Black <code>#0B0C0C</code>: labels</li></ul>
       </section>
@@ -968,7 +968,7 @@ examples:
       <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> Temperature reported by four room sensors every 3 hours on Thursday 12 November 2026, Europe/London.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Room temperatures, 12 November 2026 (°C)</figcaption>
-      <svg role="img" aria-labelledby="multiple-title multiple-desc" viewBox="0 0 320 262" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="multiple"><title id="multiple-title">Line chart of four room temperatures in degrees Celsius over one day</title><desc id="multiple-desc">The living room is a solid line, the kitchen dashed, the bedroom dotted and the study dash-dot. The living room and study are coolest around 06:00 and the kitchen at 03:00; the bedroom is coolest at 15:00. At 21:00 the living room is warmest at 21.4 °C and the study coolest at 16.6 °C. The table below gives every reading.</desc>
+      <svg role="img" aria-labelledby="multiple-title multiple-desc" viewBox="0 0 320 262" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="multiple"><title id="multiple-title">Line chart of four room temperatures in degrees Celsius over one day</title><desc id="multiple-desc">The living room is a solid line, the kitchen dashed, the bedroom dotted and the study dash-dot. The living room and study are coolest around 06:00 and the kitchen at 03:00; the bedroom is coolest at 15:00. At 21:00 the living room is warmest at 21.4°C and the study coolest at 16.6°C. The table below gives every reading.</desc>
       <g aria-hidden="true"><line x1="0" y1="10" x2="28" y2="10" stroke="#1D70B8" stroke-width="3"/><text x="34" y="14" font-size="12" fill="#0B0C0C">Living room</text><line x1="160" y1="10" x2="188" y2="10" stroke="#CA357C" stroke-width="3" stroke-dasharray="8 4"/><text x="194" y="14" font-size="12" fill="#0B0C0C">Kitchen</text><line x1="0" y1="30" x2="28" y2="30" stroke="#50A1A5" stroke-width="3" stroke-dasharray="2 3"/><text x="34" y="34" font-size="12" fill="#0B0C0C">Bedroom</text><line x1="160" y1="30" x2="188" y2="30" stroke="#0F385C" stroke-width="3" stroke-dasharray="10 3 2 3"/><text x="194" y="34" font-size="12" fill="#0B0C0C">Study</text><text x="0" y="62" font-size="12" fill="#0B0C0C">°C</text><line x1="34" y1="232" x2="236" y2="232" stroke="#CECECE" stroke-width="1"/><text x="28" y="236" text-anchor="end" font-size="12" fill="#0B0C0C">14</text><line x1="34" y1="200" x2="236" y2="200" stroke="#CECECE" stroke-width="1"/><text x="28" y="204" text-anchor="end" font-size="12" fill="#0B0C0C">16</text><line x1="34" y1="168" x2="236" y2="168" stroke="#CECECE" stroke-width="1"/><text x="28" y="172" text-anchor="end" font-size="12" fill="#0B0C0C">18</text><line x1="34" y1="136" x2="236" y2="136" stroke="#CECECE" stroke-width="1"/><text x="28" y="140" text-anchor="end" font-size="12" fill="#0B0C0C">20</text><line x1="34" y1="104" x2="236" y2="104" stroke="#CECECE" stroke-width="1"/><text x="28" y="108" text-anchor="end" font-size="12" fill="#0B0C0C">22</text><line x1="34" y1="72" x2="236" y2="72" stroke="#CECECE" stroke-width="1"/><text x="28" y="76" text-anchor="end" font-size="12" fill="#0B0C0C">24</text><text x="34" y="250" text-anchor="middle" font-size="12" fill="#0B0C0C">00:00</text><text x="91.71" y="250" text-anchor="middle" font-size="12" fill="#0B0C0C">06:00</text><text x="149.43" y="250" text-anchor="middle" font-size="12" fill="#0B0C0C">12:00</text><text x="207.14" y="250" text-anchor="middle" font-size="12" fill="#0B0C0C">18:00</text><path data-series="sensor.living_room_temperature" data-values="17.6,17.1,16.9,19.4,20.3,20.6,21.8,21.4" d="M34 174.4 L62.86 182.4 L91.71 185.6 L120.57 145.6 L149.43 131.2 L178.29 126.4 L207.14 107.2 L236 113.6" fill="none" stroke="#1D70B8" stroke-width="3"/><text x="242" y="117.6" font-size="12" fill="#0B0C0C">Living room</text><path data-series="sensor.kitchen_temperature" data-values="16.8,16.2,16.4,19.8,19.1,18.7,21,19.8" d="M34 187.2 L62.86 196.8 L91.71 193.6 L120.57 139.2 L149.43 150.4 L178.29 156.8 L207.14 120 L236 139.2" fill="none" stroke="#CA357C" stroke-width="3" stroke-dasharray="8 4"/><text x="242" y="143.2" font-size="12" fill="#0B0C0C">Kitchen</text><path data-series="sensor.bedroom_temperature" data-values="18.4,18,17.7,18.9,17.2,17,17.6,18.2" d="M34 161.6 L62.86 168 L91.71 172.8 L120.57 153.6 L149.43 180.8 L178.29 184 L207.14 174.4 L236 164.8" fill="none" stroke="#50A1A5" stroke-width="3" stroke-dasharray="2 3"/><text x="242" y="168.8" font-size="12" fill="#0B0C0C">Bedroom</text><path data-series="sensor.study_temperature" data-values="15.9,15.4,15.1,17.4,20.2,20.6,18.1,16.6" d="M34 201.6 L62.86 209.6 L91.71 214.4 L120.57 177.6 L149.43 132.8 L178.29 126.4 L207.14 166.4 L236 190.4" fill="none" stroke="#0F385C" stroke-width="3" stroke-dasharray="10 3 2 3"/><text x="242" y="194.4" font-size="12" fill="#0B0C0C">Study</text></g></svg>
       </figure>
       <p class="govuk-body">Each room has its own colour and its own line style, and each line is labelled at its end. The legend is on top.</p>
@@ -1092,14 +1092,14 @@ examples:
       <p class="govuk-body"><strong>Synthetic data, not readings from a Home Assistant instance.</strong> Hours each room spent under or over its heating target while the heating schedule was on, 9 to 15 November 2026, Europe/London. The schedule ran for 42 hours in each room.</p>
       <figure style="margin:0 0 30px;">
       <figcaption class="govuk-heading-s">Hours under and over the heating target, 9 to 15 November 2026</figcaption>
-      <svg role="img" aria-labelledby="divergent-title divergent-desc" viewBox="0 0 320 264" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="divergent"><title id="divergent-title">Divergent stacked bar chart of hours under and over the heating target for four rooms</title><desc id="divergent-desc">Hours under the target extend left of the centre line and hours over extend right. The darker outer part of each side is more than 1 °C away from the target. The bedroom spent the most time under target, 21 hours. The kitchen spent the most time over target, 16 hours. The table below gives every value, including hours on target.</desc>
-      <g aria-hidden="true"><rect x="0" y="4" width="12" height="12" fill="#1D70B8"/><text x="18" y="14" font-size="12" fill="#0B0C0C">More than 1 °C under</text><rect x="160" y="4" width="12" height="12" fill="#8EB8DC"/><text x="178" y="14" font-size="12" fill="#0B0C0C">Up to 1 °C under</text><rect x="0" y="24" width="12" height="12" fill="#E59A9A"/><text x="18" y="34" font-size="12" fill="#0B0C0C">Up to 1 °C over</text><rect x="160" y="24" width="12" height="12" fill="#CA3535"/><text x="178" y="34" font-size="12" fill="#0B0C0C">More than 1 °C over</text><text x="190" y="62" text-anchor="end" font-size="12" fill="#0B0C0C">← Under</text><text x="202" y="62" font-size="12" fill="#0B0C0C">Over →</text><line x1="96" y1="68" x2="96" y2="224" stroke="#CECECE" stroke-width="1"/><text x="96" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">20</text><line x1="146" y1="68" x2="146" y2="224" stroke="#CECECE" stroke-width="1"/><text x="146" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">10</text><line x1="196" y1="68" x2="196" y2="224" stroke="#CECECE" stroke-width="2"/><text x="196" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">0</text><line x1="246" y1="68" x2="246" y2="224" stroke="#CECECE" stroke-width="1"/><text x="246" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">10</text><line x1="296" y1="68" x2="296" y2="224" stroke="#CECECE" stroke-width="1"/><text x="296" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">20</text><text x="0" y="90" font-size="12" fill="#0B0C0C">Living room</text><rect data-room="Living room" data-band="under" data-value="8" x="156" y="74" width="39" height="24" fill="#8EB8DC"/><rect data-room="Living room" data-band="far-under" data-value="2" x="146" y="74" width="9" height="24" fill="#1D70B8"/><rect data-room="Living room" data-band="over" data-value="7" x="197" y="74" width="34" height="24" fill="#E59A9A"/><rect data-room="Living room" data-band="far-over" data-value="3" x="232" y="74" width="14" height="24" fill="#CA3535"/><text x="0" y="130" font-size="12" fill="#0B0C0C">Kitchen</text><rect data-room="Kitchen" data-band="under" data-value="5" x="171" y="114" width="24" height="24" fill="#8EB8DC"/><rect data-room="Kitchen" data-band="far-under" data-value="1" x="166" y="114" width="4" height="24" fill="#1D70B8"/><rect data-room="Kitchen" data-band="over" data-value="10" x="197" y="114" width="49" height="24" fill="#E59A9A"/><rect data-room="Kitchen" data-band="far-over" data-value="6" x="247" y="114" width="29" height="24" fill="#CA3535"/><text x="0" y="170" font-size="12" fill="#0B0C0C">Bedroom</text><rect data-room="Bedroom" data-band="under" data-value="12" x="136" y="154" width="59" height="24" fill="#8EB8DC"/><rect data-room="Bedroom" data-band="far-under" data-value="9" x="91" y="154" width="44" height="24" fill="#1D70B8"/><rect data-room="Bedroom" data-band="over" data-value="5" x="197" y="154" width="24" height="24" fill="#E59A9A"/><rect data-room="Bedroom" data-band="far-over" data-value="1" x="222" y="154" width="4" height="24" fill="#CA3535"/><text x="0" y="210" font-size="12" fill="#0B0C0C">Study</text><rect data-room="Study" data-band="under" data-value="10" x="146" y="194" width="49" height="24" fill="#8EB8DC"/><rect data-room="Study" data-band="far-under" data-value="4" x="126" y="194" width="19" height="24" fill="#1D70B8"/><rect data-room="Study" data-band="over" data-value="7" x="197" y="194" width="34" height="24" fill="#E59A9A"/><rect data-room="Study" data-band="far-over" data-value="3" x="232" y="194" width="14" height="24" fill="#CA3535"/><text x="196" y="256" text-anchor="middle" font-size="12" fill="#0B0C0C">Hours</text></g></svg>
+      <svg role="img" aria-labelledby="divergent-title divergent-desc" viewBox="0 0 320 264" style="display:block;width:100%;max-width:480px;height:auto;font-family:Arial,Helvetica,sans-serif;" data-chart="divergent"><title id="divergent-title">Divergent stacked bar chart of hours under and over the heating target for four rooms</title><desc id="divergent-desc">Hours under the target extend left of the centre line and hours over extend right. The darker outer part of each side is more than 1°C away from the target. The bedroom spent the most time under target, 21 hours. The kitchen spent the most time over target, 16 hours. The table below gives every value, including hours on target.</desc>
+      <g aria-hidden="true"><rect x="0" y="4" width="12" height="12" fill="#1D70B8"/><text x="18" y="14" font-size="12" fill="#0B0C0C">More than 1°C under</text><rect x="160" y="4" width="12" height="12" fill="#8EB8DC"/><text x="178" y="14" font-size="12" fill="#0B0C0C">Up to 1°C under</text><rect x="0" y="24" width="12" height="12" fill="#E59A9A"/><text x="18" y="34" font-size="12" fill="#0B0C0C">Up to 1°C over</text><rect x="160" y="24" width="12" height="12" fill="#CA3535"/><text x="178" y="34" font-size="12" fill="#0B0C0C">More than 1°C over</text><text x="190" y="62" text-anchor="end" font-size="12" fill="#0B0C0C">← Under</text><text x="202" y="62" font-size="12" fill="#0B0C0C">Over →</text><line x1="96" y1="68" x2="96" y2="224" stroke="#CECECE" stroke-width="1"/><text x="96" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">20</text><line x1="146" y1="68" x2="146" y2="224" stroke="#CECECE" stroke-width="1"/><text x="146" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">10</text><line x1="196" y1="68" x2="196" y2="224" stroke="#CECECE" stroke-width="2"/><text x="196" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">0</text><line x1="246" y1="68" x2="246" y2="224" stroke="#CECECE" stroke-width="1"/><text x="246" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">10</text><line x1="296" y1="68" x2="296" y2="224" stroke="#CECECE" stroke-width="1"/><text x="296" y="240" text-anchor="middle" font-size="12" fill="#0B0C0C">20</text><text x="0" y="90" font-size="12" fill="#0B0C0C">Living room</text><rect data-room="Living room" data-band="under" data-value="8" x="156" y="74" width="39" height="24" fill="#8EB8DC"/><rect data-room="Living room" data-band="far-under" data-value="2" x="146" y="74" width="9" height="24" fill="#1D70B8"/><rect data-room="Living room" data-band="over" data-value="7" x="197" y="74" width="34" height="24" fill="#E59A9A"/><rect data-room="Living room" data-band="far-over" data-value="3" x="232" y="74" width="14" height="24" fill="#CA3535"/><text x="0" y="130" font-size="12" fill="#0B0C0C">Kitchen</text><rect data-room="Kitchen" data-band="under" data-value="5" x="171" y="114" width="24" height="24" fill="#8EB8DC"/><rect data-room="Kitchen" data-band="far-under" data-value="1" x="166" y="114" width="4" height="24" fill="#1D70B8"/><rect data-room="Kitchen" data-band="over" data-value="10" x="197" y="114" width="49" height="24" fill="#E59A9A"/><rect data-room="Kitchen" data-band="far-over" data-value="6" x="247" y="114" width="29" height="24" fill="#CA3535"/><text x="0" y="170" font-size="12" fill="#0B0C0C">Bedroom</text><rect data-room="Bedroom" data-band="under" data-value="12" x="136" y="154" width="59" height="24" fill="#8EB8DC"/><rect data-room="Bedroom" data-band="far-under" data-value="9" x="91" y="154" width="44" height="24" fill="#1D70B8"/><rect data-room="Bedroom" data-band="over" data-value="5" x="197" y="154" width="24" height="24" fill="#E59A9A"/><rect data-room="Bedroom" data-band="far-over" data-value="1" x="222" y="154" width="4" height="24" fill="#CA3535"/><text x="0" y="210" font-size="12" fill="#0B0C0C">Study</text><rect data-room="Study" data-band="under" data-value="10" x="146" y="194" width="49" height="24" fill="#8EB8DC"/><rect data-room="Study" data-band="far-under" data-value="4" x="126" y="194" width="19" height="24" fill="#1D70B8"/><rect data-room="Study" data-band="over" data-value="7" x="197" y="194" width="34" height="24" fill="#E59A9A"/><rect data-room="Study" data-band="far-over" data-value="3" x="232" y="194" width="14" height="24" fill="#CA3535"/><text x="196" y="256" text-anchor="middle" font-size="12" fill="#0B0C0C">Hours</text></g></svg>
       </figure>
-      <p class="govuk-body">Position carries the meaning as well as colour: under target is always left of the centre line and over target is always right. On each side, the outer part is more than 1 °C from the target. Hours within 0.25 °C of the target count as on target; they are in the table, not drawn. Under and over are directions, not failure and success.</p>
-      <div class="civica-table-scroll" role="region" tabindex="0" aria-label="Hours under and over the heating target"><table class="govuk-table"><caption class="govuk-table__caption govuk-table__caption--m">Hours under, on and over the heating target, 9 to 15 November 2026</caption><thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Room</th><th scope="col" class="govuk-table__header">More than 1 °C under (hours)</th><th scope="col" class="govuk-table__header">Up to 1 °C under (hours)</th><th scope="col" class="govuk-table__header">On target (hours)</th><th scope="col" class="govuk-table__header">Up to 1 °C over (hours)</th><th scope="col" class="govuk-table__header">More than 1 °C over (hours)</th></tr></thead><tbody class="govuk-table__body"><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Living room</th><td class="govuk-table__cell">2</td><td class="govuk-table__cell">8</td><td class="govuk-table__cell">22</td><td class="govuk-table__cell">7</td><td class="govuk-table__cell">3</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Kitchen</th><td class="govuk-table__cell">1</td><td class="govuk-table__cell">5</td><td class="govuk-table__cell">20</td><td class="govuk-table__cell">10</td><td class="govuk-table__cell">6</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Bedroom</th><td class="govuk-table__cell">9</td><td class="govuk-table__cell">12</td><td class="govuk-table__cell">15</td><td class="govuk-table__cell">5</td><td class="govuk-table__cell">1</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Study</th><td class="govuk-table__cell">4</td><td class="govuk-table__cell">10</td><td class="govuk-table__cell">18</td><td class="govuk-table__cell">7</td><td class="govuk-table__cell">3</td></tr></tbody></table></div>
+      <p class="govuk-body">Position carries the meaning as well as colour: under target is always left of the centre line and over target is always right. On each side, the outer part is more than 1°C from the target. Hours within 0.25°C of the target count as on target; they are in the table, not drawn. Under and over are directions, not failure and success.</p>
+      <div class="civica-table-scroll" role="region" tabindex="0" aria-label="Hours under and over the heating target"><table class="govuk-table"><caption class="govuk-table__caption govuk-table__caption--m">Hours under, on and over the heating target, 9 to 15 November 2026</caption><thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Room</th><th scope="col" class="govuk-table__header">More than 1°C under (hours)</th><th scope="col" class="govuk-table__header">Up to 1°C under (hours)</th><th scope="col" class="govuk-table__header">On target (hours)</th><th scope="col" class="govuk-table__header">Up to 1°C over (hours)</th><th scope="col" class="govuk-table__header">More than 1°C over (hours)</th></tr></thead><tbody class="govuk-table__body"><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Living room</th><td class="govuk-table__cell">2</td><td class="govuk-table__cell">8</td><td class="govuk-table__cell">22</td><td class="govuk-table__cell">7</td><td class="govuk-table__cell">3</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Kitchen</th><td class="govuk-table__cell">1</td><td class="govuk-table__cell">5</td><td class="govuk-table__cell">20</td><td class="govuk-table__cell">10</td><td class="govuk-table__cell">6</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Bedroom</th><td class="govuk-table__cell">9</td><td class="govuk-table__cell">12</td><td class="govuk-table__cell">15</td><td class="govuk-table__cell">5</td><td class="govuk-table__cell">1</td></tr><tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Study</th><td class="govuk-table__cell">4</td><td class="govuk-table__cell">10</td><td class="govuk-table__cell">18</td><td class="govuk-table__cell">7</td><td class="govuk-table__cell">3</td></tr></tbody></table></div>
       <p class="govuk-body">The target is the scheduled setpoint for each room.</p>
       <h3 class="govuk-heading-s">Colours used</h3>
-      <ul class="govuk-list" data-govuk-colours><li data-govuk-colour="red" data-hex="#CA3535"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CA3535;"></span>Primary red <code>#CA3535</code>: more than 1 °C over</li><li data-govuk-colour="red-tint-50" data-hex="#E59A9A"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#E59A9A;"></span>Red tint 50% <code>#E59A9A</code>: up to 1 °C over</li><li data-govuk-colour="black-tint-80" data-hex="#CECECE"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CECECE;"></span>Black tint 80% <code>#CECECE</code>: grid lines and centre line</li><li data-govuk-colour="blue-tint-50" data-hex="#8EB8DC"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#8EB8DC;"></span>Blue tint 50% <code>#8EB8DC</code>: up to 1 °C under</li><li data-govuk-colour="blue" data-hex="#1D70B8"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#1D70B8;"></span>Primary blue <code>#1D70B8</code>: more than 1 °C under</li><li data-govuk-colour="black" data-hex="#0B0C0C"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#0B0C0C;"></span>Black <code>#0B0C0C</code>: labels</li></ul>
+      <ul class="govuk-list" data-govuk-colours><li data-govuk-colour="red" data-hex="#CA3535"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CA3535;"></span>Primary red <code>#CA3535</code>: more than 1°C over</li><li data-govuk-colour="red-tint-50" data-hex="#E59A9A"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#E59A9A;"></span>Red tint 50% <code>#E59A9A</code>: up to 1°C over</li><li data-govuk-colour="black-tint-80" data-hex="#CECECE"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#CECECE;"></span>Black tint 80% <code>#CECECE</code>: grid lines and centre line</li><li data-govuk-colour="blue-tint-50" data-hex="#8EB8DC"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#8EB8DC;"></span>Blue tint 50% <code>#8EB8DC</code>: up to 1°C under</li><li data-govuk-colour="blue" data-hex="#1D70B8"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#1D70B8;"></span>Primary blue <code>#1D70B8</code>: more than 1°C under</li><li data-govuk-colour="black" data-hex="#0B0C0C"><span aria-hidden="true" style="display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;border:1px solid #0B0C0C;background:#0B0C0C;"></span>Black <code>#0B0C0C</code>: labels</li></ul>
       </section>
     chart_data:
       classification: Synthetic documentation data; not readings from a Home Assistant instance
@@ -1111,16 +1111,16 @@ examples:
       scheduled_hours_per_room: 42
       bands:
         - id: far-under
-          label: More than 1 °C under
+          label: More than 1°C under
           colour_id: blue
         - id: under
-          label: Up to 1 °C under
+          label: Up to 1°C under
           colour_id: blue-tint-50
         - id: over
-          label: Up to 1 °C over
+          label: Up to 1°C over
           colour_id: red-tint-50
         - id: far-over
-          label: More than 1 °C over
+          label: More than 1°C over
           colour_id: red
       rows:
         - label: Living room
@@ -1155,11 +1155,11 @@ examples:
         - id: red
           name: Primary red
           hex: "#CA3535"
-          role: more than 1 °C over
+          role: more than 1°C over
         - id: red-tint-50
           name: Red tint 50%
           hex: "#E59A9A"
-          role: up to 1 °C over
+          role: up to 1°C over
         - id: black-tint-80
           name: Black tint 80%
           hex: "#CECECE"
@@ -1167,11 +1167,11 @@ examples:
         - id: blue-tint-50
           name: Blue tint 50%
           hex: "#8EB8DC"
-          role: up to 1 °C under
+          role: up to 1°C under
         - id: blue
           name: Primary blue
           hex: "#1D70B8"
-          role: more than 1 °C under
+          role: more than 1°C under
         - id: black
           name: Black
           hex: "#0B0C0C"

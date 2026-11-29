@@ -2,13 +2,13 @@
 examples:
   spec-exit-visible:
     title: A support card with a visible Exit this page button
-    description: "A support card. The button sits at the top of the card, in the same place every time. In this simulation it moves focus to the weather forecast below. A real button would open a neutral page, and it cannot clear browser history."
+    description: "A support card. The button sits at the top of the card, in the same place every time. Here it moves focus to the weather forecast below. On a live page the button would open a neutral page, and it cannot clear browser history."
     height: 380
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-exit-visible-title"><div class="civica-card-demo__body"><p><a class="civica-button civica-button--warning" href="#spec-exit-visible-left">Exit this page</a></p><h2 class="civica-heading-m" id="spec-exit-visible-title">Staying safe online at home</h2><p class="civica-body">This card would hold the agreed support information.</p><div id="spec-exit-visible-left" tabindex="-1">Weather forecast: dry and mild this afternoon.</div></div></article>
   spec-exit-keyboard:
     title: A secondary keyboard route to the same exit
-    description: "Press Tab once to reveal a second Exit this page link above the card. It goes to the same weather forecast as the button, in this simulation."
+    description: "Press Tab once to reveal a second Exit this page link above the card. It goes to the same weather forecast as the button."
     height: 380
     html: |
       <a class="civica-skip-link" href="#spec-exit-keyboard-left">Exit this page</a>
@@ -83,7 +83,7 @@ examples:
     description: "An upload area on a dashboard picture form. It follows the layout Home Assistant uses: a dashed box, an Add file button, the words Or drop your file here and a line saying which formats are accepted. Home Assistant draws its own element, so the look differs. The button does nothing."
     height: 460
     html: |
-      <article class="civica-card-demo" aria-labelledby="spec-upload-drop-title"><div class="civica-card-demo__body"><h2 class="civica-heading-m" id="spec-upload-drop-title">Dashboard background</h2><p class="civica-hint" id="spec-upload-drop-hint">JPEG or PNG, up to 5 MB.</p><div role="group" aria-labelledby="spec-upload-drop-title" aria-describedby="spec-upload-drop-hint" style="border:1px dashed #0b0c0c;padding:24px;text-align:center"><p style="margin:0 0 12px"><button type="button" class="civica-button civica-button--secondary" style="margin:0">Add file</button></p><p class="civica-body" style="margin:0 0 4px">Or drop your file here</p><p class="civica-hint" style="margin:0">Supports JPEG and PNG</p></div></div></article>
+      <article class="civica-card-demo" aria-labelledby="spec-upload-drop-title"><div class="civica-card-demo__body"><h2 class="civica-heading-m" id="spec-upload-drop-title">Dashboard background</h2><p class="civica-hint" id="spec-upload-drop-hint">JPEG or PNG, up to 5MB.</p><div role="group" aria-labelledby="spec-upload-drop-title" aria-describedby="spec-upload-drop-hint" style="border:1px dashed #0b0c0c;padding:24px;text-align:center"><p style="margin:0 0 12px"><button type="button" class="civica-button civica-button--secondary" style="margin:0">Add file</button></p><p class="civica-body" style="margin:0 0 4px">Or drop your file here</p><p class="civica-hint" style="margin:0">Supports JPEG and PNG</p></div></div></article>
   spec-file-upload-image:
     title: A form that asks for a dashboard image
     description: "A form with the browser’s own file chooser. The label names the file, the hint gives the formats and size limit first. Choosing a file only shows its name here; nothing is uploaded."
@@ -92,7 +92,7 @@ examples:
       <article class="civica-card-demo" aria-labelledby="spec-upload-image-title"><div class="civica-card-demo__body"><h2 class="civica-heading-m" id="spec-upload-image-title">Change dashboard picture</h2><form data-demo-form>
       <div class="civica-form-group">
       <label class="civica-label" for="spec-dashboard-image">Dashboard image</label>
-      <div class="civica-hint" id="spec-dashboard-image-hint">JPEG or PNG, up to 5 MB</div>
+      <div class="civica-hint" id="spec-dashboard-image-hint">JPEG or PNG, up to 5MB</div>
       <input class="civica-file-upload" id="spec-dashboard-image" name="spec-dashboard-image" type="file" accept="image/jpeg,image/png" aria-describedby="spec-dashboard-image-hint">
       </div>
       </form></div></article>
