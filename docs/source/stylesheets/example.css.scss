@@ -154,3 +154,12 @@ dialog::backdrop { background:rgb(11 12 12 / 50%); }
 
 @import 'data-maps';
 @import 'civica-aliases';
+
+/* Icon colours follow the theme's state colours, as Home Assistant colours its own icons. */
+:root { --c-icon:#{$civica-text}; --c-icon-active:#{$civica-primary}; --c-icon-inactive:#484949; --c-icon-warning:#8a6100; --c-icon-error:#{$civica-error}; --c-icon-success:#{$civica-success}; }
+.civica-icon { flex:none; fill:currentColor; color:var(--c-icon); }
+.civica-icon--active { color:var(--c-icon-active); }
+.civica-icon--inactive { color:var(--c-icon-inactive); }
+.civica-icon--warning { color:var(--c-icon-warning); }
+.civica-icon--error { color:var(--c-icon-error); }
+.civica-icon--success { color:var(--c-icon-success); }
