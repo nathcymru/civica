@@ -25,11 +25,11 @@ examples:
           <div class="civica-map-demo__navigation" role="group" aria-label="Map controls"><button type="button" class="govuk-button govuk-button--secondary" data-map-command="in" disabled>Zoom in</button><button type="button" class="govuk-button govuk-button--secondary" data-map-command="out" disabled>Zoom out</button><button type="button" class="govuk-button govuk-button--secondary" data-map-command="reset" disabled>Reset to Cardiff Bay</button></div>
           <div class="civica-map-demo__canvas" data-map-canvas hidden></div>
           <p class="govuk-body civica-map-demo__attribution">Map data: © <a class="govuk-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, Open Database Licence. <a class="govuk-link" href="https://www.openstreetmap.org/fixthemap">Report a map-data problem</a>. The dataset is continuously maintained; it is not a historical map for the device-observation date.</p>
-          <figcaption class="govuk-body" id="map-figure-caption">Real OpenStreetMap streets, buildings and water in the Civica map colours. The 2 devices and their locations are invented, and no device is tracked. The dashed outline shows that the bicycle's reported location is accurate to 30 metres; it is not a property or zone boundary. The scale bar changes as you zoom.</figcaption>
+          <figcaption class="govuk-body" id="map-figure-caption">Real OpenStreetMap streets, buildings and water in the Civica map colours. The 2 devices and their locations are examples, and no device is tracked. The dashed outline shows that the bicycle's reported location is accurate to 30 metres; it is not a property or zone boundary. The scale bar changes as you zoom.</figcaption>
           <noscript><p class="govuk-body">The map needs JavaScript. No provider request is made, and the complete records below remain available.</p></noscript>
         </figure>
         <h3 class="govuk-heading-s">Selected location record</h3>
-        <p class="govuk-body" data-map-selected aria-live="polite">Selected: A — example bicycle. Near the Senedd. Reported accuracy: 30 metres. This is an invented observation.</p>
+        <p class="govuk-body" data-map-selected aria-live="polite">Selected: A — example bicycle. Near the Senedd. Reported accuracy: 30 metres. This is an observation.</p>
         <div class="govuk-button-group"><button class="govuk-button govuk-button--secondary" type="button" data-map-select="a" aria-pressed="true" disabled>Select bicycle</button><button class="govuk-button govuk-button--secondary" type="button" data-map-select="b" aria-pressed="false" disabled>Select tool case</button></div>
         <p class="govuk-body">Selecting a record changes the map focus only. It does not request a new device location or prove that any real device is present.</p>
         <div class="civica-table-scroll" id="map-all-records" tabindex="0" role="region" aria-label="All 3 example location records, scroll horizontally if needed">
@@ -57,7 +57,7 @@ examples:
       review_status: Source checks only; integrated rendered review is recorded separately.
   map-govuk-zones:
     title: Home Assistant zones in the map colours
-    description: A no-network drawing of three invented Home Assistant zones on a coastline in the Civica map colours, with a key and a table of the same zones.
+    description: A no-network drawing of three Home Assistant zones on a coastline in the Civica map colours, with a key and a table of the same zones.
     height: 1150
     html: |
       <section class="civica-map-demo" aria-labelledby="map-zones-title">
@@ -83,7 +83,7 @@ examples:
             <text x="250" y="246" font-size="28" font-weight="700" fill="#0B0C0C" text-anchor="middle">School</text>
             <text x="520" y="330" font-size="28" fill="#0B0C0C" text-anchor="middle">Sea</text>
           </svg>
-          <figcaption class="govuk-body" id="map-zones-caption">3 invented Home Assistant zones on an invented coastline. Zone circles are drawn in proportion to each zone's radius.</figcaption>
+          <figcaption class="govuk-body" id="map-zones-caption">3 Home Assistant zones on a coastline. Zone circles are drawn in proportion to each zone's radius.</figcaption>
         </figure>
         <div class="civica-table-scroll" tabindex="0" role="region" aria-label="All 3 example zones, scroll horizontally if needed">
           <table class="govuk-table">
@@ -114,25 +114,25 @@ examples:
     html: |
       <section class="civica-map-demo" aria-labelledby="map-unavailable-title">
         <h2 class="govuk-heading-m" id="map-unavailable-title">Location records when the map cannot load</h2>
-        <p class="govuk-body">Invented device observations in Cardiff Bay, <time datetime="2026-11-12T08:15:00+00:00">12 November 2026 at 08:15 GMT</time> (Europe/London). This is a simulated map-background failure, not an actual network request.</p>
+        <p class="govuk-body">Device observations in Cardiff Bay, <time datetime="2026-11-12T08:15:00+00:00">12 November 2026 at 08:15 GMT</time> (Europe/London). This shows what people see when the map background does not load.</p>
         <div class="civica-map-demo__missing" role="note" aria-labelledby="map-background-status">
           <svg class="civica-map-demo__fallback-symbol" viewBox="0 0 80 64" width="80" height="64" aria-hidden="true" focusable="false"><path d="M6 12 28 6 52 14 74 8V52L52 58 28 50 6 56ZM28 6V50M52 14V58M9 4 71 60"/></svg>
           <h3 class="govuk-heading-s" id="map-background-status">Map background unavailable</h3>
           <p class="govuk-body">The background is not shown. The 2 reported locations below remain available; there is no location report for the third device. A missing background does not mean the devices are offline or have moved.</p>
           <p class="govuk-body"><a class="govuk-link" href="#fallback-all-records">Read all 3 location records</a></p>
         </div>
-        <div class="civica-table-scroll" id="fallback-all-records" tabindex="0" role="region" aria-label="All 3 location records during the simulated map failure, scroll horizontally if needed">
+        <div class="civica-table-scroll" id="fallback-all-records" tabindex="0" role="region" aria-label="All 3 location records when the map background does not load, scroll horizontally if needed">
           <table class="govuk-table">
-            <caption class="govuk-table__caption govuk-table__caption--m">All 3 configured devices — the same fictional records</caption>
+            <caption class="govuk-table__caption govuk-table__caption--m">All 3 configured devices — the same records</caption>
             <thead class="govuk-table__head"><tr class="govuk-table__row"><th class="govuk-table__header" scope="col">Device</th><th class="govuk-table__header" scope="col">Reported location</th><th class="govuk-table__header" scope="col">Observation and source</th><th class="govuk-table__header" scope="col">Accuracy</th></tr></thead>
             <tbody class="govuk-table__body">
-              <tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Example bicycle</th><td class="govuk-table__cell">Near the Senedd</td><td class="govuk-table__cell">12 November 2026, 08:15 GMT; fictional bicycle tracker</td><td class="govuk-table__cell">30 metres reported</td></tr>
-              <tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Example tool case</th><td class="govuk-table__cell">Near the Pierhead Building</td><td class="govuk-table__cell">12 November 2026, 08:12 GMT; fictional case tracker</td><td class="govuk-table__cell">Not supplied; no precision assumed</td></tr>
-              <tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Example tablet</th><td class="govuk-table__cell">Not supplied</td><td class="govuk-table__cell">No location observation; fictional tablet tracker</td><td class="govuk-table__cell">Not supplied</td></tr>
+              <tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Example bicycle</th><td class="govuk-table__cell">Near the Senedd</td><td class="govuk-table__cell">12 November 2026, 08:15 GMT; bicycle tracker</td><td class="govuk-table__cell">30 metres reported</td></tr>
+              <tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Example tool case</th><td class="govuk-table__cell">Near the Pierhead Building</td><td class="govuk-table__cell">12 November 2026, 08:12 GMT; case tracker</td><td class="govuk-table__cell">Not supplied; no precision assumed</td></tr>
+              <tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Example tablet</th><td class="govuk-table__cell">Not supplied</td><td class="govuk-table__cell">No location observation; tablet tracker</td><td class="govuk-table__cell">Not supplied</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="govuk-body">Source: fictional device records authored for these examples. This fallback specimen contacts no map provider or live tracker. The companion working map uses © OpenStreetMap contributors, Open Database Licence. All observation times use Europe/London; geographic data has its own update cycle.</p>
+        <p class="govuk-body">Source: device records authored for these examples. This fallback specimen contacts no map provider or live tracker. The companion working map uses © OpenStreetMap contributors, Open Database Licence. All observation times use Europe/London; geographic data has its own update cycle.</p>
         <details class="govuk-details" data-module="govuk-details">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What a connected map should preserve</span></summary>
           <div class="govuk-details__text"><p class="govuk-body">Keep the native record details and any supported retry control. Refreshing tiles must not change an observation timestamp, relabel a missing location as Away or automatically recenter a map the person has moved. This example has no retry button because it does not load a provider.</p></div>

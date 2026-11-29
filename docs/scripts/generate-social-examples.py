@@ -64,7 +64,7 @@ examples['social-colour-tone'] = {
     'description': 'Five Home Assistant social tiles, from black and white, the most informative, to a companion colour, the most inspiring, in the social colours.',
     'height': 900,
     'html': '<section aria-labelledby="social-tone-h"><h2 class="govuk-heading-m" id="social-tone-h">From informative to inspiring</h2>'
-            '<p class="govuk-body">In order: black and white, a dark shade, Primary blue, a tonal colour and a companion colour. The messages are invented examples.</p>'
+            '<p class="govuk-body">In order: black and white, a dark shade, Primary blue, a tonal colour and a companion colour.</p>'
             + grid(tone) + '</section>',
 }
 
@@ -90,7 +90,7 @@ examples['social-colour-tonal'] = {
     'description': 'Three serious Home Assistant social tiles, each in the tints and shades of one colour family.',
     'height': 800,
     'html': '<section aria-labelledby="social-tonal-h"><h2 class="govuk-heading-m" id="social-tonal-h">Tonal colour</h2>'
-            '<p class="govuk-body">Three serious posts: checking on a neighbour in the cold, a storm warning and a boiler fault. The messages are invented examples.</p>'
+            '<p class="govuk-body">Three serious posts: checking on a neighbour in the cold, a storm warning and a boiler fault.</p>'
             + grid(tonal) + '</section>',
 }
 
@@ -119,7 +119,7 @@ examples['social-colour-companion'] = {
     'description': 'Three Home Assistant social tiles, each built on one of the companion colour pairings.',
     'height': 800,
     'html': '<section aria-labelledby="social-companion-h"><h2 class="govuk-heading-m" id="social-companion-h">Companion colour</h2>'
-            '<p class="govuk-body">Three posts that prompt an action: seeing where the household’s energy goes on the Energy dashboard, checking who is home and adding a door sensor. The messages are invented examples.</p>'
+            '<p class="govuk-body">Three posts that prompt an action: seeing where the household’s energy goes on the Energy dashboard, checking who is home and adding a door sensor.</p>'
             + grid(comp) + '</section>',
 }
 
