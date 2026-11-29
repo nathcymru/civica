@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Shortcut card specification: its options, the default labels, what Civica changes and how the card is announced."
-ai_instructions: "Apply when a dashboard needs a shortcut that is not an entity (type: shortcut). It has a label, a description, an icon, a colour, an optional vertical layout and tap, hold and double-tap actions. The default tap action is none, so a card with no action does nothing and is not focusable. When it has an action, it is exposed as a button even if it navigates, never as a link. Write a label that names the destination or action and a description that says what happens. Hold and double-tap must never be the only route. Civica's focus ring is not applied to this card without card-mod. Do not claim link behaviour, a contrast ratio for a chosen colour or a screen reader wording."
+  - date: "2026-11-29"
+    description: "Corrected the focus advice, and added the override section: which theme keys reach the card, what a theme cannot change and what to re-check after a Home Assistant update."
+ai_instructions: "Apply when a dashboard needs a shortcut that is not an entity (type: shortcut). It has a label, a description, an icon, a colour, an optional vertical layout and tap, hold and double-tap actions. The default tap action is none, so a card with no action does nothing and is not focusable. When it has an action, it is exposed as a button even if it navigates, never as a link. Write a label that names the destination or action and a description that says what happens. Hold and double-tap must never be the only route. The card shows Home Assistant's own focus mark, a border and thin outer line in the tile colour, and never the Civica yellow focus ring, because the focus lands on the tile inside the card and not on the card. Tier: theme keys only. Do not claim link behaviour, a contrast ratio for a chosen colour or a screen reader wording."
 ai_related:
   - path: "/components/button-card.html"
     title: "Button card"
@@ -40,6 +42,12 @@ component:
     - name: "hui-shortcut-card"
       origin: "Lovelace"
       anchor: "child-hui-shortcut-card"
+  native:
+    tag: hui-shortcut-card
+    tier: native-variable
+    keys: [primary-color, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-tile-icon-border-radius, ha-tile-info-primary-font-size, ha-tile-info-secondary-font-size]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-shortcut-card"
 ---
@@ -90,13 +98,38 @@ tap_action:
 
 **Default text.** If you leave out the label or icon, the card fills them in from the action. A navigate action uses the page’s title and icon. The Assist action uses “Assist” and a microphone. A service action uses the service name. An address uses its path and an open-in-new icon. Any other action gives a link icon and no label. Always set a label of your own, because the defaults can be technical.
 
-**What the Civica theme sets.** The card has square corners, a 1 pixel border and no shadow. Text uses `primary-text-color` and the description uses the secondary text colour. The icon uses the theme’s primary colour unless you set `color`, which differs between the eight Civica themes.
+**What the Civica theme sets.** The card has square corners, a 1 pixel border and no shadow. Text uses `primary-text-color` and the description also falls back to `primary-text-color`, because the tile reads no secondary text key. The icon uses the theme’s primary colour unless you set `color`, which differs between the eight Civica themes.
 
-**What stays as Home Assistant draws it.** The theme sets none of the tile variables, such as `--ha-tile-info-primary-font-size` and `--ha-tile-icon-border-radius`, so the icon stays round and the text sizes are Home Assistant’s. The focus mark is Home Assistant’s thin tile border, not Civica’s focus ring.
+**What stays as Home Assistant draws it.** The theme sets none of the tile variables, such as `--ha-tile-info-primary-font-size` and `--ha-tile-icon-border-radius`, so the icon stays round and the text sizes are Home Assistant’s. The icon container is 36 pixels, the row is at least 56 pixels high and a long label ends with an ellipsis. A theme cannot change these.
 
-**What needs card-mod.** A thicker Civica focus ring needs the card-mod integration.
+**Focus.** When the card has an action, focus lands on the tile inside the card, not on the card itself. Home Assistant then turns the card border to the tile colour and adds a thin outer line. The Civica yellow focus ring does not appear on this card, and a theme cannot add it.
 
 **How it is announced.** With an action, the card is exposed as a button, named from its label and description. It is a button even when it navigates, so it is not announced as a link. Enter and Space run the action.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the shortcut card. It reads these keys without setting them again, so a value in the theme applies to every shortcut card and every other card built on the tile:
+
+- `primary-color` for the icon, the press ripple and the focus mark, unless the card sets `color`. The Civica theme sets it.
+- `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color`, `ha-card-box-shadow` and `ha-card-background` for the card surface. The Civica theme sets them.
+- `ha-tile-icon-border-radius` for the icon shape. The Civica theme does not set it.
+- `ha-tile-info-primary-font-size`, `ha-tile-info-secondary-font-size` and the matching weight, line height, letter spacing and colour keys. The Civica theme sets none of them. The description colour falls back to `primary-text-color`, not `secondary-text-color`.
+
+A theme cannot set the icon size, the icon tint, the minimum row height or the ellipsis, and it cannot make the card itself take focus.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a shortcut card that has an action, in both modes, and check:
+
+- The icon still takes the Civica blue unless you set `color`.
+- Tabbing to the card still shows a border in the icon colour.
+- The card is still announced as a button, named by its label and description.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -104,6 +137,7 @@ tap_action:
 - It has a clear label and description, and works for pages, addresses and actions alike.
 - It is not a link. If someone needs a real link, use a Markdown card list of links.
 - A long label or description may be cut off, because the info area has a fixed height.
+- The focus mark is a thin border, not the Civica yellow ring.
 - Hold and double-tap are hidden gestures. People may never find them.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>

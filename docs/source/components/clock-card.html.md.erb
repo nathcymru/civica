@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Clock card specification: options, sizes, theme keys and the limits of the analogue face."
-ai_instructions: "Apply to the Home Assistant clock card (type clock). Prefer the digital style. The analogue face has a fixed English label, Analog clock, and does not give the time to a screen reader. The digital time has no live region and does not announce changes. Keep seconds off. Show the date with words. Civica sets no clock-specific key. Do not claim contrast or announced time."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the clock, what a theme cannot change and what to re-check after a Home Assistant update."
+ai_instructions: "Apply to the Home Assistant clock card (type clock). Prefer the digital style. The analogue face has a fixed English label, Analog clock, and does not give the time to a screen reader. The digital time has no live region and does not announce changes. Keep seconds off. Show the date with words. Civica sets no clock-specific key. The card cannot take focus. The clock keys on this page are the ones Home Assistant 2026.11.1 reads. Tier: theme keys only. Do not claim contrast or announced time."
 ai_related:
   - path: "/components/cards.html"
     title: "Card (base surface)"
@@ -31,6 +33,12 @@ component:
     - name: "hui-clock-card"
       origin: "Lovelace"
       anchor: "child-hui-clock-card"
+  native:
+    tag: hui-clock-card
+    tier: native-variable
+    keys: [ha-clock-card-digital-font-size-small, ha-clock-card-digital-font-size-medium, ha-clock-card-digital-font-size-large, ha-clock-card-analog-face-background, ha-clock-card-analog-face-border-radius, ha-clock-card-analog-face-padding, primary-text-color, divider-color, ha-color-border-danger-normal]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-clock-card"
 ---
@@ -87,6 +95,33 @@ The card needs at least 3 columns for a small digital clock, and more for the la
 Style keys: `--ha-clock-card-digital-font-size-small`, `-medium` and `-large`, and the analogue face keys `--ha-clock-card-analog-face-background`, `-border-radius` and `-padding`. Civica sets none of them. The time, hands and title use `primary-text-color`, which is `#0B0C0C` in the light theme and `#FFFFFF` in the dark theme. The analogue border uses `divider-color`.
 
 Civica gives every card a 1px border with square corners and no shadow through its `card-mod-card-yaml` setting. The clock inherits that.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the clock. It reads these keys without setting them again, so a value in the theme applies to every clock card:
+
+- `ha-clock-card-digital-font-size-small`, `-medium` and `-large` set the size of the digital time. The Civica theme sets none of them, so the sizes are Home Assistant’s own.
+- `ha-clock-card-analog-face-background`, `-border-radius` and `-padding` set the fill, shape and padding of the analogue face. The Civica theme sets none of them.
+- `primary-text-color` sets the time, the hands, the ticks and the title. `divider-color` sets the analogue border. `ha-color-border-danger-normal` sets the second hand. The Civica theme sets all three.
+- `ha-card-border-radius`, `ha-card-border-width` and `ha-card-border-color` set the card edge. The Civica theme sets all three.
+
+These sizes apply to every digital clock. A theme cannot change the clock sizes of the analogue face, the length and width of the hands and ticks, the border thickness or the layout.
+
+The card cannot take focus and has no action, so there is no focus mark to style. The analogue face has the fixed English label “Analog clock” and a theme cannot change it. A theme cannot stop the hands or the date text moving. `no_background: true` is a card option, and it also removes the border.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn. The digital clock redraws every second, so keep any card-mod style off the clock face and prefer theme keys.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a digital and an analogue clock in both modes, and check:
+
+- The time and hands are still readable on the card.
+- The clock keys above still change the size and the face.
+- The analogue face still has the label “Analog clock”, and the digital time is still not announced.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 

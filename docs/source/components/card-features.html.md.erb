@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Card Features specification: every feature type, when it appears, its options and what the Civica theme changes."
   - date: "2026-11-26"
     description: "Removed four entries that are not card features."
-ai_instructions: "Apply when a Tile, Area, Humidifier or Thermostat card carries card features (features: in YAML). A feature appears only if the entity supports it, so never promise one for every device. Always show the reported state in words beside a feature. Prefer the buttons style to a slider where the feature offers it. Never claim a feature changed a real device in an example. The Civica theme sets no feature shape, so feature controls stay rounded unless the reader sets a Home Assistant variable."
+  - date: "2026-11-29"
+    description: "Corrected what the Civica theme sets for features, and added the override section: which theme keys reach the controls, what a theme cannot change and what to re-check after a Home Assistant update."
+ai_instructions: "Apply when a Tile, Area, Humidifier or Thermostat card carries card features (features: in YAML). A feature appears only if the entity supports it, so never promise one for every device. Always show the reported state in words beside a feature. Prefer the buttons style to a slider where the feature offers it. Never claim a feature changed a real device in an example. The Civica theme sets no feature shape, gap or divider key, so feature controls keep Home Assistant's rounded corners and spacing unless the reader sets a theme key such as ha-card-features-border-radius. A theme cannot change the control height, the feature colour or the focus ring, and the card sets the feature colour from the tile colour. The bar gauge and trend graph have no name or value for assistive technology, so write the reading as text. The keys on this page are the ones Home Assistant 2026.11.1 reads. Tier: theme keys only."
 ai_related:
   - path: "/home-assistant/dashboard-composition.html"
     title: "Dashboard composition and card features"
@@ -154,6 +156,12 @@ component:
         - name: "hui-water-heater-operation-modes-card-feature"
           origin: "Lovelace"
           anchor: "child-hui-card-features--hui-water-heater-operation-modes-card-feature"
+  native:
+    tag: hui-card-features
+    tier: native-variable
+    keys: [ha-card-features-border-radius, ha-card-feature-gap, ha-card-feature-column-gap, ha-card-feature-divider, ha-card-feature-divider-inset, state-icon-color]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-card-features"
     - "card feature"
@@ -211,9 +219,9 @@ A feature appears only when the entity supports it. A light that cannot be dimme
 
 The feature colour follows the tile colour, or the state colour when no colour is set. Set the corner shape for all features with `--ha-card-features-border-radius`. The spacing between features uses `--ha-card-feature-gap`, the gap between columns uses `--ha-card-feature-column-gap` and a divider between columns uses `--ha-card-feature-divider`.
 
-**What the Civica theme sets.** The theme sets `state-icon-color`, which is the default feature colour, along with `state-active-color`, `state-inactive-color`, `slider-color`, `slider-track-color` and the focus colour. It sets none of the variables above, so feature controls keep Home Assistant’s rounded corners and default spacing.
+**What the Civica theme sets.** The theme sets `state-icon-color`, which is the default feature colour. The area controls feature also reads `state-active-color`, which the theme sets. It sets none of the variables above, so feature controls keep Home Assistant’s 12 pixel rounded corners and default spacing. The theme sets no key for slider fills, tracks or the focus mark of a feature.
 
-**What stays as Home Assistant draws it.** The control height, the shape of sliders and buttons, and the inner focus ring. Changing these needs the card-mod integration.
+**What stays as Home Assistant draws it.** The control height is 42 pixels, or 36 pixels for a feature beside the tile. The feature colour is set by the card from the tile colour, or from the card’s `color` option, so a theme cannot change it. Slider and switch tracks are a pale wash of that colour. The focus mark is a 2 pixel ring that each control draws itself. A theme cannot change these. Only the corner shape, the gaps and the divider are theme keys.
 
 Home Assistant has more feature types: horizontal swing modes for climate, cover and valve favourite positions, light colour, colour favourites and effects, media player source and sound mode, timer actions and presets, vacuum fan speed, and precipitation and temperature forecasts. They follow the same rules as the features below.
 
@@ -373,12 +381,45 @@ YAML type `valve-position`. A slider for the position. Appears for a valve whose
 
 YAML type `water-heater-operation-modes`. A choice of operation mode. Appears for any water heater. Options: `style`, `operation_modes`.
 
+<h2 id="override">Override</h2>
+
+A theme is enough for card features. These keys reach every feature on every card that carries them:
+
+- `ha-card-features-border-radius` sets the corner of every feature control. The Civica theme does not set it, so the corners are 12 pixels.
+- `ha-card-feature-gap` sets the space between features, and `ha-card-feature-column-gap` the space between columns. The Civica theme sets neither, so both are 12 pixels.
+- `ha-card-feature-divider` and `ha-card-feature-divider-inset` draw a line between columns. The Civica theme sets neither, so there is no line.
+- `state-icon-color` is the colour a feature takes when the card sets none. The Civica theme sets it.
+
+Where a card puts one feature beside the tile and the rest below, the card sets that feature’s height, column gap and divider itself, so the column gap and divider keys do not reach it. The gap between rows still follows `ha-card-feature-gap`.
+
+A theme cannot set the feature colour, the control height, the gap between buttons in a group, the 2 pixel focus ring or the pale wash on sliders and switches. The card rewrites the feature colour from the tile colour, so use the card’s `color` option. The light colour temperature slider keeps its fixed gradient, and an active assumed-state toggle or valve button keeps a white icon.
+
+The bar gauge and the trend graph have no name or value for assistive technology, so write the reading as text beside the card.
+
+Each type of control draws its own focus ring, so no single setting changes them all.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. A card-mod style would need a separate rule for each type of control.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with tiles that carry a slider, a row of buttons and a dropdown, in both modes, and check:
+
+- The corners still follow `ha-card-features-border-radius`.
+- The gaps and the divider still follow their keys.
+- The feature colour still follows the tile colour.
+- The controls still have a visible focus mark.
+
+If a key stops applying, Home Assistant may have renamed it. Compare the list of feature types on this page with the types the editor offers.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - A control sits on the card, so a common action takes one step.
 - Home Assistant hides a feature when the entity does not support it, so the card does not offer a control the device lacks.
 - Sliders, number buttons and mode choices are native controls with names and roles that assistive technology can read.
 - The bar gauge and trend graph are read-only. They cannot be made to look like controls.
+- The bar gauge and trend graph give no reading to a screen reader. Write the reading as text.
 - Sliders need dragging. Where a feature offers a buttons style, such as for target temperature, humidity and numeric input, use it.
 - Icon-only mode choices need a text name. Check the names on your own dashboard.
 - A feature shows the state the device has reported. A change you ask for can take a moment to appear.
@@ -395,7 +436,7 @@ Success criteria that apply:
 - 2.1.1 Keyboard: sliders and number controls respond to the keyboard.
 - 2.4.7 Focus Visible and 2.4.11 Focus Not Obscured (Minimum): measure the focus cue before you claim it.
 - 2.5.7 Dragging Movements: use a buttons style where one exists.
-- 2.5.8 Target Size (Minimum): the default feature height is 42 CSS pixels. Check the size on your dashboard.
+- 2.5.8 Target Size (Minimum): the default feature height is 42 CSS pixels, and 36 CSS pixels for a feature beside the tile. Check the size on your dashboard.
 - 3.2.4 Consistent Identification: the same job gets the same feature.
 - 4.1.2 Name, Role, Value: icon-only modes need a text name.
 
