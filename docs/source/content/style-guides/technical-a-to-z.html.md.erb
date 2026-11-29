@@ -35,6 +35,7 @@ The exact Home Assistant words to use. For general writing, see [A to Z General]
 
 <%
   register = JSON.parse(File.read(File.join(root, 'data', 'ha-terminology.json')))
+  register['terms'] = register['terms'] + JSON.parse(File.read(File.join(root, 'data', 'ha-configuration-keys.json')))['terms']
   sources = register['sources'].to_h { |source| [source['id'], source] }
   kinds = {
     'official-glossary' => 'Home Assistant term', 'entity-platform' => 'Entity platform',
