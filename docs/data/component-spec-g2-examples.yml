@@ -108,10 +108,10 @@ examples:
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-seg-title"><div class="civica-card-demo__body"><h2 class="civica-heading-s" id="spec-seg-title">Choose a view</h2>
       <div role="group" aria-labelledby="spec-seg-title" class="civica-card-demo__actions">
-      <button type="button" class="civica-button civica-button--secondary" aria-pressed="false">Month</button>
-      <button type="button" class="civica-button" aria-pressed="true">Week</button>
-      <button type="button" class="civica-button civica-button--secondary" aria-pressed="false">Day</button>
-      <button type="button" class="civica-button civica-button--secondary" aria-pressed="false">List</button>
+      <button type="button" class="civica-button civica-button--secondary" aria-pressed="false" style="display:inline-flex;align-items:center;gap:8px">[[mdi:calendar-month 24]]Month</button>
+      <button type="button" class="civica-button" aria-pressed="true" style="display:inline-flex;align-items:center;gap:8px">[[mdi:calendar-week 24]]Week</button>
+      <button type="button" class="civica-button civica-button--secondary" aria-pressed="false" style="display:inline-flex;align-items:center;gap:8px">[[mdi:calendar-today 24]]Day</button>
+      <button type="button" class="civica-button civica-button--secondary" aria-pressed="false" style="display:inline-flex;align-items:center;gap:8px">[[mdi:format-list-bulleted 24]]List</button>
       </div>
       <p class="civica-body">Selected view: Week</p></div></article>
   spec-calendar-week-list:
