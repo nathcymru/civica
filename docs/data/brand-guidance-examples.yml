@@ -9,13 +9,13 @@ examples:
           <div style="background:#0F7A52;padding:16px"><strong style="color:#ffffff">Morgan household</strong></div>
           <h2 class="govuk-heading-m" id="moss-title">Green theme colour</h2>
           <p class="govuk-body"><strong>Kitchen sensor unavailable</strong></p>
-          <p class="govuk-body">There is no current reading. The last confirmed reading was 20 °C at 09:10.</p>
+          <p class="govuk-body">There is no current reading. The last confirmed reading was 20°C at 09:10.</p>
         </section>
         <section class="civica-card" aria-labelledby="crimson-title">
           <div style="background:#CA3535;padding:16px"><strong style="color:#ffffff">Morgan household</strong></div>
           <h2 class="govuk-heading-m" id="crimson-title">Red theme colour</h2>
           <p class="govuk-body"><strong>Kitchen sensor unavailable</strong></p>
-          <p class="govuk-body">There is no current reading. The last confirmed reading was 20 °C at 09:10.</p>
+          <p class="govuk-body">There is no current reading. The last confirmed reading was 20°C at 09:10.</p>
         </section>
       </div>
   bg-colour-boundaries:
@@ -51,13 +51,13 @@ examples:
     html: |
       <h1 class="govuk-heading-xl">Kitchen and family dining room</h1>
       <h2 class="govuk-heading-m">Indoor conditions</h2>
-      <p class="govuk-body"><strong style="font-size:2rem;font-variant-numeric:tabular-nums">20.5 °C</strong></p>
+      <p class="govuk-body"><strong style="font-size:2rem;font-variant-numeric:tabular-nums">20.5°C</strong></p>
       <p class="govuk-body">Temperature reported at 09:10 on 11 November 2026.</p>
       <h3 class="govuk-heading-s">About this reading</h3>
-      <p class="govuk-body">This invented example shows how a long room name can wrap while the measurement, unit and update time remain visible.</p>
+      <p class="govuk-body">This example shows how a long room name can wrap while the measurement, unit and update time remain visible.</p>
   bg-type-values:
     title: Signed measurements with units and context
-    description: Examples retain the sign, decimal, unit and original time. The table is fictional and does not represent live readings.
+    description: Examples retain the sign, decimal, unit and original time.
     height: 510
     html: |
       <div class="civica-table-scroll" role="region" tabindex="0" aria-label="Example data table, scroll horizontally if needed">
@@ -65,8 +65,8 @@ examples:
         <caption class="govuk-table__caption govuk-table__caption--m">Example power readings</caption>
         <thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Source</th><th scope="col" class="govuk-table__header">Power</th><th scope="col" class="govuk-table__header">Time (Europe/London)</th></tr></thead>
         <tbody class="govuk-table__body">
-          <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Grid</th><td class="govuk-table__cell">−0.16 kW</td><td class="govuk-table__cell"><time datetime="2026-11-11T09:10:00+00:00">11 November 2026, 09:10</time></td></tr>
-          <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Solar</th><td class="govuk-table__cell">0.42 kW</td><td class="govuk-table__cell"><time datetime="2026-11-11T09:10:00+00:00">11 November 2026, 09:10</time></td></tr>
+          <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Grid</th><td class="govuk-table__cell">−0.16kW</td><td class="govuk-table__cell"><time datetime="2026-11-11T09:10:00+00:00">11 November 2026, 09:10</time></td></tr>
+          <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Solar</th><td class="govuk-table__cell">0.42kW</td><td class="govuk-table__cell"><time datetime="2026-11-11T09:10:00+00:00">11 November 2026, 09:10</time></td></tr>
           <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Garage meter</th><td class="govuk-table__cell">Unavailable</td><td class="govuk-table__cell">No current observation</td></tr>
         </tbody>
       </table>
@@ -87,7 +87,7 @@ examples:
       </article>
   bg-data-operational-power:
     title: Operational Power uses the maintained renderer
-    description: The production adapter supplies stable colours, signed unfilled lines and the accessible table. The examples harness supplies invented data.
+    description: The production adapter supplies stable colours, signed unfilled lines and the accessible table. The examples harness supplies data.
     height: 850
     html: |
       <div data-civica-energy-examples data-example-chart="power"></div>
@@ -100,10 +100,10 @@ examples:
     html: |
       <section aria-labelledby="summary-title">
         <h2 class="govuk-heading-m" id="summary-title">2 of 3 example rooms have a temperature sensor</h2>
-        <p class="govuk-body">Invented household inventory for 11 November 2026. This describes configured coverage, not whether a sensor is online.</p>
+        <p class="govuk-body">Household inventory for 11 November 2026. This describes configured coverage, not whether a sensor is online.</p>
         <div class="civica-table-scroll" role="region" tabindex="0" aria-label="Example data table, scroll horizontally if needed">
       <table class="govuk-table">
-          <caption class="govuk-table__caption govuk-table__caption--s">Source: this fictional example inventory</caption>
+          <caption class="govuk-table__caption govuk-table__caption--s">Source: this example inventory</caption>
           <thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Room</th><th scope="col" class="govuk-table__header">Temperature sensor configured</th></tr></thead>
           <tbody class="govuk-table__body">
             <tr class="govuk-table__row"><th scope="row" class="govuk-table__header">Kitchen</th><td class="govuk-table__cell">Yes</td></tr>
@@ -115,12 +115,12 @@ examples:
       </section>
   bg-data-location-alternative:
     title: Location information remains available as text
-    description: This fictional room list illustrates an alternative to a floor-plan marker. No coordinates or map provider are invented.
+    description: This room list illustrates an alternative to a floor-plan marker.
     height: 500
     html: |
       <section aria-labelledby="location-list-title">
         <h2 class="govuk-heading-m" id="location-list-title">Where to find the example sensors</h2>
-        <p class="govuk-body">Invented downstairs inventory, checked on 11 November 2026. Locations describe this example only.</p>
+        <p class="govuk-body">Downstairs inventory, checked on 11 November 2026. Locations describe this example only.</p>
         <dl class="govuk-summary-list">
           <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Kitchen</dt><dd class="govuk-summary-list__value">Temperature sensor on the inside wall beside the doorway.</dd></div>
           <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Living room</dt><dd class="govuk-summary-list__value">Temperature sensor on the shelf beside the door.</dd></div>
@@ -130,7 +130,7 @@ examples:
       </section>
   bg-illustration-sensor-placement:
     title: A diagram makes a location clear
-    description: An original, flat SVG explains an invented sensor location. It is not a live room image or installation recommendation.
+    description: An original, flat SVG explains a sensor location. It is not a live room image or installation recommendation.
     height: 420
     html: |
       <figure style="margin:0" aria-labelledby="sensor-location-caption">
@@ -149,7 +149,7 @@ examples:
           <rect x="238" y="80" width="26" height="42" rx="5" fill="#1d70b8"/>
           <rect x="244" y="87" width="14" height="13" fill="#ffffff"/>
         </svg>
-        <figcaption class="govuk-body" id="sensor-location-caption">An invented room diagram. Use the device manufacturer’s placement instructions before installing a real sensor.</figcaption>
+        <figcaption class="govuk-body" id="sensor-location-caption">A room diagram. Use the device manufacturer’s placement instructions before installing a real sensor.</figcaption>
       </figure>
     artwork:
       creator: civica.uk project; Codex-assisted original SVG markup
@@ -181,7 +181,7 @@ examples:
           <rect x="376" y="49" width="38" height="57" rx="7" fill="#103e65"/>
           <rect x="384" y="58" width="22" height="20" fill="#ffffff"/>
         </svg>
-        <p class="govuk-body">In this invented setup, the phone opens the dashboard, Home Assistant communicates with a hub, and the hub supplies the sensor reading.</p>
+        <p class="govuk-body">In this setup, the phone opens the dashboard, Home Assistant communicates with a hub, and the hub supplies the sensor reading.</p>
         <p class="govuk-body">This explains a relationship only. Actual integrations may connect differently, and the diagram does not confirm availability.</p>
       </section>
     artwork:

@@ -180,10 +180,10 @@ test('room report coverage excludes old readings without erasing them or treatin
   expect(configured).toHaveLength(3);
   expect(recent.map(record => record.name)).toEqual(['Kitchen', 'Study']);
   await expect(page.locator('.civica-data-dashboard')).toContainText(`${recent.length} of ${configured.length} configured sensors`);
-  const readings = recent.map(record => Number(record.text.match(/([\d.]+) °C/)[1]));
+  const readings = recent.map(record => Number(record.text.match(/([\d.]+)°C/)[1]));
   expect(readings[0] - readings[1]).toBeCloseTo(0.7, 10);
   expect(Math.abs(Date.parse(recent[0].time) - Date.parse(recent[1].time))).toBe(60_000);
-  expect(records[2].text).toContain('Last supplied value: 21.0 °C');
+  expect(records[2].text).toContain('Last supplied value: 21.0°C');
   expect(records[2].text).toContain('temperature at 12:00 is unknown');
   expect(records[3].time).toBeNull();
   expect(records[3].text).toContain('No temperature sensor configured');

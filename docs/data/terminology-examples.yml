@@ -7,7 +7,7 @@ examples:
       <p class="govuk-body">A device is the product itself, here a lamp in the living room. An entity is one reading or control that the device gives Home Assistant. This lamp has two.</p>
       <dl class="govuk-summary-list">
         <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Light control</dt><dd class="govuk-summary-list__value">Off<br><code>light.nains_reading_lamp</code></dd></div>
-        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Power reading</dt><dd class="govuk-summary-list__value">0 W<br><code>sensor.nains_reading_lamp_power</code></dd></div>
+        <div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Power reading</dt><dd class="govuk-summary-list__value">0W<br><code>sensor.nains_reading_lamp_power</code></dd></div>
       </dl>
       <p class="govuk-body">Readings at <time datetime="2026-11-12T14:30:00Z">14:30 on 12 November 2026</time>. Off means the lamp reports that it is off. It does not mean the power to it is safely disconnected.</p>
   term-same-word-different-layer:
@@ -23,18 +23,18 @@ examples:
       <p class="govuk-body">This explanation does not install any software. Check your installation type before following instructions for Apps.</p>
   term-identifiers:
     title: Explain an identifier without changing it
-    description: A local review form preserves an exact synthetic entity ID and a household-supplied display name.
+    description: A local review form preserves an exact entity ID and a household-supplied display name.
     html: |
       <h2 class="govuk-heading-m">Check the example target</h2>
       <p class="govuk-body">Display name: <strong>Nain’s reading lamp</strong>. Entity ID: <code>light.nains_reading_lamp</code>.</p>
       <form data-demo-form data-demo-success="Example target reviewed. No Home Assistant setting or device was changed.">
-        <div class="govuk-form-group"><label class="govuk-label" for="term-target-id">Entity ID</label><div class="govuk-hint" id="term-target-hint">Keep the dot and underscores. This field contains an invented identifier for the example.</div><input class="govuk-input" id="term-target-id" name="entity_id" value="light.nains_reading_lamp" aria-describedby="term-target-hint" required></div>
+        <div class="govuk-form-group"><label class="govuk-label" for="term-target-id">Entity ID</label><div class="govuk-hint" id="term-target-hint">Keep the dot and underscores. This field contains an identifier for the example.</div><input class="govuk-input" id="term-target-id" name="entity_id" value="light.nains_reading_lamp" aria-describedby="term-target-hint" required></div>
         <button class="govuk-button" type="submit">Review example target</button>
         <p class="govuk-body" data-demo-status role="status" aria-live="polite"></p>
       </form>
   term-event-action:
     title: An event and an action describe different things
-    description: A synthetic automation outline separates the observed event, condition and requested action; the button only gives local feedback.
+    description: An automation outline separates the observed event, condition and requested action; the button only gives local feedback.
     html: |
       <h2 class="govuk-heading-m">Hallway lighting example</h2>
       <ol class="govuk-list govuk-list--number">
@@ -59,35 +59,35 @@ examples:
     html: |
       <h2 class="govuk-heading-m">Dashboard terminology in an older guide</h2>
       <p class="govuk-body">An older guide may call a dashboard “Lovelace”. Use <strong>dashboard</strong> in a new household explanation, but keep a literal route such as <code>/lovelace/overview</code> unchanged when it is the actual configured destination.</p>
-      <details class="govuk-details"><summary class="govuk-details__summary"><span class="govuk-details__summary-text">Why the path still says lovelace</span></summary><div class="govuk-details__text">A readable feature name and a technical route serve different purposes. Replacing text in a saved path can break navigation. This invented path is shown as text; it does not claim that a dashboard exists.</div></details>
+      <details class="govuk-details"><summary class="govuk-details__summary"><span class="govuk-details__summary-text">Why the path still says lovelace</span></summary><div class="govuk-details__text">A readable feature name and a technical route serve different purposes. Replacing text in a saved path can break navigation. This path is shown as text; it does not claim that a dashboard exists.</div></details>
   term-contextual-on:
     title: The same raw state can have different meanings
     description: Source-derived binary-sensor labels show why raw on cannot be translated as powered on in every context.
     html: |
       <h2 class="govuk-heading-m">Read the sensor’s meaning</h2>
-      <table class="govuk-table"><caption class="govuk-table__caption govuk-table__caption--m">Synthetic state records at 14:30 on 12 November 2026, Europe/London</caption><thead class="govuk-table__head"><tr class="govuk-table__row"><th class="govuk-table__header" scope="col">Device class</th><th class="govuk-table__header" scope="col">Raw state</th><th class="govuk-table__header" scope="col">Native English label</th></tr></thead><tbody class="govuk-table__body"><tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Door</th><td class="govuk-table__cell"><code>on</code></td><td class="govuk-table__cell">Open</td></tr><tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Motion</th><td class="govuk-table__cell"><code>on</code></td><td class="govuk-table__cell">Detected</td></tr><tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Battery</th><td class="govuk-table__cell"><code>on</code></td><td class="govuk-table__cell">Low</td></tr></tbody></table>
+      <table class="govuk-table"><caption class="govuk-table__caption govuk-table__caption--m">State records at 14:30 on 12 November 2026, Europe/London</caption><thead class="govuk-table__head"><tr class="govuk-table__row"><th class="govuk-table__header" scope="col">Device class</th><th class="govuk-table__header" scope="col">Raw state</th><th class="govuk-table__header" scope="col">Native English label</th></tr></thead><tbody class="govuk-table__body"><tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Door</th><td class="govuk-table__cell"><code>on</code></td><td class="govuk-table__cell">Open</td></tr><tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Motion</th><td class="govuk-table__cell"><code>on</code></td><td class="govuk-table__cell">Detected</td></tr><tr class="govuk-table__row"><th class="govuk-table__header" scope="row">Battery</th><td class="govuk-table__cell"><code>on</code></td><td class="govuk-table__cell">Low</td></tr></tbody></table>
       <p class="govuk-body">These are reported sensor states. They are not independent confirmation that a physical space is secure or that a device has been inspected.</p>
   term-climate-meaning:
     title: Mode, current action and temperature are different
-    description: A synthetic climate record separates selected mode, reported activity, current measurement and target.
+    description: A climate record separates selected mode, reported activity, current measurement and target.
     html: |
       <h2 class="govuk-heading-m">Living room heating</h2>
-      <p class="govuk-body">Synthetic record at <time datetime="2026-11-12T14:30:00Z">14:30 on 12 November 2026</time>, Europe/London.</p>
-      <dl class="govuk-summary-list"><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Selected mode</dt><dd class="govuk-summary-list__value">Heat — raw state <code>heat</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Reported current action</dt><dd class="govuk-summary-list__value">Heating — <code>hvac_action: heating</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Current temperature</dt><dd class="govuk-summary-list__value">19.5 °C</dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Target temperature</dt><dd class="govuk-summary-list__value">21 °C</dd></div></dl>
+      <p class="govuk-body">Record at <time datetime="2026-11-12T14:30:00Z">14:30 on 12 November 2026</time>, Europe/London.</p>
+      <dl class="govuk-summary-list"><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Selected mode</dt><dd class="govuk-summary-list__value">Heat — raw state <code>heat</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Reported current action</dt><dd class="govuk-summary-list__value">Heating — <code>hvac_action: heating</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Current temperature</dt><dd class="govuk-summary-list__value">19.5°C</dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Target temperature</dt><dd class="govuk-summary-list__value">21°C</dd></div></dl>
       <p class="govuk-body">Selecting Heat does not by itself prove the heater is currently heating. The target is a setting, not the room measurement.</p>
   term-missing-state:
     title: Missing states and an old report need different wording
-    description: Three invented entities demonstrate unknown, unavailable and retained state without an unsupported network diagnosis.
+    description: Three entities demonstrate unknown, unavailable and retained state without an unsupported network diagnosis.
     html: |
       <h2 class="govuk-heading-m">What is known about these readings?</h2>
-      <dl class="govuk-summary-list"><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Hallway temperature</dt><dd class="govuk-summary-list__value">No value reported — <code>unknown</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Kitchen temperature</dt><dd class="govuk-summary-list__value">State unavailable — <code>unavailable</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Bedroom temperature</dt><dd class="govuk-summary-list__value">Last recorded value: 18 °C, at <time datetime="2026-11-12T12:00:00Z">12:00 on 12 November 2026</time>, Europe/London. The example does not establish whether it is still current.</dd></div></dl>
-      <p class="govuk-body">None of these records is evidence for displaying 0 °C. No connection diagnosis is supplied in this synthetic example.</p>
+      <dl class="govuk-summary-list"><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Hallway temperature</dt><dd class="govuk-summary-list__value">No value reported — <code>unknown</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Kitchen temperature</dt><dd class="govuk-summary-list__value">State unavailable — <code>unavailable</code></dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Bedroom temperature</dt><dd class="govuk-summary-list__value">Last recorded value: 18°C, at <time datetime="2026-11-12T12:00:00Z">12:00 on 12 November 2026</time>, Europe/London. The example does not establish whether it is still current.</dd></div></dl>
+      <p class="govuk-body">None of these records is evidence for displaying 0°C. No connection diagnosis is supplied in this example.</p>
   term-all-condition:
     title: A technical All result is not physical confirmation
     description: A reference example explains the native condition rule that ignores unknown and unavailable targets.
     html: |
       <h2 class="govuk-heading-m">Check the meaning of All</h2>
-      <p class="govuk-body">Synthetic setup: an “All targets” window-closed condition has 2 target sensors. Both are Unavailable.</p>
+      <p class="govuk-body">Setup: an “All targets” window-closed condition has 2 target sensors. Both are Unavailable.</p>
       <p class="govuk-body">The native condition can pass because unknown and unavailable targets do not count in this rule. That result does not tell us whether either window is closed.</p>
       <div class="govuk-inset-text"><strong>Household wording:</strong> Window states unavailable. The automation’s technical condition result does not confirm that the windows are closed.</div>
       <p class="govuk-body">This explains the documented condition semantics; it does not execute an automation or change the condition.</p>
@@ -106,5 +106,5 @@ examples:
     description: Power is how fast electricity is being used at one moment. Energy is how much has been used over a period. Cost is an estimate worked out from the energy.
     html: |
       <h2 class="govuk-heading-m">Electricity so far today</h2>
-      <dl class="govuk-summary-list"><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Power at 14:30</dt><dd class="govuk-summary-list__value">0.8 kW</dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Energy from 00:00 to 14:30</dt><dd class="govuk-summary-list__value">4 kWh</dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Estimated usage cost</dt><dd class="govuk-summary-list__value">£1.00, at £0.25 per kWh. Standing charges and other bill items are not included.</dd></div></dl>
+      <dl class="govuk-summary-list"><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Power at 14:30</dt><dd class="govuk-summary-list__value">0.8kW</dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Energy from 00:00 to 14:30</dt><dd class="govuk-summary-list__value">4kWh</dd></div><div class="govuk-summary-list__row"><dt class="govuk-summary-list__key">Estimated usage cost</dt><dd class="govuk-summary-list__value">£1.00, at £0.25 per kWh. Standing charges and other bill items are not included.</dd></div></dl>
       <p class="govuk-body">Power, in kilowatts (kW), is a reading at one moment. Energy, in kilowatt-hours (kWh), adds up over time: here, from midnight to 14:30 on 12 November 2026.</p>
