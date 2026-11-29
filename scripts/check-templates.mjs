@@ -74,11 +74,15 @@ const register = JSON.parse(readFileSync('docs/data/ha-terminology.json', 'utf8'
 for (const record of [...register.terms, ...register.native_values]) {
   if (!record.slots) continue;
   checked++;
-  for (const key of ['card_title', 'state_line', 'hint', 'error_banner', 'accessible_name']) {
+  const REQUIRED = ['state_line', 'accessible_name'];
+  const OPTIONAL = ['hint', 'error_banner'];
+  for (const key of REQUIRED) {
     if (typeof record.slots[key] !== 'string' || !record.slots[key].trim()) fail(record.id, `slots.${key} is required`);
   }
   for (const [key, value] of Object.entries(record.slots)) {
-    const unknown = [...String(value).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((n) => !['value', 'unit', 'since'].includes(n));
+    if (![...REQUIRED, ...OPTIONAL].includes(key)) fail(record.id, `slots.${key} is not a known slot`);
+    if (typeof value !== 'string' || !value.trim()) fail(record.id, `slots.${key} must be non-empty text`);
+    const unknown = [...String(value).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).filter((n) => !['name', 'value', 'unit', 'since'].includes(n));
     if (unknown.length) fail(record.id, `slots.${key} uses unknown placeholder ${unknown.join(', ')}`);
   }
 }

@@ -10015,7 +10015,12 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/armed",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed",
+      "slots": {
+        "state_line": "Armed",
+        "accessible_name": "{name}, armed",
+        "hint": "This is the reported state. It is not a separate check that the alarm is working."
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-armed-away",
@@ -10033,7 +10038,11 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/armed_away",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-away"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-away",
+      "slots": {
+        "state_line": "Armed, away mode",
+        "accessible_name": "{name}, armed in away mode"
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-armed-custom-bypass",
@@ -10051,7 +10060,12 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/armed_custom_bypass",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-custom-bypass"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-custom-bypass",
+      "slots": {
+        "state_line": "Armed, custom bypass mode",
+        "accessible_name": "{name}, armed in custom bypass mode",
+        "hint": "Some sensors may be set to be ignored in this mode."
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-armed-home",
@@ -10069,7 +10083,11 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/armed_home",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-home"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-home",
+      "slots": {
+        "state_line": "Armed, home mode",
+        "accessible_name": "{name}, armed in home mode"
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-armed-night",
@@ -10087,7 +10105,11 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/armed_night",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-night"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-night",
+      "slots": {
+        "state_line": "Armed, night mode",
+        "accessible_name": "{name}, armed in night mode"
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-armed-vacation",
@@ -10105,7 +10127,11 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/armed_vacation",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-vacation"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-armed-vacation",
+      "slots": {
+        "state_line": "Armed, vacation mode",
+        "accessible_name": "{name}, armed in vacation mode"
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-arming",
@@ -10123,7 +10149,12 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/arming",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-arming"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-arming",
+      "slots": {
+        "state_line": "Arming",
+        "accessible_name": "{name}, arming in progress",
+        "hint": "Arming has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-disarmed",
@@ -10141,7 +10172,11 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/disarmed",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-disarmed"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-disarmed",
+      "slots": {
+        "state_line": "Disarmed",
+        "accessible_name": "{name}, disarmed"
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-disarming",
@@ -10159,7 +10194,12 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/disarming",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-disarming"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-disarming",
+      "slots": {
+        "state_line": "Disarming",
+        "accessible_name": "{name}, disarming in progress",
+        "hint": "Disarming has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-pending",
@@ -10177,7 +10217,12 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/pending",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-pending"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-pending",
+      "slots": {
+        "state_line": "Waiting for the delay to end",
+        "accessible_name": "{name}, waiting for the delay to end",
+        "hint": "The alarm is counting down a delay before it arms or sounds. Check the alarm panel if you did not expect this."
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-state-triggered",
@@ -10195,7 +10240,13 @@
       "source_id": "ha-domain-alarm_control_panel",
       "native_label_pointer": "/entity_component/_/state/triggered",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-triggered"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-alarm-control-panel-state-triggered",
+      "slots": {
+        "state_line": "Alarm triggered since {since}",
+        "accessible_name": "{name}, alarm triggered",
+        "hint": "Check what set off the alarm.",
+        "error_banner": "{name} has been triggered. Check what set it off and follow your own alarm plan."
+      }
     },
     {
       "id": "HT-native-alarm-control-panel-attribute-changed-by",
@@ -12571,7 +12622,11 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/auto",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-auto"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-auto",
+      "slots": {
+        "state_line": "Auto mode",
+        "accessible_name": "{name}, auto mode"
+      }
     },
     {
       "id": "HT-native-climate-state-cool",
@@ -12589,7 +12644,12 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/cool",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-cool"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-cool",
+      "slots": {
+        "state_line": "Cool mode",
+        "accessible_name": "{name}, cool mode",
+        "hint": "This is the selected mode. It does not show whether the device is cooling right now."
+      }
     },
     {
       "id": "HT-native-climate-state-dry",
@@ -12607,7 +12667,11 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/dry",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-dry"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-dry",
+      "slots": {
+        "state_line": "Dry mode",
+        "accessible_name": "{name}, dry mode"
+      }
     },
     {
       "id": "HT-native-climate-state-fan-only",
@@ -12625,7 +12689,11 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/fan_only",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-fan-only"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-fan-only",
+      "slots": {
+        "state_line": "Fan only mode",
+        "accessible_name": "{name}, fan only mode"
+      }
     },
     {
       "id": "HT-native-climate-state-heat",
@@ -12643,7 +12711,12 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/heat",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-heat"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-heat",
+      "slots": {
+        "state_line": "Heat mode",
+        "accessible_name": "{name}, heat mode",
+        "hint": "This is the selected mode. It does not show whether the device is heating right now."
+      }
     },
     {
       "id": "HT-native-climate-state-heat-cool",
@@ -12661,7 +12734,11 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/heat_cool",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-heat-cool"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-heat-cool",
+      "slots": {
+        "state_line": "Heat/cool mode",
+        "accessible_name": "{name}, heat and cool mode"
+      }
     },
     {
       "id": "HT-native-climate-state-off",
@@ -12679,7 +12756,11 @@
       "source_id": "ha-domain-climate",
       "native_label_pointer": "/entity_component/_/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-climate-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, off"
+      }
     },
     {
       "id": "HT-native-climate-attribute-current-humidity",
@@ -13687,7 +13768,11 @@
       "source_id": "ha-domain-cover",
       "native_label_pointer": "/entity_component/_/state/closed",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-closed"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-closed",
+      "slots": {
+        "state_line": "Closed",
+        "accessible_name": "{name}, closed"
+      }
     },
     {
       "id": "HT-native-cover-state-closing",
@@ -13705,7 +13790,12 @@
       "source_id": "ha-domain-cover",
       "native_label_pointer": "/entity_component/_/state/closing",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-closing"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-closing",
+      "slots": {
+        "state_line": "Closing",
+        "accessible_name": "{name}, closing in progress",
+        "hint": "Closing has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-cover-state-open",
@@ -13723,7 +13813,11 @@
       "source_id": "ha-domain-cover",
       "native_label_pointer": "/entity_component/_/state/open",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-open"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-open",
+      "slots": {
+        "state_line": "Open",
+        "accessible_name": "{name}, open"
+      }
     },
     {
       "id": "HT-native-cover-state-opening",
@@ -13741,7 +13835,12 @@
       "source_id": "ha-domain-cover",
       "native_label_pointer": "/entity_component/_/state/opening",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-opening"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-opening",
+      "slots": {
+        "state_line": "Opening",
+        "accessible_name": "{name}, opening in progress",
+        "hint": "Opening has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-cover-state-stopped",
@@ -13759,7 +13858,12 @@
       "source_id": "ha-domain-cover",
       "native_label_pointer": "/entity_component/_/state/stopped",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-stopped"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-cover-state-stopped",
+      "slots": {
+        "state_line": "Stopped",
+        "accessible_name": "{name}, stopped",
+        "hint": "Stopped is not the same as open or closed. Check the position it reports."
+      }
     },
     {
       "id": "HT-native-cover-attribute-current-position",
@@ -16207,7 +16311,13 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/jammed",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-jammed"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-jammed",
+      "slots": {
+        "state_line": "Jammed",
+        "accessible_name": "{name}, jammed",
+        "hint": "Check the lock and the door by hand. This state does not tell you whether the door is locked.",
+        "error_banner": "{name} is jammed. Check the lock and the door in person."
+      }
     },
     {
       "id": "HT-native-lock-state-locked",
@@ -16225,7 +16335,12 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/locked",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-locked"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-locked",
+      "slots": {
+        "state_line": "Locked",
+        "accessible_name": "{name}, locked",
+        "hint": "This is the reported state, not a separate check of the door."
+      }
     },
     {
       "id": "HT-native-lock-state-locking",
@@ -16243,7 +16358,12 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/locking",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-locking"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-locking",
+      "slots": {
+        "state_line": "Locking",
+        "accessible_name": "{name}, locking in progress",
+        "hint": "Locking has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-lock-state-open",
@@ -16261,7 +16381,12 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/open",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-open"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-open",
+      "slots": {
+        "state_line": "Open",
+        "accessible_name": "{name}, open",
+        "hint": "Open and unlocked are different. Check the door in person."
+      }
     },
     {
       "id": "HT-native-lock-state-opening",
@@ -16279,7 +16404,12 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/opening",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-opening"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-opening",
+      "slots": {
+        "state_line": "Opening",
+        "accessible_name": "{name}, opening in progress",
+        "hint": "Opening has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-lock-state-unlocked",
@@ -16297,7 +16427,12 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/unlocked",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-unlocked"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-unlocked",
+      "slots": {
+        "state_line": "Unlocked since {since}",
+        "accessible_name": "{name}, unlocked",
+        "hint": "Lock it before you leave."
+      }
     },
     {
       "id": "HT-native-lock-state-unlocking",
@@ -16315,7 +16450,12 @@
       "source_id": "ha-domain-lock",
       "native_label_pointer": "/entity_component/_/state/unlocking",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-unlocking"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-lock-state-unlocking",
+      "slots": {
+        "state_line": "Unlocking",
+        "accessible_name": "{name}, unlocking in progress",
+        "hint": "Unlocking has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-lock-attribute-changed-by",
@@ -20275,7 +20415,12 @@
       "source_id": "ha-domain-switch",
       "native_label_pointer": "/entity_component/_/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, off",
+        "hint": "This is the reported state. It does not show that power is isolated."
+      }
     },
     {
       "id": "HT-native-switch-state-on",
@@ -20293,7 +20438,11 @@
       "source_id": "ha-domain-switch",
       "native_label_pointer": "/entity_component/_/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-state-on",
+      "slots": {
+        "state_line": "On since {since}",
+        "accessible_name": "{name}, on"
+      }
     },
     {
       "id": "HT-native-switch-outlet-entity-class-outlet",
@@ -20329,7 +20478,12 @@
       "source_id": "ha-domain-switch",
       "native_label_pointer": "/entity_component/outlet/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-outlet-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-outlet-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, outlet off",
+        "hint": "This is the reported state. It does not show that power is isolated."
+      }
     },
     {
       "id": "HT-native-switch-outlet-state-on",
@@ -20347,7 +20501,11 @@
       "source_id": "ha-domain-switch",
       "native_label_pointer": "/entity_component/outlet/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-outlet-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-outlet-state-on",
+      "slots": {
+        "state_line": "On since {since}",
+        "accessible_name": "{name}, outlet on"
+      }
     },
     {
       "id": "HT-native-switch-switch-entity-class-switch",
@@ -20383,7 +20541,12 @@
       "source_id": "ha-domain-switch",
       "native_label_pointer": "/entity_component/switch/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-switch-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-switch-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, switch off",
+        "hint": "This is the reported state. It does not show that power is isolated."
+      }
     },
     {
       "id": "HT-native-switch-switch-state-on",
@@ -20401,7 +20564,11 @@
       "source_id": "ha-domain-switch",
       "native_label_pointer": "/entity_component/switch/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-switch-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-switch-switch-state-on",
+      "slots": {
+        "state_line": "On since {since}",
+        "accessible_name": "{name}, switch on"
+      }
     },
     {
       "id": "HT-native-text-entity-class",
@@ -20887,7 +21054,11 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/cleaning",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-cleaning"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-cleaning",
+      "slots": {
+        "state_line": "Cleaning",
+        "accessible_name": "{name}, cleaning"
+      }
     },
     {
       "id": "HT-native-vacuum-state-docked",
@@ -20905,7 +21076,11 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/docked",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-docked"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-docked",
+      "slots": {
+        "state_line": "Docked",
+        "accessible_name": "{name}, docked"
+      }
     },
     {
       "id": "HT-native-vacuum-state-error",
@@ -20923,7 +21098,13 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/error",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-error"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-error",
+      "slots": {
+        "state_line": "Error",
+        "accessible_name": "{name}, error",
+        "hint": "Check the vacuum for details.",
+        "error_banner": "{name} has reported an error. Check the vacuum for details."
+      }
     },
     {
       "id": "HT-native-vacuum-state-idle",
@@ -20941,7 +21122,11 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/idle",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-idle"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-idle",
+      "slots": {
+        "state_line": "Idle",
+        "accessible_name": "{name}, idle"
+      }
     },
     {
       "id": "HT-native-vacuum-state-off",
@@ -20959,7 +21144,11 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/off",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-off"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-off",
+      "slots": {
+        "state_line": "Off",
+        "accessible_name": "{name}, off"
+      }
     },
     {
       "id": "HT-native-vacuum-state-on",
@@ -20977,7 +21166,11 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/on",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-on"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-on",
+      "slots": {
+        "state_line": "On",
+        "accessible_name": "{name}, on"
+      }
     },
     {
       "id": "HT-native-vacuum-state-paused",
@@ -20995,7 +21188,12 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/paused",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-paused"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-paused",
+      "slots": {
+        "state_line": "Paused",
+        "accessible_name": "{name}, paused",
+        "hint": "Cleaning is paused, not finished. Use the controls this vacuum offers to continue."
+      }
     },
     {
       "id": "HT-native-vacuum-state-returning",
@@ -21013,7 +21211,12 @@
       "source_id": "ha-domain-vacuum",
       "native_label_pointer": "/entity_component/_/state/returning",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-returning"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-vacuum-state-returning",
+      "slots": {
+        "state_line": "Returning to dock",
+        "accessible_name": "{name}, returning to dock",
+        "hint": "It is on its way and has not docked yet."
+      }
     },
     {
       "id": "HT-native-valve-entity-class",
@@ -21049,7 +21252,12 @@
       "source_id": "ha-domain-valve",
       "native_label_pointer": "/entity_component/_/state/closed",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-closed"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-closed",
+      "slots": {
+        "state_line": "Closed",
+        "accessible_name": "{name}, closed",
+        "hint": "This is the reported state. It does not prove that flow has stopped."
+      }
     },
     {
       "id": "HT-native-valve-state-closing",
@@ -21067,7 +21275,12 @@
       "source_id": "ha-domain-valve",
       "native_label_pointer": "/entity_component/_/state/closing",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-closing"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-closing",
+      "slots": {
+        "state_line": "Closing",
+        "accessible_name": "{name}, closing in progress",
+        "hint": "Closing has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-valve-state-open",
@@ -21085,7 +21298,11 @@
       "source_id": "ha-domain-valve",
       "native_label_pointer": "/entity_component/_/state/open",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-open"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-open",
+      "slots": {
+        "state_line": "Open",
+        "accessible_name": "{name}, open"
+      }
     },
     {
       "id": "HT-native-valve-state-opening",
@@ -21103,7 +21320,12 @@
       "source_id": "ha-domain-valve",
       "native_label_pointer": "/entity_component/_/state/opening",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-opening"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-opening",
+      "slots": {
+        "state_line": "Opening",
+        "accessible_name": "{name}, opening in progress",
+        "hint": "Opening has started and is not finished. Wait for a new state to be reported."
+      }
     },
     {
       "id": "HT-native-valve-state-stopped",
@@ -21121,7 +21343,12 @@
       "source_id": "ha-domain-valve",
       "native_label_pointer": "/entity_component/_/state/stopped",
       "reviewed_on": "2026-11-12",
-      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-stopped"
+      "local_path": "/content/style-guides/technical-a-to-z.html#ht-native-valve-state-stopped",
+      "slots": {
+        "state_line": "Stopped",
+        "accessible_name": "{name}, stopped",
+        "hint": "Stopped is not the same as open or closed. Check the position it reports."
+      }
     },
     {
       "id": "HT-native-valve-attribute-current-position",
