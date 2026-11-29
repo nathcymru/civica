@@ -28,7 +28,7 @@ const used = new Set(parents.map(parent => parent.letter));
 const byName = (a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0);
 
 test('the inventory is complete, alphabetical and owns each element once', () => {
-  expect(parents).toHaveLength(144);
+  expect(parents).toHaveLength(146);
   expect(parents.map(parent => parent.parent)).toEqual([...parents.map(parent => parent.parent)].sort(byName));
   const owned = parents.flatMap(parent => parent.children.flatMap(child => [child, ...(child.grandchildren || [])]))
     .filter(item => !item.cross_reference).map(item => item.name);
@@ -234,7 +234,7 @@ test('the machine-readable index lists every parent, child and grandchild with i
   const response = await request.get('/docs/build/reference/component-index.json');
   expect(response.ok()).toBe(true);
   const data = await response.json();
-  expect(data.parents).toHaveLength(144);
+  expect(data.parents).toHaveLength(146);
   const expected = parents.flatMap(parent => [parent.parent, ...parent.children.flatMap(child => [child.name, ...(child.grandchildren || []).map(item => item.name)])]);
   expect(data.entries.map(entry => entry.name)).toEqual(expected);
   for (const entry of data.entries) {

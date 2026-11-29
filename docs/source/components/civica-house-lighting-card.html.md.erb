@@ -1,0 +1,248 @@
+---
+title: "Civica house lighting card"
+description: "A floor plan and room list for seeing which lights are on and turning each room on or off."
+section: "components"
+group: "Components"
+status: "reference"
+published_on: "2026-11-29"
+updated_on: "2026-11-29"
+last_reviewed_on: "2026-11-29"
+review_in: "3 months"
+updates:
+  - date: "2026-11-29"
+    description: "First published as a component page: what the card shows, its settings, the tokens it reads, its states and its accessibility behaviour."
+ai_instructions: "Apply when a dashboard needs one card that shows a floor plan and a list of rooms with their lights. Use custom:civica-house-lighting-card. Settings are title, rooms and image; every room needs an id that matches one of six floor-plan regions (lounge, kitchen, bathroom, hall, study, bedroom) and an area or an entities list. Settings opens Home Assistant's own more-info dialog for the room's light group, or for the room's first available light when the group cannot be shown safely. Scenes appear inside that dialog, not on the card. Rooms and the controller package are configured separately: changing rooms on the card does not change what scenes and Turn off target. Installation and the old element name are owned by Install Civica and Compatibility and limits: link to them, do not repeat. Never claim the card proves a real light changed; a request is not a confirmed change. Use a different card for single lights."
+ai_related:
+  - path: "/get-started/install.html"
+    title: "Install Civica"
+    relationship: "Owns how to add the card as a dashboard resource and the lighting controller package."
+  - path: "/get-started/compatibility.html"
+    title: "Compatibility and limits"
+    relationship: "Owns the older element name that saved dashboards still use."
+  - path: "/home-assistant/compatibility-register.html"
+    title: "Compatibility register"
+    relationship: "Owns the list of maintained custom cards and what each depends on."
+  - path: "/components/buttons.html"
+    title: "Button"
+    relationship: "Owns the button wording and targets the card's actions follow."
+  - path: "/components/control-circular-slider.html"
+    title: "Control circular slider"
+    relationship: "Owns the dial in Home Assistant's own light dialog, which Settings opens."
+component:
+  parent: "Civica house lighting card"
+  letter: "C"
+  origins:
+    - "Civica"
+  children:
+    - name: "civica-house-lighting-card"
+      origin: "Civica"
+      anchor: "child-civica-house-lighting-card"
+  api:
+    element: civica-house-lighting-card
+    kind: card
+    props:
+      - { name: type, type: string, required: true }
+      - { name: title, type: string, required: false }
+      - { name: rooms, type: "list of rooms", required: false }
+      - { name: image, type: string, required: false }
+    events:
+      - { name: hass-more-info, detail: "{ entityId: string }" }
+    slots: []
+    tokens:
+      - "--ha-font-family-body"
+      - "--civica-font-size-body"
+      - "--civica-font-size-small"
+      - "--civica-font-size-heading"
+      - "--primary-text-color"
+      - "--secondary-text-color"
+      - "--card-background-color"
+      - "--secondary-background-color"
+      - "--divider-color"
+      - "--ha-card-header-font-size"
+      - "--ha-font-weight-heading"
+      - "--primary-color"
+      - "--dark-primary-color"
+      - "--text-primary-color"
+      - "--ha-color-primary-10"
+      - "--civica-action-hover"
+      - "--civica-danger-fill"
+      - "--civica-on-danger"
+      - "--error-color"
+      - "--ha-color-focus"
+      - "--civica-focus-text"
+      - "--black-color"
+      - "--link-color"
+      - "--ha-border-width-lg"
+    registration:
+      custom_cards: true
+      get_card_size: true
+  tags:
+    - "civica-house-lighting-card"
+---
+
+# Civica house lighting card
+
+<h2 id="purpose">Purpose</h2>
+
+Use the Civica house lighting card to see, at a glance, which rooms have lights on, and to turn a room on or off. It shows a floor plan with each room tinted by the lights in it, then a list of rooms with their own buttons. **Settings** opens Home Assistant's own light dialog for that room.
+
+This page covers:
+
+- Civica house lighting card
+  - `civica-house-lighting-card`
+
+<h2 id="anatomy">Anatomy</h2>
+
+The card has these parts, from top to bottom:
+
+- a heading (“House lighting” unless you set `title`) with **Turn all on** and **Turn all off**,
+- a status line, such as “2 of 5 available rooms on”,
+- the floor plan, where each room can be selected,
+- a list of rooms, each with its name, a count of lights, **Turn on** or **Turn off**, and a **Settings** button with a cog icon,
+- a “Missing lights or rooms?” disclosure with help for lights that do not appear.
+
+A message about a request appears under the room it concerns. Errors collect in a summary at the top of the card.
+
+<h2 id="variants">Variants, variables and extensibility</h2>
+
+<h3 id="child-civica-house-lighting-card"><code>civica-house-lighting-card</code></h3>
+
+A custom card that you add as a dashboard resource. See [Install Civica](../get-started/install.html) for the resource and the lighting controller package it works with. Saved dashboards that use the older element name keep working: see [Compatibility and limits](../get-started/compatibility.html).
+
+The card has one appearance. The theme changes its colours; nothing in the card changes between variants.
+
+<h2 id="limits">Advantages and limitations</h2>
+
+- It shows state in text as well as on the floor plan, so the plan is never the only source of information.
+- Settings reuses Home Assistant's own dialog, so brightness, colour and temperature controls look and behave as they do everywhere else.
+- Rooms with no available lights stay visible with an explanation and disabled controls.
+- The floor plan has six rooms: `lounge`, `kitchen`, `bathroom`, `hall`, `study` and `bedroom`. Each room you configure must use one of these ids.
+- A different floor plan needs matching room outlines, not only a different image.
+- Room settings on the card and the controller package are separate. Changing `rooms` on the card does not change what scenes and **Turn off** act on.
+- A request is not proof of a change. The card says when a request is waiting, accepted, reported or not confirmed.
+
+<h2 id="when-to-use">When to use</h2>
+
+Use the card when a household wants one place to see and switch the lighting in several rooms of one floor plan.
+
+<h2 id="when-not-to-use">When not to use</h2>
+
+- To control one light or one group, use a [button](buttons.html) or Home Assistant's own light card.
+- For a floor plan that differs from the supplied one, unless you can supply matching room outlines.
+- Where a room's lights are controlled by another automation that must keep ownership. Give those lights the reserved-lights label described in the lighting guide that comes with the release; the card then leaves them out and says “Lights controlled elsewhere” when nothing else remains.
+
+<h2 id="api">API</h2>
+
+Settings on the card:
+
+| Setting | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `type` | string | Yes | `custom:civica-house-lighting-card` |
+| `title` | string | No | The heading. Defaults to “House lighting” |
+| `rooms` | list | No | The rooms to show. Without it the card uses its built-in six rooms |
+| `image` | string | No | The address of a floor-plan image to use instead of the supplied one |
+
+Settings for each item in `rooms`:
+
+| Setting | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | string | Yes | Lowercase letters, digits and underscores, starting with a letter. Must be one of the six floor-plan rooms and used once |
+| `name` | string | No | The room name people see. Without it the card shows the `id` |
+| `area` | string | One of `area` or `entities` | The Home Assistant area whose lights belong to the room |
+| `entities` | list of light entity IDs | One of `area` or `entities` | Lights to include by name |
+| `include` | list of entity IDs | No | More lights to add to the room |
+| `exclude` | list of entity IDs | No | Lights, or groups of lights, to remove from the room |
+| `group` | string | No | The entity ID of an existing light group (`light.` followed by lowercase letters, digits and underscores) for the Settings dialog. The card uses it only when every member is one of the room's own lights; otherwise Settings opens the room's first available light |
+
+The card reads Home Assistant data through `hass`. It refuses a configuration that breaks these rules, and Home Assistant shows the message.
+
+Events:
+
+| Event | Detail | Meaning |
+| --- | --- | --- |
+| `hass-more-info` | `{ entityId: string }` | Sent when you select Settings or a room on the floor plan. Home Assistant opens its light dialog |
+
+The card has no slots.
+
+<h2 id="tokens">Tokens</h2>
+
+The card reads these Home Assistant and Civica theme values. It does not set its own colours.
+
+| Token | Role |
+| --- | --- |
+| `--ha-font-family-body`, `--civica-font-size-body`, `--civica-font-size-small`, `--civica-font-size-heading` | Typeface and text sizes |
+| `--ha-card-header-font-size`, `--ha-font-weight-heading` | The card heading |
+| `--primary-text-color`, `--secondary-text-color` | Text, and the lights count and request messages |
+| `--card-background-color`, `--secondary-background-color`, `--divider-color` | Card surface, secondary buttons and the lines between rooms |
+| `--primary-color`, `--dark-primary-color`, `--text-primary-color`, `--ha-color-primary-10`, `--civica-action-hover` | The main button, its hover state and its edge |
+| `--civica-danger-fill`, `--civica-on-danger`, `--error-color` | The flashing-lights confirmation button and error summary |
+| `--ha-color-focus`, `--civica-focus-text`, `--black-color`, `--ha-border-width-lg` | Keyboard focus and the confirmation dialog border |
+| `--link-color` | The help disclosure and links |
+
+<h2 id="usage">Usage policy and cognitive accessibility</h2>
+
+Keep room names short and the same as the area names in Home Assistant, so people recognise them in both places. Do not rely on the floor-plan tint alone: the count of lights in each row says the same thing in words.
+
+The Emergency scene flashes red and blue. The card asks for confirmation before it starts, and says the flashing can trigger seizures. Cancel is the focused choice.
+
+<h2 id="examples">Examples</h2>
+
+Use the configuration in Starter code as a complete dashboard to adapt. Replace the areas and entity IDs with ones from your own installation.
+
+The example shows the Study with a request waiting. Select **Settings** to see where the light dialog opens.
+
+<%= example('house-lighting-card-pending') %>
+
+<h2 id="starter-code">Starter code</h2>
+
+```yaml
+title: Home
+views:
+  - title: Lighting
+    path: lighting
+    cards:
+      - type: custom:civica-house-lighting-card
+        title: House lighting
+        rooms:
+          - id: lounge
+            name: Lounge
+            area: lounge
+            group: light.lights_lounge
+          - id: study
+            name: Study
+            area: study
+            exclude:
+              - light.example_lamp
+          - id: bedroom
+            name: Bedroom
+            entities:
+              - light.bedroom_ceiling
+```
+
+Leave out `rooms` to use the six built-in rooms. The card is configured, not extended. It needs no card-mod.
+
+<h2 id="states">States</h2>
+
+| State | What the reader sees |
+| --- | --- |
+| Loading | Nothing is drawn until Home Assistant has sent its data. |
+| Unavailable | A room whose lights are all unavailable shows “Unavailable” on a disabled button and “n lights unavailable” in the count. Settings is disabled. |
+| Unknown | A light whose state Home Assistant cannot report is counted as “n lights unknown”, separately from lights that are on or off. |
+| Error | “There is a problem” appears at the top with a link to each room concerned. A failed request says the change could not be confirmed and to check the current state before trying again. |
+| Empty | A room with no lights says “No lights assigned”, or “Lights controlled elsewhere” when all its lights are reserved. When no room has an available light, the status line says “No lights are available. Check the rooms below.” |
+| Request pending | The button shows “Request pending” and a message says the request is waiting for the lights to report. After 20 seconds without a report, the message says the change is not confirmed. |
+
+<h2 id="accessibility">Accessibility</h2>
+
+What the card does:
+
+- Every room on the floor plan can be reached with the keyboard. Enter or Space opens the room's lighting settings. Each has a name that includes the room, its lights count and, when available, “Open lighting settings”.
+- The floor plan is a labelled group, and the room list repeats everything it shows.
+- Buttons are at least 44 pixels in each direction.
+- The on and off button and the icon-only Settings button have names that include the room, for example “Turn on Lounge” and “Settings for Lounge”.
+- The status line, request messages and error summary are announced. The error summary moves focus to itself, and each link in it moves focus to the message in its room.
+- The flashing-lights confirmation opens as a modal dialog with focus on Cancel.
+- Focus is shown with the Civica yellow, and in forced-colours mode with the system highlight.
+- When reduced motion is on, the floor-plan colour change and the colour strip on scene buttons stay still.
+
+Settings opens Home Assistant's own dialog, so its keyboard behaviour is Home Assistant's. See [Control circular slider](control-circular-slider.html) for the dial it can contain.

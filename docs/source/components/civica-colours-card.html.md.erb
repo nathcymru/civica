@@ -1,0 +1,172 @@
+---
+title: "Civica colours card"
+description: "A dashboard card with one list for choosing the Civica theme colour."
+section: "components"
+group: "Components"
+status: "reference"
+published_on: "2026-11-29"
+updated_on: "2026-11-29"
+last_reviewed_on: "2026-11-29"
+review_in: "3 months"
+updates:
+  - date: "2026-11-29"
+    description: "First published as a component page: what the card shows, its settings, the tokens it reads, its states and its accessibility behaviour."
+ai_instructions: "Apply when a dashboard needs the Theme colour list on a page of its own. Use custom:civica-theme-settings, which takes no settings. It offers seven colours: Blue, Green, Teal, Purple, Magenta, Red and Black. It asks Home Assistant to select the matching Civica theme and clears custom primary and accent colour overrides; it keeps no setting of its own and leaves light, dark or automatic mode alone. The choosing flow, what the colour changes and recovery behaviour are owned by Change theme colours and Colour: link to them, do not repeat. It is disabled in safe and recovery mode and when any Civica theme is missing. Do not name outside sources."
+ai_related:
+  - path: "/get-started/colour-settings.html"
+    title: "Change theme colours"
+    relationship: "Owns how people choose a theme colour, saving and recovery behaviour."
+  - path: "/styles/colour.html"
+    title: "Colour"
+    relationship: "Owns what the theme colour changes and what stays the same."
+  - path: "/get-started/install.html"
+    title: "Install Civica"
+    relationship: "Owns how to install the themes and the module this card comes from."
+  - path: "/components/select.html"
+    title: "Select"
+    relationship: "Owns the list control the card uses."
+component:
+  parent: "Civica colours card"
+  letter: "C"
+  origins:
+    - "Civica"
+  children:
+    - name: "civica-theme-settings"
+      origin: "Civica"
+      anchor: "child-civica-theme-settings"
+  api:
+    element: civica-theme-settings
+    kind: card
+    props: []
+    events:
+      - { name: settheme, detail: "{ theme: string, primaryColor: undefined, accentColor: undefined }" }
+    slots: []
+    tokens:
+      - "--ha-font-family-body"
+      - "--civica-font-size-body"
+      - "--civica-font-size-heading"
+      - "--civica-font-size-small"
+      - "--primary-text-color"
+      - "--secondary-text-color"
+      - "--card-background-color"
+      - "--civica-border-quiet"
+      - "--input-fill-color"
+    registration:
+      custom_cards: true
+      get_card_size: true
+  tags:
+    - "civica-theme-settings"
+---
+
+# Civica colours card
+
+<h2 id="purpose">Purpose</h2>
+
+Use the Civica colours card to put the **Theme colour** list on a dashboard. It does the same job as the control in your Home Assistant profile and is the way to get it back if the profile control does not appear. To choose a colour, follow [Change theme colours](../get-started/colour-settings.html).
+
+This page covers:
+
+- Civica colours card
+  - `civica-theme-settings`
+
+<h2 id="anatomy">Anatomy</h2>
+
+The card is one section with a top border and no box. It has:
+
+- a heading, “Civica colours”,
+- a **Theme colour** label and a list, which starts with “Choose a theme colour” and then offers the seven colours,
+- a hint saying what changes and what stays the same,
+- a status line that says what has been selected, or why the list cannot be used.
+
+<h2 id="variants">Variants, variables and extensibility</h2>
+
+<h3 id="child-civica-theme-settings"><code>civica-theme-settings</code></h3>
+
+A custom card from the Civica companion module. Without the module the card type does not exist. See [Install Civica](../get-started/install.html). The card has no settings, so the only configuration is its type:
+
+```yaml
+type: custom:civica-theme-settings
+```
+
+It offers the seven theme colours: Blue, Green, Teal, Purple, Magenta, Red and Black. [Colour](../styles/colour.html#theme-colour) explains what the choice changes.
+
+<h2 id="limits">Advantages and limitations</h2>
+
+- It uses Home Assistant's own theme selection, so the choice is stored in your profile and applies the same way as a choice in Home Assistant's theme list. The card keeps nothing of its own.
+- What choosing a colour saves, clears and leaves alone is described in [Change theme colours](../get-started/colour-settings.html#how-the-setting-is-saved).
+- It cannot create a theme. All seven Civica themes must be installed and reloaded, or the list stays disabled.
+- It is disabled in safe mode and recovery mode.
+
+<h2 id="when-to-use">When to use</h2>
+
+Use the card on a dashboard page for settings, or as a fallback when the Theme colour control does not appear in your profile.
+
+<h2 id="when-not-to-use">When not to use</h2>
+
+- Do not use it to remove Home Assistant's own theme list. Keep that list available.
+- Do not use it to choose between light and dark mode. Home Assistant owns that.
+
+<h2 id="api">API</h2>
+
+Settings: the card reads none. A `type` is the only key you write.
+
+Events:
+
+| Event | Detail | Meaning |
+| --- | --- | --- |
+| `settheme` | `{ theme, primaryColor, accentColor }` | Sent when you choose a colour. `theme` is the matching Civica theme, for example `Civica Teal`. Both colour overrides are cleared. Home Assistant stores the choice |
+
+The card reads the themes and the current selection from Home Assistant through `hass`. It has no slots.
+
+<h2 id="tokens">Tokens</h2>
+
+| Token | Role |
+| --- | --- |
+| `--ha-font-family-body`, `--civica-font-size-body`, `--civica-font-size-heading`, `--civica-font-size-small` | Typeface and text sizes |
+| `--primary-text-color`, `--secondary-text-color` | Text, and the hint and status |
+| `--card-background-color`, `--input-fill-color` | The card surface and the list |
+| `--civica-border-quiet` | The line above the section |
+
+<h2 id="usage">Usage policy and cognitive accessibility</h2>
+
+Place the card under a clear dashboard heading, for example “Appearance”. Keep the card's own heading, label and hint as they are, so the same words appear in your profile and on the dashboard. Do not repeat the colour names in a second list.
+
+<h2 id="examples">Examples</h2>
+
+Use the configuration in Starter code on any dashboard where the module is loaded.
+
+<h2 id="starter-code">Starter code</h2>
+
+```yaml
+title: Settings
+views:
+  - title: Appearance
+    path: appearance
+    cards:
+      - type: custom:civica-theme-settings
+```
+
+The card is configured, not extended. It needs no card-mod.
+
+<h2 id="states">States</h2>
+
+| State | What the reader sees |
+| --- | --- |
+| Loading | “Colour settings are loading.” The list is disabled until Home Assistant has sent its themes. |
+| Unavailable | In safe or recovery mode: “Colour controls are unavailable in safe or recovery mode.” If any Civica theme is missing: “Install all Civica themes and reload themes to use these controls.” The list is disabled in both cases. |
+| Unknown | When the current theme is not a Civica theme, the list shows “Choose a theme colour” and the status asks you to choose one. |
+| Error | If the chosen theme cannot be found: “This theme is unavailable. Reload themes and try again.” Nothing changes. |
+| Empty | Not applicable. The card always has seven colours to offer. |
+| Chosen | “Teal theme colour selected.”, using the name you chose. |
+
+<h2 id="accessibility">Accessibility</h2>
+
+What the card does:
+
+- The list has a visible label, **Theme colour**, and the hint is linked to it so it is read with the list.
+- The list is at least 44 pixels high and uses the native browser list, so keyboard and screen reader behaviour are the browser's.
+- The status is a polite live message, so the chosen colour is announced once.
+- Choosing a colour does not reload the page or move focus.
+- The section has the name “Civica colours”.
+- Focus on the list is a yellow ring with a dark outer edge, and in forced-colours mode the system highlight.
+- The card has no animation.
