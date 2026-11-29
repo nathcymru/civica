@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Media control card specification: what the card shows, how it changes on narrow screens, which colours the theme sets and which come from the artwork."
-ai_instructions: "Apply when a dashboard shows one media player with playback buttons. The card type is media-control and the entity must be in the media_player domain. It has name and theme options only: no tap actions and no features. The artwork is a decorative background with no text alternative, so title, artist and state must be readable as text. The card takes its text and background colours from the artwork, so a theme cannot set them; with no artwork it uses primary-color and text-primary-color. Below 350 pixels wide the progress bar is hidden and below 300 pixels the buttons are hidden unless the player is off, idle or on. A long title scrolls only when the mouse hovers over it. Seeking works only on players that support it. Do not claim a contrast ratio for text over artwork, that the progress bar is named or announced, or that card-mod selectors beyond ha-card have been tested. Never start playback on page load."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the card, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the page: the narrow button sizes, when the card turns grey and when it hides its controls, and where the focus ring comes from."
+ai_instructions: "Apply when a dashboard shows one media player with playback buttons. The card type is media-control and the entity must be in the media_player domain. It has name and theme options only: no tap actions and no features. The artwork is a decorative background with no text alternative, so title, artist and state must be readable as text. The card takes its text and background colours from the artwork, so a theme cannot set them; with no artwork it uses primary-color and text-primary-color. Below 350 pixels wide the progress bar is hidden and below 300 pixels the buttons are hidden unless the player is off, in standby, idle or on. A long title scrolls only when the mouse hovers over it. Seeking works only on players that support it. A player that is off or in standby turns grey but keeps its controls; the card hides its title, buttons and progress bar only when the player is unavailable, or is off and cannot be turned on. In narrow mode only the play and play-pause buttons grow to 50 pixels; pause and stop stay at 40 pixels. The card itself cannot take focus: the focus ring is on the buttons and uses wa-focus-ring-color, which the Civica theme sets. A theme cannot change the artwork colours, the button sizes or the progress track. Do not claim a contrast ratio for text over artwork, or that the progress bar is named or announced. Never start playback on page load. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/media-playback.html"
     title: "Media playback and output selection"
@@ -34,6 +36,12 @@ component:
     - name: "hui-media-control-card"
       origin: "Lovelace"
       anchor: "child-hui-media-control-card"
+  native:
+    tag: hui-media-control-card
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, primary-color, text-primary-color, accent-color, text-accent-color, wa-focus-ring, wa-focus-ring-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-media-control-card"
     - "media-control"
@@ -80,9 +88,9 @@ name: Kitchen speaker
 
 The card buttons depend on what the player supports. The browse button appears only if the player can browse media. The join button appears only if it can be grouped. The progress bar appears only when the player is playing or paused and reports both a duration and a position. People can drag it to seek only on players that support seeking. On other players it is drawn but does nothing.
 
-If the player is unavailable, or is off and cannot be turned on, the card hides the title, buttons and progress bar and turns the background grey. Write the state as text as well, because the grey alone does not say what is wrong.
+If the player is off or in standby, the background turns grey. A player that can be turned on keeps its buttons. If the player is unavailable, or is off and cannot be turned on, the card also hides the title, buttons and progress bar. Write the state as text as well, because the grey alone does not say what is wrong.
 
-**Narrow cards.** Below 350 pixels wide the progress bar is hidden. Below 300 pixels wide the playback buttons are hidden as well, unless the player is off, idle or on. In a narrow column, check which controls remain, and rely on the three-dots button for the rest.
+**Narrow cards.** Below 350 pixels wide the progress bar is hidden. Below 300 pixels wide the playback buttons are hidden as well, unless the player is off, in standby, idle or on. In a narrow column, check which controls remain, and rely on the three-dots button for the rest.
 
 **Artwork.** The artwork is a background picture with no text alternative, so it carries no meaning for a screen reader. The title, description and state icon carry it. The card picks its text and background colours from the artwork and aims for a contrast of 4.5 to 1 against the main colour of the picture. The colours are set directly on the card, so a theme cannot change them, and the result for any one picture can differ.
 
@@ -99,16 +107,50 @@ If the player is unavailable, or is off and cannot be turned on, the card hides 
 
 Calculated from these colours, the text on the no-artwork background has a contrast of 5.17 to 1 in light mode and 13.21 to 1 in dark mode. These figures are for the default Civica theme and for the no-artwork card only. The other Civica themes use different primary colours.
 
-The card has no `--media-control-*` variables of its own. Its corners, border and focus colour come from the shared card settings: a 1 pixel border in `ha-card-border-color`, square corners and no shadow, and the Civica yellow focus colour. Button sizes (44 and 56 pixels, 40 and 50 pixels when narrow) and the progress track are set by the card itself.
+The card has no `--media-control-*` variables of its own. Its corners and border come from the shared card settings: a 1 pixel border in `ha-card-border-color`, square corners and no shadow. Button sizes and the progress track are set by the card itself. Buttons are 44 pixels, or 56 pixels for play, play-pause, pause and stop. When the card is narrow they are 40 pixels, and only play and play-pause grow to 50 pixels.
 
-**Card-mod.** The outer frame is `ha-card`, which is the part the Civica theme already restyles through its card-mod setting. This needs the card-mod integration. Civica publishes no other selector for this card.
+**Focus.** The card itself cannot take focus. The focus ring is drawn on the buttons, with `wa-focus-ring` and `wa-focus-ring-color`, which the Civica theme sets: `#0B0C0C` in light mode and `#FFDD00` in dark mode.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the media control card. It reads these keys without setting them again, so a value in the theme applies to every media control card:
+
+- `ha-card-*` keys for the card surface. The Civica theme sets them.
+- `primary-color` and `text-primary-color` for the background and text when there is no artwork. The Civica theme sets both.
+- `accent-color` for the progress bar when the artwork gives no colour, and for the group count badge, with `text-accent-color` for the badge text. The Civica theme sets `accent-color` and not `text-accent-color`.
+- `wa-focus-ring` and `wa-focus-ring-color` for the focus ring on the buttons. The Civica theme sets both.
+
+A theme cannot change:
+
+- The text and background colours drawn from the artwork. They are set on the card directly.
+- The button sizes, the progress track colour and the 350 and 300 pixel widths at which the card hides its progress bar and buttons.
+- A text alternative for the artwork.
+- The title scrolling on hover, or turning it off for reduced motion.
+- The focus ring around the card, because the card cannot take focus.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys add no selector. The card takes colours from the artwork each time the picture changes, whatever the theme does.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a media control card in both modes, with and without artwork, and check:
+
+- With no artwork the card still uses `primary-color` and `text-primary-color`.
+- The card still hides its progress bar below 350 pixels and its buttons below 300 pixels.
+- An off player that can be turned on still turns grey and keeps its buttons.
+- Play and play-pause are 50 pixels in a narrow card, and pause and stop are 40 pixels.
+- The progress bar handle is still hidden.
+- Tabbing still shows the focus ring on the buttons.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - The card gives one-tap playback control and shows the current item without leaving the dashboard.
 - Buttons have text labels for assistive technology, in Home Assistant’s own wording.
 - A theme cannot set the colours drawn from the artwork, and cannot add alternative text to it.
-- The progress bar disappears below 350 pixels, and the buttons disappear below 300 pixels while a player is playing.
+- The progress bar disappears below 350 pixels, and the buttons disappear below 300 pixels unless the player is off, in standby, idle or on.
 - The progress bar’s handle is hidden, so there is nothing visible to focus on it.
 - The title scrolls on mouse hover only.
 - There is no live announcement when the track changes.

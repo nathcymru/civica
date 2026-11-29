@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Calendar card specification: configuration, views, theme keys and the limits of the card."
-ai_instructions: "Apply to the Home Assistant calendar card (type calendar). Prefer the list week view for a linear reading order. Every event needs a title and a time as text, because event colours come from each calendar and not the theme. Do not claim that calendar colours follow the Civica theme. Do not publish a deep card-mod selector for the inner calendar, because it has not been checked. Never claim measured contrast, keyboard operation of the month grid or screen reader output."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the card, how event colours are chosen, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the page: event colours, the add button, the month view on cards under 870 pixels wide and the headings."
+ai_instructions: "Apply to the Home Assistant calendar card (type calendar). Prefer the list week view for a linear reading order. Every event needs a title and a time as text. A calendar's own colour, set on its entity, wins; a calendar with no colour takes color-1 to color-54 from the theme in the order the calendars are listed on the card, and the Civica theme sets color-1 to color-24. When the card is under 870 pixels wide the month view shows dots and hides event text, so use the list view for narrow cards. The add button shows only when a calendar supports adding events. The optional card title is not a heading; the period name is a level-one heading. A theme cannot change the views offered, the 870 pixel breakpoint, the faded events of past days or the focus cue on events. Do not publish a card-mod selector for the inner calendar. Never claim measured contrast, keyboard operation of the month grid or screen reader output. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/button-group-segmented-control.html"
     title: "Button group / segmented control"
@@ -38,6 +40,12 @@ component:
     - name: "ha-full-calendar"
       origin: "Home Assistant"
       anchor: "child-ha-full-calendar"
+  native:
+    tag: hui-calendar-card
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-header-color, ha-card-header-font-size, primary-color, text-primary-color, primary-text-color, secondary-text-color, disabled-text-color, rgb-primary-text-color, divider-color, error-color, primary-background-color, secondary-background-color, card-background-color, table-header-background-color, calendar-border-radius, calendar-border-width, mdc-shape-small, scrollbar-thumb-color, color-1, color-2, color-3, color-4, color-5, color-6, color-7, color-8, color-9, color-10, color-11, color-12, color-13, color-14, color-15, color-16, color-17, color-18, color-19, color-20, color-21, color-22, color-23, color-24, color-25, color-26, color-27, color-28, color-29, color-30, color-31, color-32, color-33, color-34, color-35, color-36, color-37, color-38, color-39, color-40, color-41, color-42, color-43, color-44, color-45, color-46, color-47, color-48, color-49, color-50, color-51, color-52, color-53, color-54]
+    scope: none
+    performance: "Theme keys are CSS variables that the card reads; no selector is added."
   tags:
     - "hui-calendar-card"
     - "ha-full-calendar"
@@ -59,12 +67,12 @@ This page covers:
 
 Inside one card:
 
-1. An optional title.
-2. A header with the name of the period being shown, a Today button, Previous and Next buttons and a switch between Month, Day and List (7 days).
+1. An optional title. It is plain text, not a heading.
+2. A header with the name of the period being shown, a Today button, Previous and Next buttons and a switch between Month, Day and List (7 days). The name of the period is a level-one heading.
 3. The calendar itself, in the chosen view.
-4. An optional button to add an event.
+4. An optional button to add an event. It shows only when at least one of the calendars supports adding events.
 
-While events load, the card shows a spinner.
+While events load, the card shows a spinner. When the card is under 870 pixels wide the header splits into two rows, and the month view shows each event as a dot and hides its text. Use the List (7 days) view when people need to read events in a narrow card.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
@@ -83,26 +91,64 @@ Keys:
 - `entities` lists the calendar entities to show. It is required.
 - `initial_view` is `dayGridMonth` (the default), `dayGridWeek`, `dayGridDay` or `listWeek`. The card’s view switch offers only Month, Day and List (7 days), so a card that starts in `dayGridWeek` has no switch option to return to it.
 - `title` sets the heading.
-- `show_add_event` shows a button to add an event. `add_event_style` is `below`, `on_top` or `header`, and `add_event_size` is `small`, `medium` or `large`.
+- `show_add_event` shows a button to add an event, but only when a calendar supports adding events. `add_event_style` is `below`, `on_top` or `header`, and `add_event_size` is `small`, `medium` or `large`.
 - `theme` applies a theme to this card.
 
 The card needs at least four grid columns and four rows.
 
-Theme keys that reach it: `ha-card-border-radius` (square), `ha-card-background`, `ha-card-header-font-size`, `ha-card-header-color`, `primary-color`, `text-primary-color`, `primary-text-color`, `secondary-text-color`, `divider-color`, `primary-background-color`, `secondary-background-color`, `card-background-color`, the `ha-font-*` keys and the button keys on the [Button](buttons.html#child-ha-button) page.
+For the theme keys that reach it, see [Override](#override). The buttons use the button keys on the [Button](buttons.html#child-ha-button) page.
 
 <h3 id="child-ha-full-calendar"><code>ha-full-calendar</code></h3>
 
 The calendar Home Assistant draws inside the card, and also on its own Calendar page. It has four views: month, week, day and list. The Calendar page offers all four; the card’s own switch offers only Month, Day and List (7 days). In the header, the Today button and the Previous and Next buttons are Home Assistant buttons (see [Button](buttons.html#child-ha-icon-button-prev)), and the view switch is a toggle group (see [Button group / segmented control](button-group-segmented-control.html#child-ha-button-toggle-group)).
 
-Today is marked with a filled circle in the primary colour, with the date in the text-on-primary colour. In Civica that is #1D70B8 with white text in light mode, and #C0D7EB with dark text in dark mode. The colour of each event comes from its calendar or integration, not from the theme.
+Today is marked with a filled circle in the primary colour, with the date in the text-on-primary colour. In Civica that is #1D70B8 with white text in light mode, and #C0D7EB with dark text in dark mode. The colour of each event comes from its calendar. If the calendar entity has a colour of its own, that colour is used. If it has none, the event takes `color-1` to `color-54` from the theme, in the order the calendars are listed on the card, and the text colour is chosen for contrast. The Civica theme sets `color-1` to `color-24`.
 
-You cannot choose which views the card offers beyond the starting view, change event text, change how time zones are shown or change the structure of the month grid with a theme or YAML. With card-mod you can style the outer `ha-card`. The inner calendar cannot be targeted reliably with card-mod.
+You cannot choose which views the card offers beyond the starting view, change event text, change how time zones are shown or change the structure of the month grid with a theme or YAML.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the Calendar card. It reads these keys without setting them again, so a value in the theme applies to every Calendar card:
+
+- `ha-card-*` and `ha-card-header-*` keys for the card surface and the optional title. The Civica theme sets them.
+- `primary-color` for the circle behind today’s date, with `text-primary-color` for the date. The Civica theme sets both: #1D70B8 with white text in light mode, and #C0D7EB with dark text in dark mode.
+- `primary-text-color` for event text, `secondary-text-color` for muted text, `disabled-text-color` for faint text and `divider-color` for borders. They are calculated from `rgb-primary-text-color` where a tint is needed. The Civica theme sets all of them.
+- `error-color` for the line that marks the current time. The Civica theme sets it.
+- `primary-background-color` and `secondary-background-color` for the popover that lists extra events, and `table-header-background-color` for header fills. The Civica theme sets the first two and not the third.
+- `calendar-border-radius` and `calendar-border-width` for the frame of the grid. The Civica theme sets neither. The radius falls back to `mdc-shape-small`, which the Civica theme sets to square corners.
+- `color-1` to `color-54` for events whose calendar has no colour of its own. Set a colour on the calendar entity to override them for one calendar.
+
+A theme cannot change:
+
+- The three views the card offers, the structure of the header and the 870 pixel width below which the month view shows dots only.
+- The faded look of events on days that have passed, which are half transparent. Events marked tentative are striped.
+- The tint of today’s cell. Home Assistant makes it transparent.
+- The size of event text, times and dots.
+- The focus cue on events and day numbers.
+- How a keyboard or a screen reader works in the month grid. This comes from the calendar library the card uses.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys add no selector. Choose the List (7 days) view for the lightest card.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a Calendar card in both modes and check:
+
+- A calendar with no colour of its own still takes its colour from `color-1` onward.
+- Today’s date still sits in a filled circle in the primary colour.
+- The month view still shows dots only below 870 pixels wide.
+- The add button still shows only when a calendar supports adding events.
+- The card still offers Month, Day and List (7 days).
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - One card for several calendars, with the standard views people expect.
 - The list week view reads in a single order, which is easiest to follow.
-- Event colours are not from the Civica theme, so check them against the card background.
+- A calendar’s own colour wins over the theme, so check event colours against the card background.
+- When the card is under 870 pixels wide the month view shows dots with no event text. Events of past days are half transparent.
 - Test the month grid with a keyboard and a screen reader in your own setup, and list important events in words elsewhere.
 - Dots and colours must never carry the meaning alone.
 

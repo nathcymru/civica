@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Map card specification: its options, the six map styles, what the theme changes and the text list every map needs."
-ai_instructions: "Apply when a dashboard shows locations on a map (type: map). Always list every location as text beside the map, with its name, state and time, because the map has no text description of its own. The six map styles are default, colorful, natural, muted, gray and toner; there is no Neon. The Civica theme does not recolour the native map: land, water and road colours stay as Home Assistant draws them unless the card sets map_style or a theme author sets the ha-color-map-* variables. Do not claim every marker is reachable by keyboard, and do not quote contrast for markers or tiles. Link to the Maps, zones and location records page for the pattern and to Map colours for the palette."
+  - date: "2026-11-29"
+    description: "Added the override section: the map colour keys, the marker parts a card-mod style can reach, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the page: the dark-mode filter, the marker shape and the marker text colour."
+ai_instructions: "Apply when a dashboard shows locations on a map (type: map). Always list every location as text beside the map, with its name, state and time, because the map has no text description of its own. The six map styles are default, colorful, natural, muted, gray and toner; there is no Neon. The Civica theme does not recolour the native map: land, water and road colours stay as Home Assistant draws them unless the card sets map_style or a theme author sets the ha-color-map-* variables. Markers are square in the Civica theme because it sets ha-picture-border-radius to 0px; marker text uses primary-text-color on card-background-color. The dark-mode colour filter applies only to the simpler Leaflet map; the vector map has its own dark colours. The only card-mod route is the ha-map marker parts: marker, picture, marker-<entity-id> and picture-<entity-id>, with the dot in the entity id written as a hyphen. A theme cannot recolour the two buttons over the map. Do not claim every marker is reachable by keyboard, and do not quote contrast for markers or tiles. Link to the Maps, zones and location records page for the pattern and to Map colours for the palette. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/maps-and-zones.html"
     title: "Maps, zones and location records"
@@ -38,6 +40,21 @@ component:
     - name: "ha-map"
       origin: "Home Assistant"
       anchor: "child-ha-map"
+  native:
+    tag: hui-map-card
+    tier: card-mod
+    keys: [ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-card-header-color, ha-card-header-font-size, ha-color-map-land, ha-color-map-water, ha-color-map-green, ha-color-map-area, ha-color-map-building, ha-color-map-building-outline, ha-color-map-road, ha-color-map-road-major, ha-color-map-road-outline, ha-color-map-transit, ha-color-map-boundary, ha-color-map-label, ha-color-map-label-halo, ha-color-map-label-secondary, ha-picture-border-radius, ha-marker-size, ha-marker-font-size, ha-marker-border-width, ha-marker-color, ha-marker-background, ha-marker-selected-color, ha-marker-selected-scale, primary-text-color, card-background-color, primary-color, ha-color-fill-neutral-quiet-resting, ha-color-surface-default, ha-color-on-surface-default]
+    scope: card-mod-card-yaml
+    shadow_path:
+      - hui-map-card
+      - "$"
+      - ha-map
+    verified:
+      core: "2026.11.1"
+      frontend_commit: "e32bc0696ebefde323f5b791269ad0c57f3f99d9"
+      date: "2026-11-29"
+      method: source
+    performance: "One ::part selector on one map; no wildcards."
   tags:
     - "hui-map-card"
     - "ha-map"
@@ -99,7 +116,7 @@ theme_mode: auto
 | `hours_to_show` | Draws paths for the period; default 0, so no paths |
 | `theme_mode` | `auto`, `light` or `dark` |
 | `map_style` | A preset or a custom style (see below) |
-| `cluster` | Group markers that are close together |
+| `cluster` | Group markers that are close together. On by default |
 | `scale_ruler` | Show a scale ruler |
 | `conditions` | Show the card only when conditions are met |
 
@@ -109,9 +126,11 @@ theme_mode: auto
 
 **What the Civica theme sets.** The card surface, the title, and the text and divider colours. The theme does not recolour the map: land, water and roads keep Home Assistant’s colours, because the Civica theme sets none of the `--ha-color-map-*` variables. The [Map colours](../styles/colour-maps.html) page describes the palette used in documentation examples, not a theme setting.
 
-**What stays as Home Assistant draws it.** The marker shapes, the zone circles, the controls and the tiles. Markers use black text on a light map and white on a dark one.
+The theme also makes the marker frames square, because it sets `ha-picture-border-radius` to `0px`. Marker text uses `primary-text-color` on a `card-background-color` frame, whatever the map mode.
 
-**What needs the card-mod integration.** Test any card-mod selector in your own dashboard.
+**What stays as Home Assistant draws it.** The zone circles, the controls, the cluster bubbles and the tiles. The two buttons over the map, “Reset focus” and “Toggle grouping”, are black or white according to whether the map is dark, and a theme cannot change that.
+
+**What needs the card-mod integration.** Styling one marker or its picture needs card-mod, through the marker parts described in [Override](#override).
 
 <h3 id="child-ha-map"><code>ha-map</code></h3>
 
@@ -124,12 +143,58 @@ What it does:
 - It is 300 pixels tall by default.
 - It names markers from their titles. A marker that can be focused is a button. A titled marker that cannot be focused is exposed as an image, and a marker with no title is hidden from assistive technology.
 - A zone circle on an interactive map opens its more info when you click it, or press Enter or Space on it.
-- In dark mode, Home Assistant applies a colour filter to the map. In light mode there is none.
+- The vector map has its own dark colours. The dark-mode colour filter is applied only to the simpler Leaflet map, never to the vector map.
 - The zoom control sits top left, or top right in a panel view.
 
 Some people may not be able to use the map at all, so give every location in text.
 
 A theme author can recolour the vector map with the `--ha-color-map-land`, `-water`, `-green`, `-area`, `-building`, `-road`, `-transit`, `-boundary` and `-label` variables, among others.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for most of the map card. It reads these keys without setting them again, so a value in the theme applies to every map card:
+
+- `ha-card-*` and `ha-card-header-*` keys for the card surface and the title. The Civica theme sets them.
+- The 14 map colour keys: `ha-color-map-land`, `-water`, `-green`, `-area`, `-building`, `-building-outline`, `-road`, `-road-major`, `-road-outline`, `-transit`, `-boundary`, `-label`, `-label-halo` and `-label-secondary`. They override the colours of all six map styles, and a card’s own `colors` override them in turn. The Civica theme sets none of them. A card forced to the opposite mode from the page ignores them. For the colours Civica uses in documentation examples, see [Map colours](../styles/colour-maps.html).
+- `ha-picture-border-radius` for the shape of marker frames. The Civica theme sets it to `0px`, so frames are square. It is shared with the tile card and the state badge.
+- `ha-marker-size`, `ha-marker-font-size`, `ha-marker-border-width`, `ha-marker-color`, `ha-marker-background`, `ha-marker-selected-color` and `ha-marker-selected-scale` for the size, border, colours and selected ring of a marker. The Civica theme sets none of them.
+- `primary-text-color` for marker text and `card-background-color` for the marker frame. The Civica theme sets both. `primary-color` is the colour of the selected ring.
+
+To style one marker, the map exports four parts: `marker`, `picture`, `marker-<entity-id>` and `picture-<entity-id>`, where the dot in the entity id is written as a hyphen. A card-mod style on the card can target them through the map. This example puts an outline on the marker for `person.sam`:
+
+```yaml
+card_mod:
+  style: |
+    ha-map::part(marker-person-sam) {
+      outline: var(--ha-border-width-lg) solid var(--primary-color);
+    }
+```
+
+A theme cannot change:
+
+- The colour of the “Reset focus” and “Toggle grouping” buttons, which is set on the buttons themselves.
+- The position of those buttons, the default map height of 300 pixels, the default zoom of 14 and the geometry of cluster bubbles.
+- The colours of the vector map by CSS. It is drawn on a canvas and takes its colours from the keys above.
+- Any filter on the vector map, because none is applied.
+- A text description of the map.
+- How the map is panned and zoomed with a keyboard. This comes from the map library.
+
+<h2 id="performance">Performance</h2>
+
+Map colour keys are CSS variables that the map reads, so they add no selector. Use one `::part` selector for each marker you need to style, and no wildcard. Keep the number of plotted markers small.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a map card in both modes and check:
+
+- The 14 `ha-color-map-*` keys still recolour the map, and a card’s own colours still win.
+- The marker parts still match: `marker`, `picture`, `marker-<entity-id>` and `picture-<entity-id>`.
+- Markers are still square with the Civica theme.
+- A marker that can take focus is still a button, a titled marker that cannot is still an image, and a marker with no title is still hidden from assistive technology.
+- The dark-mode filter still applies only to the Leaflet map.
+- The overview tabs in a panel view still say People, Devices and Zones.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
