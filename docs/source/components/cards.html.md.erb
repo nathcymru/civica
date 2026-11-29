@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -17,7 +17,9 @@ updates:
     description: "First published in the Civica design system."
   - date: "2026-11-26"
     description: "Described custom cards under their own heading."
-ai_instructions: "Apply to any card surface. Put one subject on a card. Put a link in the heading only, never over the whole card, and never nest controls. Show unknown differently from unavailable, and an accepted request differently from a physical result. A card header drawn by Home Assistant is a level-one heading, so use a Heading card or your own markup where heading order matters. The focus ring needs the card-mod integration. Do not describe a primary card or secondary card as a Home Assistant card type: they are Civica patterns."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the card surface and its header, what a theme cannot change, what needs card-mod and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+ai_instructions: "Apply to any card surface. Put one subject on a card. Put a link in the heading only, never over the whole card, and never nest controls. Show unknown differently from unavailable, and an accepted request differently from a physical result. A card header drawn by Home Assistant is a level-one heading, so use a Heading card or your own markup where heading order matters. The focus ring needs the card-mod integration. Do not describe a primary card or secondary card as a Home Assistant card type: they are Civica patterns. Tier: theme keys only for the surface and the header colour, font and size; the card surface exposes no parts, so a theme cannot reach inside it. The header letter-spacing, the transition and the raised look are not theme keys. Home Assistant gives the surface no focus style of its own. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/home-assistant/dashboard-composition.html"
     title: "Dashboard composition and card features"
@@ -53,6 +55,12 @@ component:
         - name: ".card-actions"
           origin: "Home Assistant"
           anchor: "child-ha-card--card-actions"
+  native:
+    tag: ha-card
+    tier: native-variable
+    keys: [ha-card-background, ha-card-border-color, ha-card-border-width, ha-card-border-radius, ha-card-box-shadow, ha-card-backdrop-filter, ha-card-header-color, ha-card-header-font-family, ha-card-header-font-size]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "ha-card"
     - "card"
@@ -119,6 +127,36 @@ A class for the row of buttons at the foot of a card, set apart by a divider lin
 When a dashboard uses `type: custom:` followed by a name, Home Assistant creates that element directly, with no wrapper around it. If the element is not defined, the card shows an error that the custom element does not exist.
 
 A custom card is plain HTML inside the dashboard, and the theme reaches it only through the Home Assistant variables the card chooses to use.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the card surface. The surface reads these keys without setting them again, so a value in the theme applies to every card:
+
+- `ha-card-background`, `ha-card-border-color`, `ha-card-border-width`, `ha-card-border-radius` and `ha-card-box-shadow` for the edge and fill. The Civica theme sets all five.
+- `ha-card-backdrop-filter` for a blur behind the card. The Civica theme does not set it.
+- `ha-card-header-color`, `ha-card-header-font-family` and `ha-card-header-font-size` for the title. The Civica theme sets all three.
+
+The header weight, line height and spacing come from Home Assistant’s global weight, line-height and space settings. A theme can change them, but only for every element that reads them, not for one card. The Civica theme does not set the space settings.
+
+A theme cannot change the header letter-spacing, the transition when a card changes, the solid border style or the raised look. A raised card has no border, and no border key brings it back. Anything inside the card is styled by the card that holds it, so a key on this page does not reach it. Where a card sets one of these values itself, the card’s value wins over the theme.
+
+The surface offers no named parts, so neither a theme nor card-mod can reach inside it by part name. Card-mod is needed for the header letter-spacing, the transition and a per-card change to the header spacing. This page records no selector for the surface’s own shadow root, so check any style on your own dashboard.
+
+Home Assistant gives the surface no focus style of its own, and each card adds its own. The Civica focus ring comes from the theme’s card-mod settings. It does not necessarily appear on every card, and the card pages say what each card does.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style, because a style on the surface is applied to every card that uses it.
+
+<h2 id="after-an-update">After an update</h2>
+
+Check the keys against Home Assistant 2026.11.1, the version this page was checked against by reading its source. After an update, open a dashboard with a card that has a title, in both modes, and check:
+
+- The border, corners, background and shadow still match the theme.
+- The title still takes the Civica font, size and colour.
+- A raised card still has no border.
+
+If a key stops applying, Home Assistant has probably renamed it. Look for the surface gaining a named part, a different title element or a changed class name for the header, content and actions.
 
 <h2 id="limits">Advantages and limitations</h2>
 
