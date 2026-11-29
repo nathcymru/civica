@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Grid and stack layout cards specification: the grid, horizontal stack and vertical stack, their spacing settings and how they behave on narrow screens."
-ai_instructions: "Apply to the Home Assistant layout cards grid, horizontal-stack and vertical-stack. They hold other cards and add no border or background of their own. Reading order follows the order of the cards list. A horizontal stack and a grid have a fixed number of columns and do not wrap, so cells shrink on narrow screens; keep to 3 cards across for short button-like cards and 2 for anything with text. The grid makes square cells unless square is false. Gaps default to 8 pixels and the Civica theme does not change them. A stack title is drawn as a level 1 heading inside the card. Do not claim a stack is a landmark or a group for assistive technology."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for gaps and the stack title, what a theme cannot change and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the Home Assistant layout cards grid, horizontal-stack and vertical-stack. They hold other cards and add no border or background of their own. Reading order follows the order of the cards list. A horizontal stack and a grid have a fixed number of columns and do not wrap, so cells shrink on narrow screens; keep to 3 cards across for short button-like cards and 2 for anything with text. The grid makes square cells unless square is false. Gaps default to 8 pixels and the Civica theme does not change them. A stack title is drawn as a level 1 heading inside the card. Do not claim a stack is a landmark or a group for assistive technology. Override: theme keys only. The gap keys and the stack title keys reach the stacks; the grid column count, the square cells, the title padding and the title level are set by the card, so a theme cannot change them. Do not give a card-mod selector for this element."
 ai_related:
   - path: "/home-assistant/dashboard-composition.html"
     title: "Dashboard composition and card features"
@@ -40,6 +42,12 @@ component:
     - name: "hui-vertical-stack-card"
       origin: "Lovelace"
       anchor: "child-hui-vertical-stack-card"
+  native:
+    tag: hui-grid-card
+    tier: native-variable
+    keys: [grid-card-gap, vertical-stack-card-gap, horizontal-stack-card-gap, stack-card-gap, ha-card-header-color, ha-card-header-font-family, ha-card-header-font-size, ha-stack-title-text-align]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "grid"
     - "horizontal-stack"
@@ -117,6 +125,40 @@ Cards side by side in one row (`type: horizontal-stack`). Each card gets an equa
 <h3 id="child-hui-vertical-stack-card"><code>hui-vertical-stack-card</code></h3>
 
 Cards one above another in one column (`type: vertical-stack`). It works at any width, so it is the safest choice for narrow screens. Putting a horizontal stack inside a vertical stack is common, but keep nesting shallow so that labels do not shrink.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the spacing and the title. The three layout cards read these keys without setting them again, so a value in the theme applies to every card of that kind:
+
+- `grid-card-gap` for the grid, `vertical-stack-card-gap` for the vertical stack and `horizontal-stack-card-gap` for the horizontal stack. `stack-card-gap` sets both stacks at once. The Civica theme sets none of them, so the gap is 8 pixels.
+- `ha-card-header-color`, `ha-card-header-font-family` and `ha-card-header-font-size` for the title. The Civica theme sets all three, and it also sets the weight (400) and line height (1.25) the title reads.
+- `ha-stack-title-text-align` for the alignment of the title. The Civica theme does not set it.
+
+A theme cannot change these, because the card sets them itself:
+
+- The number of columns in a grid and whether its cells are square. Use the `columns` and `square` options on the card.
+- The padding and letter spacing of the title, and its level. The title is always a level 1 heading, so use a [Heading card](heading.html) when you need another level.
+- A border, background or shadow for the stack. A stack draws none, and each card inside keeps its own.
+- A role or name that makes the stack a group for assistive technology.
+
+A theme key applies to every stack of that kind. To change the gap for one stack only, use card-mod, as shown above.
+
+In a Panel view, Home Assistant removes the corners, border and shadow from the card. A stack gives them back to the cards inside it. [Section and view layout](section-and-view-layout.html) owns the Panel view.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you do add a style, keep it to one stack so that it is not applied to every stack on the dashboard.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a dashboard with a grid, a vertical stack and a horizontal stack and check:
+
+- The gaps still change when you set a gap key, and are still 8 pixels when you do not.
+- The title keeps the Civica font, size and colour, and its alignment still follows `ha-stack-title-text-align`.
+- A stack in a Panel view still shows the border and corners of the cards inside it.
+- The stack still has no role or name for assistive technology.
+
+If a key stops applying, the card has probably renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 

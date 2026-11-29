@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Card header and footer widgets specification: the buttons, graph and picture widgets, their options and their limits."
-ai_instructions: "Apply when a card such as Entities carries a header or footer widget (header: or footer: in YAML). A button widget must hold real actions with names. A graph widget needs a written reading beside it, because the graph cannot be used from the keyboard as written. A picture widget always needs alt_text, which is optional in Home Assistant. Never claim the Civica theme restyles the button chips."
+  - date: "2026-11-29"
+    description: "Corrected the theme statement and added the override section: the keys the buttons and graph widgets read, what a theme cannot change in the picture widget and the graph, and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a card such as Entities carries a header or footer widget (header: or footer: in YAML). A button widget must hold real actions with names. A graph widget needs a written reading beside it, because the graph cannot be used from the keyboard as written. A picture widget always needs alt_text, which is optional in Home Assistant. Never claim the Civica theme restyles the button chips. Override: theme keys only. The divider colour, the chip keys and the graph colour reach the widgets. The Civica theme sets the divider colour, the text colours and the accent colour the graph line uses, and it sets no chip key. The picture widget reads no key, and a theme cannot give the graph a keyboard stop or a role. Do not give a card-mod selector or claim a visible focus cue for a chip."
 ai_related:
   - path: "/home-assistant/dashboard-composition.html"
     title: "Dashboard composition and card features"
@@ -40,6 +42,12 @@ component:
     - name: "hui-picture-header-footer"
       origin: "Lovelace"
       anchor: "child-hui-picture-header-footer"
+  native:
+    tag: hui-buttons-header-footer
+    tier: native-variable
+    keys: [divider-color, primary-text-color, secondary-text-color, accent-color, ha-card-border-radius, ha-assist-chip-label-text-color, ha-assist-chip-container-shape, ha-assist-chip-leading-space, ha-assist-chip-trailing-space, ha-assist-chip-icon-label-space, ha-chip-label-size, ha-chip-label-weight, ha-chip-label-line-height, ha-chip-icon-size, ha-chip-outline-width]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-buttons-header-footer"
     - "hui-graph-header-footer"
@@ -103,7 +111,7 @@ footer:
   detail: 1
 ```
 
-The entity must be a counter, input number, number or sensor. Other options are `detail` (1 or 2) and `limits` with `min` and `max`. With no history the widget says there is none, and an error shows as an error message. Clicking the graph opens More info for the entity. The click is set on the graph itself, which has no keyboard stop or role, so do not rely on it. The graph redraws about once a minute and needs the history integration.
+The entity must be a counter, input number, number or sensor. Other options are `detail` (1 or 2) and `limits` with `min` and `max`. With no history the widget says there is none, and an error shows as an error message. Clicking the graph opens More info for the entity. The click is set on the graph itself, which has no keyboard stop or role, so do not rely on it. The graph redraws about once a minute, or once an hour when `hours_to_show` is above 24, and needs the history integration.
 
 <h3 id="child-hui-picture-header-footer"><code>hui-picture-header-footer</code></h3>
 
@@ -118,7 +126,43 @@ header:
 
 `image` is required. `alt_text` is optional, but without it the picture has no text alternative, so always set it. `tap_action`, `hold_action` and `double_tap_action` make the picture act as a button.
 
-**What the Civica theme sets.** The divider and text colours come from `divider-color`, `secondary-text-color` and `primary-text-color`, and the focus colour from `ha-color-focus`. The theme sets nothing for the shape or colour of the button chips, so they stay as Home Assistant draws them. Restyling a chip, or giving the graph a keyboard stop, is not possible from a theme. With the card-mod integration chip styling might be possible. Test the selector in your own dashboard.
+**What the Civica theme sets.** The divider and text colours come from `divider-color`, `secondary-text-color` and `primary-text-color`. The theme sets nothing for the shape or colour of the button chips, so they stay as Home Assistant draws them. Giving the graph a keyboard stop is not possible from a theme.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of the widgets and for the look of the button chips. These keys apply to every widget of that kind:
+
+- `divider-color` for the thin line between the widget and the card content. The Civica theme sets it. The 1 pixel thickness and the space around the line are fixed.
+- `ha-assist-chip-label-text-color` for the chip text, which otherwise follows `primary-text-color`. The Civica theme sets `primary-text-color` and not the chip key.
+- `ha-assist-chip-container-shape`, `ha-assist-chip-leading-space`, `ha-assist-chip-trailing-space` and `ha-assist-chip-icon-label-space` for the shape and spacing of a chip.
+- `ha-chip-label-size`, `ha-chip-label-weight`, `ha-chip-label-line-height`, `ha-chip-icon-size` and `ha-chip-outline-width` for the label and icon of a chip. The chip height of 32 pixels is fixed.
+- `accent-color` for the line and fill of the graph. The Civica theme sets it to `#1D70B8` in light mode and `#C0D7EB` in dark mode. The line and fill opacity are fixed.
+- `ha-card-border-radius` for the corners of the header and footer container in an Entities card. The Civica theme sets it to square.
+
+A chip key applies to every chip of that kind, not to one card. The Civica theme sets no chip key, so every chip stays as Home Assistant draws it.
+
+A theme cannot change these:
+
+- The picture widget. It reads no key and always fills the width, so size the source image instead.
+- The height and stroke width of the graph. A theme also cannot give the graph a role or a keyboard stop. Write the reading beside the graph and use the card’s own action.
+- The padding and wrapping of the row of chips.
+- The focus cue of a chip. Check it on your own dashboard.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. A chip key applies to every chip, so set it once in the theme.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open an Entities card with a button footer, a graph footer and a picture header and check:
+
+- The divider and the graph line still follow the theme colours.
+- The chips are still one tab stop that you can move through with the arrow keys.
+- The graph still has no keyboard stop or role, so the written reading still matters.
+- The picture still has no text alternative unless you set `alt_text`.
+- The widgets still sit inside the card corners.
+
+If a key stops applying, Home Assistant has probably renamed it. The page describes the Entities card, so check the widgets in any other card on your own dashboard.
 
 <h2 id="limits">Advantages and limitations</h2>
 

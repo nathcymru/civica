@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Card and section header specification: the section row, and a pointer to the Heading card page."
   - date: "2026-11-26"
     description: "Named the section row as the entry on this page."
-ai_instructions: "Apply when a dashboard section needs a heading. Use the Heading card (type heading) first in the section, as described on the Heading page, or a section row inside an Entities card. This page owns hui-section-row. A section row is a divider with a label, not a heading. Do not copy the Heading card keys or theme settings here: link to the Heading page."
+  - date: "2026-11-29"
+    description: "Corrected the section row colours, which a theme can set, and added the override section: the keys, what a theme cannot change and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a dashboard section needs a heading. Use the Heading card (type heading) first in the section, as described on the Heading page, or a section row inside an Entities card. This page owns hui-section-row. A section row is a divider with a label, not a heading. Do not copy the Heading card keys or theme settings here: link to the Heading page. A theme can set the label colour with section-header-text-color and the divider colour with entities-divider-color; the Civica theme sets neither, so they follow the primary text colour and the divider colour. The label weight follows the medium font weight, which the Civica theme sets to 400, so the label is not bold. The label size, the margins and the divider thickness are set by the card, so a theme cannot change them. Do not give a card-mod selector for this element. Override: theme keys only."
 ai_related:
   - path: "/home-assistant/dashboard-composition.html"
     title: "Dashboard composition and card features"
@@ -36,6 +38,12 @@ component:
     - name: "hui-section-row"
       origin: "Lovelace"
       anchor: "child-hui-section-row"
+  native:
+    tag: hui-section-row
+    tier: native-variable
+    keys: [section-header-text-color, entities-divider-color, primary-text-color, divider-color, ha-font-weight-medium]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-section-row"
     - "hui-heading-card"
@@ -77,7 +85,31 @@ entities:
 
 A section row is a divider and an optional label. It is a plain block, not a heading, so it does not appear in a heading list for assistive technology.
 
-The section row’s label uses `primary-text-color`, or `section-header-text-color` if you set it. The theme sets nothing for the section row colours. Changing them needs card-mod, if they can be changed at all. Theme settings for the Heading card are on [Heading](heading.html).
+The section row’s label uses `section-header-text-color` if you set it, and otherwise `primary-text-color`. The divider uses `entities-divider-color` if you set it, and otherwise `divider-color`. The Civica theme sets `primary-text-color` and `divider-color` but neither of the two section row keys. Theme settings for the Heading card are on [Heading](heading.html).
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of a section row. It reads these keys without setting them again, so a value in the theme applies to every section row:
+
+- `section-header-text-color` for the label. Without it the label uses `primary-text-color`, which the Civica theme sets.
+- `entities-divider-color` for the divider. Without it the divider uses `divider-color`, which the Civica theme sets.
+- `ha-font-weight-medium` for the weight of the label. The Civica theme sets it to 400, so the label is not bold.
+
+A theme cannot change the size of the label, the space around it or the thickness of the divider. The card sets them itself. The label is not a heading and cannot be made one, so use a [Heading card](heading.html) when you need a heading.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open an Entities card that has a section row and check:
+
+- The label and divider colours still follow the keys.
+- The label is still plain text, not a heading.
+- A section row at the top of the card still hides its divider.
+
+If a key stops applying, the section row has probably renamed it. This page covers the Entities card only, so check a section row in any other card on your own dashboard.
 
 <h2 id="limits">Advantages and limitations</h2>
 

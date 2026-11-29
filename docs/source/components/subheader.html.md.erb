@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Subheader specification: the group label in Home Assistant pickers, and the Heading card to use on a dashboard."
   - date: "2026-11-26"
     description: "Named the group label by its element, ha-section-title."
-ai_instructions: "Apply when someone asks for a subheader, a small heading over a group of items or a group label in a list. The group label in Home Assistant’s pickers is ha-section-title, a tinted bold line that is not a heading and cannot be placed from YAML. On a dashboard use the Heading card, in the subtitle style, or a Markdown card with a level-three heading. Use a real heading wherever the label names a section. Do not say that ha-section-title is a heading, has a role or can be restyled with card-mod, and never quote a contrast figure as measured."
+  - date: "2026-11-29"
+    description: "Corrected the theme statement for the label and added the override section: the keys the label reads, what a theme cannot change and what to re-check after a Home Assistant update. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when someone asks for a subheader, a small heading over a group of items or a group label in a list. The group label in Home Assistant’s pickers is ha-section-title, a tinted bold line that is not a heading and cannot be placed from YAML. On a dashboard use the Heading card, in the subtitle style, or a Markdown card with a level-three heading. Use a real heading wherever the label names a section. Do not say that ha-section-title is a heading, has a role or can be restyled with card-mod, and never quote a contrast figure as measured. Override: theme keys only. The label reads the neutral fill colour, the secondary text colour, the bold weight and its padding key, so a theme can set them; the Civica theme sets the first three but sets no key named for the label. The minimum height, the alignment and the text size are not set by a theme. Do not give a card-mod selector for this element."
 ai_related:
   - path: "/components/heading.html"
     title: "Heading"
@@ -36,6 +38,12 @@ component:
     - name: "ha-section-title"
       origin: "Home Assistant"
       anchor: "child-ha-section-title"
+  native:
+    tag: ha-section-title
+    tier: native-variable
+    keys: [ha-section-title-padding, ha-color-fill-neutral-quiet-resting, ha-font-weight-bold, secondary-text-color]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "ha-section-title"
 ---
@@ -66,10 +74,34 @@ A group label is one short line of bold text on a tinted band, followed by the i
 - It is not a heading. It is not announced as a heading and does not appear in a screen reader’s list of headings.
 - A dashboard author cannot place it from YAML.
 - Home Assistant sets its look: a tinted background, secondary text colour, bold weight and a minimum height. The only variable it offers is `--ha-section-title-padding`, and the Civica theme does not set it.
-- Colour and weight follow the theme’s secondary text colour, neutral fill colour and bold weight. The theme sets no key for the label itself.
-- The lists sit in dialogs and sheets, which the card-mod integration cannot reach, so the label cannot be restyled from a dashboard.
+- The tint, the text colour and the weight follow the theme’s neutral fill colour, secondary text colour and bold weight, which the Civica theme sets. The theme sets no key named for the label itself.
+- The label sits in lists that a dashboard card does not contain, so a dashboard cannot style it.
 
 On a dashboard, label a group with the Heading card (`type: heading`). Use `heading_style: subtitle` for a small label beneath a larger one. It draws a real heading, so people can move between groups with heading navigation. [Heading](heading.html) owns the card, the levels and the badges. A Markdown card with a level-three heading (`###`) gives the same result for text.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the group label. It reads these keys without setting them again, so a value in the theme applies to every group label:
+
+- `ha-color-fill-neutral-quiet-resting` for the tinted band. The Civica theme sets it in light and dark modes. Other parts of Home Assistant read it too.
+- `secondary-text-color` for the text. The Civica theme sets it.
+- `ha-font-weight-bold` for the weight. The Civica theme sets it to 700.
+- `ha-section-title-padding`, the one key named for the label, for the space around the text. The Civica theme does not set it.
+
+A theme cannot change the minimum height, the alignment or the text size of the label, which follows the text around it. A dashboard author has nothing to change here, so use a Heading card in the subtitle style. The label has no role, so a theme cannot make it a heading.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. No selector is used.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open an entity picker with grouped results and check:
+
+- The band, text colour and weight still follow the theme.
+- The label is still plain text, not a heading.
+
+If a key stops applying, Home Assistant has probably renamed it. Check the pickers you rely on.
 
 <h2 id="limits">Advantages and limitations</h2>
 
