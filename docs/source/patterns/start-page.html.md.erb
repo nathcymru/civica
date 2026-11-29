@@ -9,10 +9,10 @@ published_on: "2026-11-11"
 updated_on: "2026-11-17"
 updates:
   - date: "2026-11-11"
-    description: "Added Civica household guidance, isolated examples and explicit boundaries for the NHS start-page pattern."
+    description: "Added Civica household guidance, isolated examples and explicit boundaries for the start-page pattern."
   - date: "2026-11-17"
     description: "Rewritten to lead with the rule, put the simpler route first and move source credit to the patterns index."
-ai_instructions: "Apply before a setup journey that needs preparation, permission or has consequences. Say what will be set up, what is needed and whether anything switches on, above the start button. Never show a disabled start button without a reason and a route. Do not put a start page in front of a small reversible preference. Rules WG-051, WG-050, WG-035, WG-040."
+ai_instructions: "Apply before a setup journey that needs preparation, permission or has consequences. Say what will be set up, what is needed and whether anything turns on, above the start button. Never show a disabled start button without a reason and a route. Do not put a start page in front of a small reversible preference. Rules WG-051, WG-050, WG-035, WG-040."
 ai_related:
   - path: "/patterns/hub.html"
     title: "Organise household help with hub pages"
@@ -33,7 +33,7 @@ These examples are local previews. They do not inspect an installation, add an i
 
 ## Put the essentials before the start button
 
-Say what will be set up, what information or permission it needs, and whether anything switches on straight away. Keep the detail short. Nobody should have to start a wizard to learn that it needs an integration they lack or administrator access.
+Say what will be set up, what information or permission it needs, and whether anything turns on straight away. Keep the detail short. Nobody should have to start a wizard to learn that it needs an integration they lack or administrator access.
 
 <%= example('nhs-start-notifications') %>
 
@@ -57,7 +57,7 @@ An alternative route must exist in this installation. If the only route is nativ
 
 ## Respect Home Assistant behaviour
 
-Starting a journey opens its first question. It must not send a device command. Check access and capabilities before showing an administrative task. Keep setting up separate from switching on, and use a named final action where switching on matters.
+Starting a journey opens its first question. It must not send a device command. Check access and capabilities before showing an administrative task. Keep setting up separate from turning on, and use a named final action where turning on matters.
 
 A real start page must match the installed Home Assistant version and stay understandable when an integration is unavailable.
 
