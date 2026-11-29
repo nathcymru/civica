@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Area card specification: its display types, what Civica changes and what stays as Home Assistant draws it."
-ai_instructions: "Apply when a dashboard shows one area or room as a card (type: area). Use one area per card, a plain area name and readings with units. State every alert in words as well as the alert icon, because the icon colour is fixed by Home Assistant. Say that the Civica focus ring on the card needs the card-mod integration. Quote a contrast ratio for the alert icon only as calculated from the theme colours, as this page does, never as measured on a rendered dashboard."
+  - date: "2026-11-29"
+    description: "Corrected the alert icon colour and the focus advice, and added the override section: which theme keys reach the card, what a theme cannot change and what to re-check after a Home Assistant update."
+ai_instructions: "Apply when a dashboard shows one area or room as a card (type: area). Use one area per card, a plain area name and readings with units. State every alert in words as well as the alert icon. On the picture and camera types the alert icon is always white. On the compact type the badge icon follows the white-color theme key, which the Civica theme sets to ink in dark mode. The Civica yellow focus ring does not appear on this card: focus lands on the tile inside the card, and the picture has its own thin outline in the primary colour. Tier: theme keys only. Quote a contrast ratio for the alert icon only as calculated from the theme colours, as this page does, never as measured on a rendered dashboard."
 ai_related:
   - path: "/components/cards.html"
     title: "Card (base surface)"
@@ -34,6 +36,12 @@ component:
     - name: "hui-area-card"
       origin: "Lovelace"
       anchor: "child-hui-area-card"
+  native:
+    tag: hui-area-card
+    tier: native-variable
+    keys: [state-icon-color, orange-color, white-color, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-tile-icon-border-radius, ha-tile-info-primary-font-size, ha-tile-info-secondary-font-size, primary-color]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-area-card"
 ---
@@ -93,12 +101,41 @@ The legacy `navigation_path` key still works but is deprecated. Use `tap_action`
 
 **What stays as Home Assistant draws it.**
 
-- The alert badge colour comes from `orange-color`, but the alert icon inside it is always white. Calculated from the theme colours, white on the light badge colour is about 5.5 to 1, and white on the dark badge colour is about 1.5 to 1. Do not rely on the alert icon alone: say the alert in words as well, for example in a reading or a neighbouring card.
+- The alert badge colour comes from `orange-color`. On the picture and camera types the alert icon inside it is always white. Calculated from the theme colours, white on the light badge colour is about 5.5 to 1, and white on the dark badge colour is about 1.5 to 1. On the compact type the badge icon follows the `white-color` key, which the Civica theme sets to ink in dark mode. Do not rely on the alert icon alone: say the alert in words as well, for example in a reading or a neighbouring card.
 - The tile icon stays round, because the theme does not set its radius.
 - The text size and weight in the tile are Home Assistant’s defaults.
-- Long names are cut off after two lines only when the card is compact and vertical, sits in a grid layout and its `grid_options` rows are not set to auto. Otherwise names wrap.
+- Long names are cut off after two lines only when the card is compact and vertical, sits in a grid layout and its `grid_options` rows are not set to auto. Otherwise a long name ends with an ellipsis.
 
-**What needs card-mod.** The Civica yellow focus ring around a card with a tap action comes from the theme’s card-mod settings. It needs the card-mod integration. The focus ring on the picture uses the primary colour in Home Assistant’s own style. Changing the picture focus ring needs card-mod too.
+**Focus.** When the card has a tap action, focus lands on the tile inside the card, not on the card itself. Home Assistant turns the card border to the tile colour and adds a thin outer line. The Civica yellow focus ring does not appear on this card, and a theme cannot add it. When the picture is a button, it is a second tab stop with a 2 pixel outline in the primary colour. Changing that outline needs the card-mod integration.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the area card. It reads these keys without setting them again, so a value in the theme applies to every area card:
+
+- `state-icon-color` for the tile icon, the press ripple and the feature colour, unless the card sets `color`. The Civica theme sets it.
+- `orange-color` for the alert badge background. The Civica theme sets it.
+- `white-color` for the icon in the compact alert badge. The Civica theme sets it to ink in dark mode. It does not reach the alert icons on the picture, which are always white.
+- `ha-card-border-radius`, `ha-card-border-width` and `ha-card-border-color` for the card edge. The picture header takes the same corner. The Civica theme sets all three.
+- `primary-color` for the outline on the picture when it is a button. The Civica theme sets it.
+- `ha-tile-icon-border-radius` for the icon shape, and `ha-tile-info-primary-font-size`, `ha-tile-info-secondary-font-size` and the matching weight, line height, letter spacing and colour keys for the text. The Civica theme sets none of them.
+- The feature keys on [Card features](card-features.html), for any controls on the card.
+
+A theme cannot change the white alert icon on the picture, the alert size, the faint wash behind an area icon, the picture shape (use `aspect_ratio`), the icon container size or the ellipsis. The picture has no text alternative of its own, so say what it shows in the card’s text.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style. If you add a style for the picture outline, keep it to one area card.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a picture card and a compact card that each show an alert, in both modes, and check:
+
+- The alert badge is still orange and its icon is still readable.
+- The tile icon still follows `state-icon-color`.
+- The picture still shows a visible outline when it is a button.
+- A long name still reads as described under “What stays as Home Assistant draws it”.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -106,7 +143,7 @@ The legacy `navigation_path` key still works but is deprecated. Use `tap_action`
 - It works with a keyboard and needs no extra module.
 - A picture takes space, and a long row of area cards can bury the page.
 - Alerts are icons, so they need words nearby.
-- Alert icon colour and tile shape cannot be changed with the theme.
+- The alert icon colour on the picture and the tile shape cannot be changed with the theme.
 - A picture needs a text alternative that suits the dashboard. Check how the picture is announced on your dashboard, and say what the picture shows in the card’s text.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>

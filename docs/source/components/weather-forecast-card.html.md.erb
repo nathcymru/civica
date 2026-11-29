@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-26"
     description: "Added the Weather forecast card specification: its settings, what the Civica theme changes, and what to write beside the card because the forecast shows its conditions as icons only."
-ai_instructions: "Apply when a dashboard shows weather (type: weather-forecast). The card writes the current condition as text but shows each forecast day's condition as an icon only, with no text alternative, and the forecast row scrolls sideways without a keyboard route. Write the forecast in words in a Markdown card or Entities card beside it, or use forecast_type daily with few slots. Say which values are forecast and for which period, and show units. The Civica theme does not set the weather icon colours, which are pale. Do not call a forecast a safety warning. Civica focus ring: needs the card-mod integration and only applies when the card has a tap action. Quote contrast only as calculated from theme colours."
+  - date: "2026-11-29"
+    description: "Added the override section: which theme keys reach the card, what a theme cannot change and what to re-check after a Home Assistant update. Stated that the name and extra value are hidden on narrow cards."
+ai_instructions: "Apply when a dashboard shows weather (type: weather-forecast). The card writes the current condition as text but shows each forecast day's condition as an icon only, with no text alternative, and the forecast row scrolls sideways and may not be reachable by keyboard. Write the forecast in words in a Markdown card or Entities card beside it, or use forecast_type daily with few slots. Say which values are forecast and for which period, and show units. The Civica theme does not set the weather icon colours, which are pale. Do not call a forecast a safety warning. The Civica yellow focus ring appears only when the card has a tap action, because without one the card cannot take focus. Without a tap action the keyboard cannot reach the card. Below 300 pixels wide the name and the extra value are hidden. Tier: theme keys, with the Civica focus ring supplied by the theme's card-mod setting. The keys on this page are the ones Home Assistant 2026.11.1 reads. Quote contrast only as calculated from theme colours."
 ai_related:
   - path: "/home-assistant/weather-and-warnings.html"
     title: "Weather, environmental readings and warnings"
@@ -40,6 +42,12 @@ component:
     - name: "hui-weather-forecast-card"
       origin: "Lovelace"
       anchor: "child-hui-weather-forecast-card"
+  native:
+    tag: hui-weather-forecast-card
+    tier: native-variable
+    keys: [weather-icon-sun-color, weather-icon-moon-color, weather-icon-cloud-back-color, weather-icon-cloud-front-color, weather-icon-rain-color, weather-icon-snow-color, weather-icon-snow-stroke-color, primary-text-color, secondary-text-color, ha-font-weight-bold]
+    scope: none
+    performance: "A theme key costs nothing at run time; no selector is used."
   tags:
     - "hui-weather-forecast-card"
 ---
@@ -64,7 +72,7 @@ From top to bottom:
 - The current weather: an icon, the condition in words, the temperature with its unit and, one more value, such as humidity or wind speed. The card chooses one by default, and `secondary_info_attribute` changes it.
 - A forecast row. Each period has a label (a weekday, a time, or Day or Night), an icon for the condition, a high temperature and, where there is one, a low temperature. Hourly and twice-daily forecasts add a day heading.
 
-The forecast row scrolls sideways when it does not fit. The scrollbar is hidden. The card gets more compact as it narrows.
+The forecast row scrolls sideways when it does not fit. The scrollbar is hidden. The card gets more compact as it narrows, and below 300 pixels wide it hides the name and the extra value.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
@@ -95,7 +103,34 @@ forecast_slots: 5
 
 **What stays as Home Assistant draws it.** The weather icons keep Home Assistant’s default pale colours, because the theme sets none of the `--weather-icon-*` variables. Calculated from those defaults, the pale sun, cloud and rain fills are between about 1 and 2.3 to 1 on white. The very large text sizes are also Home Assistant’s defaults. The variables `--weather-icon-sun-color`, `--weather-icon-moon-color`, `--weather-icon-cloud-back-color`, `--weather-icon-cloud-front-color`, `--weather-icon-rain-color`, `--weather-icon-snow-color` and `--weather-icon-snow-stroke-color` change them in a theme or with card-mod, which you should test on a real dashboard.
 
-**What needs card-mod.** The Civica yellow focus ring needs the card-mod integration. It appears only when the card has a `tap_action`. Without one, the card cannot take focus.
+**Focus.** The Civica yellow focus ring appears only when the card has a `tap_action`, because only then can the card take focus. Without a `tap_action` the card still shows a pointer cursor, but the keyboard cannot reach it. Set a `tap_action` if people use a keyboard.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the weather forecast card. It reads these keys without setting them again, so a value in the theme applies to every weather forecast card:
+
+- The seven `weather-icon-*` colour keys listed above set the colours of the sun, moon, clouds, rain and snow. The Civica theme sets none of them, so the pale defaults apply, in the current weather and in every forecast period. For one condition, a key named `weather-icon-` followed by the state, such as `weather-icon-rainy`, can hold an image address and replaces that icon. You supply the image.
+- Conditions drawn from a plain icon, such as a state without a drawing, take `primary-text-color`.
+- `primary-text-color` and `secondary-text-color` for text, and `ha-font-weight-bold` for the day heading. The Civica theme sets all three.
+- `ha-font-size-s`, `-m` and `-l`, which the Civica theme sets, and `ha-font-size-xl`, `-2xl` and `-3xl`, which it does not, so the large temperature uses Home Assistant’s size.
+- `ha-card-*` keys for the card surface. The Civica theme sets them.
+
+A theme cannot change the widths at which the card hides the name and the extra value, the size of the forecast icons, the width of a forecast period, the faded edges of the forecast row, the hidden scrollbar, or whether an icon has a text alternative. The forecast row may not be reachable by keyboard. The Civica yellow focus ring comes from the theme’s card-mod setting and shows only when the card has a `tap_action`.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are read when the page is drawn and add no work as states change. Prefer them to any card-mod style.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a dashboard with a weather forecast card in both modes, with and without a `tap_action`, and check:
+
+- The icon colour keys still change the sun, cloud and rain icons.
+- Tabbing to a card with a `tap_action` still shows the focus ring.
+- The name and the extra value still disappear only on narrow cards.
+- Forecast icons still have no text alternative. Check before you stop writing the forecast in words.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -104,6 +139,7 @@ forecast_slots: 5
 - Each forecast period shows its condition as an icon only, with no text alternative. The extra value in the current weather is sometimes an icon and a bare number, such as “63%”, with no word for what it measures.
 - The forecast row scrolls sideways by dragging with a mouse. A keyboard may not be able to reach or scroll it, depending on the browser.
 - The default icon colours are pale, so they are weak against a white card.
+- Below 300 pixels wide the name and the extra value are hidden.
 - The card does not say which values are observed and which are forecast, or when they were taken.
 - The card is not a weather warning. See [Weather, environmental readings and warnings](../home-assistant/weather-and-warnings.html).
 
@@ -120,7 +156,7 @@ Success criteria that apply:
 - 1.4.1 Use of Colour: the condition must not depend on an icon or its colour.
 - 1.4.3 and 1.4.11 Contrast: the default icon fills are pale. Check them on your own dashboard.
 - 1.4.10 Reflow: the forecast row scrolls sideways at narrow widths.
-- 2.1.1 Keyboard: the forecast row cannot be scrolled with a keyboard.
+- 2.1.1 Keyboard: the forecast row may not be reachable with a keyboard.
 - 2.5.8 Target Size (Minimum): the card is a target only when it has a tap action.
 - 4.1.2 Name, Role, Value: the forecast periods have no role.
 
