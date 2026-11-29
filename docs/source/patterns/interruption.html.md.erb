@@ -59,6 +59,6 @@ For a modal version, use a native accessible dialog with a label. Keep long cont
 
 ## Home Assistant boundary
 
-Use the native authorised API for the operation. Check the target and the person's permissions again just before running it. Tie the confirmation to a stable target, not a list position that can change while the dialog is open. Stop repeat submissions while the request is pending, and show the confirmed result (WG-044).
+Use the native authorised API for the operation. Check the target and the person's permissions again immediately before running it. Tie the confirmation to a stable target, not a list position that can change while the dialog is open. Stop repeat submissions while the request is pending, and show the confirmed result.
 
 The examples are simulated. They do not delete backups, change schedules or bypass access controls. Safety-critical device actions need their own supported product workflow. This pattern does not show that a hazardous action is appropriate.
