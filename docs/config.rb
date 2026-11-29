@@ -47,14 +47,31 @@ page '*.json', layout: false
 page '*.txt', layout: false
 page '*.webmanifest', layout: false
 
+# Example markup names icons as [[mdi:lightbulb]], [[mdi:lightbulb 40]] or
+# [[mdi:lightbulb 24 active]]. They become inline SVG drawn from the Material
+# Design Icons paths hosted in docs/icon-library, so no page loads icons from a CDN.
+# The optional word picks a state colour from the theme (see example.css.scss).
+MDI_ICONS = JSON.parse(File.read(File.join(__dir__, 'icon-library', 'mdi-paths.json'))).fetch('icons').freeze
+MDI_STATES = %w(active inactive warning error success).freeze
+def render_mdi_icons(html, id)
+  html.gsub(/\[\[mdi:([a-z0-9-]+)(?: (\d+))?(?: ([a-z]+))?\]\]/) do
+    name, size, state = Regexp.last_match.captures
+    raise "Unknown icon #{name} in example #{id}" unless MDI_ICONS.key?(name)
+    raise "Unknown icon state #{state} in example #{id}" if state && !MDI_STATES.include?(state)
+    size ||= '24'
+    classes = ['civica-icon', state && "civica-icon--#{state}"].compact.join(' ')
+    %(<svg class="#{classes}" aria-hidden="true" focusable="false" width="#{size}" height="#{size}" viewBox="0 0 24 24"><path d="#{MDI_ICONS[name]}"></path></svg>)
+  end
+end
+
 examples = Dir[File.join(__dir__, 'data', '*examples.yml')].sort.reduce({}) do |all, path|
   entries = YAML.safe_load(File.read(path), permitted_classes: [Date], aliases: false).fetch('examples', {})
   overlap = all.keys & entries.keys
   raise "Duplicate example IDs: #{overlap.join(', ')}" unless overlap.empty?
-  entries.each_value do |entry|
+  entries.each do |id, entry|
     # A demonstration must not submit a GET request when JavaScript is absent.
     # The same normalised markup is used for the preview and displayed source.
-    fragment = Nokogiri::HTML::DocumentFragment.parse(entry.fetch('html'))
+    fragment = Nokogiri::HTML::DocumentFragment.parse(render_mdi_icons(entry.fetch('html'), id))
     fragment.css('form[data-demo-form]').each do |form|
       form.css('input, select, textarea, button').each do |control|
         next if control['disabled']

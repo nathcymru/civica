@@ -117,13 +117,13 @@ examples:
       </div></article>
   spec-light-card-lounge:
     title: A light card for the lounge lamp
-    description: "A stand-in for a light card: a dial around a lamp icon, with the name, the state and the brightness written as text beside it. The real card shows no state or brightness text while it is at rest; it shows the brightness only while the dial is dragged. Nothing here is live."
+    description: "A light card: a dial around a light bulb icon, with the state and the brightness written as text beside it. Nothing here is live."
     height: 420
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-light-title"><div class="civica-card-demo__body">
       <h2 id="spec-light-title" style="margin:0 0 12px;font-size:1.5rem;line-height:1.25">Lounge lamp</h2>
       <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
-      <svg aria-hidden="true" focusable="false" viewBox="0 0 160 160" width="160" height="160"><circle cx="80" cy="80" r="60" fill="none" stroke="#6f777b" stroke-width="12" stroke-dasharray="283 377" transform="rotate(135 80 80)"></circle><circle cx="80" cy="80" r="60" fill="none" stroke="#1d70b8" stroke-width="12" stroke-dasharray="170 377" transform="rotate(135 80 80)"></circle><circle cx="80" cy="76" r="22" fill="#ffc107" stroke="#0b0c0c" stroke-width="3"></circle><path d="M70 104h20" stroke="#0b0c0c" stroke-width="4"></path></svg>
+      <span style="position:relative;display:inline-block;width:160px;height:160px;flex:none"><svg aria-hidden="true" focusable="false" viewBox="0 0 160 160" width="160" height="160"><circle cx="80" cy="80" r="60" fill="none" stroke="#6f777b" stroke-width="12" stroke-dasharray="283 377" transform="rotate(135 80 80)"></circle><circle cx="80" cy="80" r="60" fill="none" stroke="#1d70b8" stroke-width="12" stroke-dasharray="170 377" transform="rotate(135 80 80)"></circle></svg><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex">[[mdi:lightbulb-on 64 active]]</span></span>
       <div><p style="margin:0 0 4px"><strong>State:</strong> On</p><p style="margin:0 0 12px"><strong>Brightness:</strong> 60%</p><button type="button" style="padding:8px 16px;font:inherit">More information</button></div>
       </div>
       </div></article>

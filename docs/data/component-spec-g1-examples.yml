@@ -42,10 +42,10 @@ examples:
       </section>
   spec-badge-entity:
     title: A row of entity badges
-    description: "A stand-in for the dashboard badges at the top of a view: each is a rounded pill with a name and a state in words. Home Assistant draws its own badges, so the look differs. The pills do nothing when selected."
+    description: "The badges at the top of a view: each is a rounded pill with an icon, a name and a state in words. The pills do nothing when selected."
     height: 260
     html: |
-      <article class="civica-card-demo" aria-labelledby="spec-badge-entity-title"><div class="civica-card-demo__body"><h2 class="civica-heading-m" id="spec-badge-entity-title">Home overview</h2><ul class="civica-list" style="display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0"><li style="border:1px solid #CECECE;border-radius:18px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px"><span>Kitchen</span><strong>20.5°C</strong></li><li style="border:1px solid #CECECE;border-radius:18px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px"><span>Front door</span><strong>Locked</strong></li><li style="border:1px solid #CECECE;border-radius:18px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px"><span>Hall light</span><strong>Off</strong></li></ul></div></article>
+      <article class="civica-card-demo" aria-labelledby="spec-badge-entity-title"><div class="civica-card-demo__body"><h2 class="civica-heading-m" id="spec-badge-entity-title">Home overview</h2><ul class="civica-list" style="display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0"><li style="border:1px solid #CECECE;border-radius:18px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px">[[mdi:thermometer 20 inactive]]<span>Kitchen</span><strong>20.5°C</strong></li><li style="border:1px solid #CECECE;border-radius:18px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px">[[mdi:lock 20 active]]<span>Front door</span><strong>Locked</strong></li><li style="border:1px solid #CECECE;border-radius:18px;min-height:36px;padding:0 12px;display:flex;align-items:center;gap:6px">[[mdi:lightbulb-off 20 inactive]]<span>Hall light</span><strong>Off</strong></li></ul></div></article>
   spec-badge-count:
     title: An unread count on its destination
     description: "A sidebar link with the Civica count badge: a red pill with a white number. The number is hidden from screen readers and the link's hidden text says the same thing in words. The link moves to a section on this page."

@@ -84,16 +84,16 @@ examples:
       </div></article>
   spec-tile-card-lamp:
     title: Two tile cards, a lamp that is on and a sensor that is unavailable
-    description: "Two tile cards in the light theme. The first shows a round icon in the theme colour, the name and the state On. The second shows a grey icon with a small orange warning mark at its corner, and the state Unavailable is written in words. The icons are plain shapes standing in for Home Assistant icons. Home Assistant draws its own tiles, which open More info when selected; these do nothing."
+    description: "Two tile cards in the light theme. The first shows a round icon in the theme colour, the name and the state On. The second shows a grey icon with a small orange warning mark at its corner, and the state Unavailable is written in words. The first icon is a light bulb and the second a motion sensor that is switched off. Selecting a real tile opens More info; these tiles do nothing."
     height: 380
     html: |
       <div style="display:grid;gap:12px;max-width:22rem">
       <article class="civica-card-demo" aria-labelledby="spec-tile-1" style="margin:0"><div class="civica-card-demo__body" style="display:flex;align-items:center;gap:12px">
-      <span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#D2E2F1;color:#1D70B8"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="10" r="6" fill="none" stroke="#1D70B8" stroke-width="2"></circle><line x1="9" y1="20" x2="15" y2="20" stroke="#1D70B8" stroke-width="2"></line></svg></span>
+      <span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#D2E2F1;color:#1D70B8">[[mdi:lightbulb 24 active]]</span>
       <div style="min-width:0"><p id="spec-tile-1" style="margin:0;font-size:16px;line-height:1.5">Living room lamp</p><p style="margin:0;font-size:14px;line-height:1.25">On</p></div>
       </div></article>
       <article class="civica-card-demo" aria-labelledby="spec-tile-2" style="margin:0"><div class="civica-card-demo__body" style="display:flex;align-items:center;gap:12px">
-      <span aria-hidden="true" style="position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#cecece;color:#484949"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false"><rect x="5" y="7" width="14" height="10" fill="none" stroke="#484949" stroke-width="2"></rect></svg><span style="position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:4px;background:#8A6100;color:#fff;font-size:12px;line-height:16px;text-align:center;font-weight:700">!</span></span>
+      <span aria-hidden="true" style="position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#cecece;color:#484949">[[mdi:motion-sensor-off 24 inactive]]<span style="position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:4px;background:#8A6100;color:#fff;font-size:12px;line-height:16px;text-align:center;font-weight:700">!</span></span>
       <div style="min-width:0"><p id="spec-tile-2" style="margin:0;font-size:16px;line-height:1.5">Hall motion sensor</p><p style="margin:0;font-size:14px;line-height:1.25">Unavailable</p></div>
       </div></article>
       </div>
