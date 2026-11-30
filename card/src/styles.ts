@@ -9,7 +9,7 @@ ha-card { display: block; font-family: var(--ha-font-family-body, Roboto, "Helve
 .status { margin: 0 0 20px; font-size: var(--civica-font-size-small, 16px); color: var(--secondary-text-color); }
 .actions { display: flex; flex-wrap: wrap; gap: 15px; }
 /* GOV.UK button: theme body size (19px), weight 400, 2px border, padding 8px 10px 7px = 38px + 2px shadow, matching --ha-button-height. */
-.btn { font: inherit; font-size: var(--civica-font-size-body, 19px); font-weight: 400; line-height: 1.3; min-width: 44px; min-height: 44px; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 8px 10px 7px; cursor: pointer; text-align: center; vertical-align: top; border: 2px solid transparent; border-radius: 0;
+.btn { font: inherit; font-size: var(--civica-font-size-body, 19px); font-weight: 400; line-height: 1.3; min-width: 44px; min-height: 44px; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 8px 10px 7px; cursor: pointer; text-align: center; vertical-align: top; border: var(--ha-border-width-md, 2px) solid transparent; border-radius: 0;
   background: var(--primary-color); color: var(--text-primary-color); box-shadow: 0 2px 0 var(--ha-color-primary-10); }
 .btn:hover { background: var(--civica-action-hover, var(--dark-primary-color)); }
 .btn:active { top: 2px; }
@@ -20,12 +20,13 @@ ha-card { display: block; font-family: var(--ha-font-family-body, Roboto, "Helve
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn:disabled:hover { background: var(--primary-color); }
 .btn--secondary:disabled:hover { background: var(--secondary-background-color); }
+.btn--warning:disabled:hover { background: var(--civica-danger-fill, var(--error-color)); }
 .btn:disabled:active { top: 0; }
 .btn-icon { flex: none; }
 .btn[hidden] { display: none; }
-.btn:focus-visible { outline: 3px solid transparent; border-color: var(--ha-color-focus); color: var(--civica-focus-text, var(--black-color)); background: var(--ha-color-focus); box-shadow: 0 2px 0 var(--civica-focus-text, var(--black-color)); }
+.btn:focus-visible { outline: var(--ha-border-width-lg, 3px) solid transparent; border-color: var(--ha-color-focus); color: var(--civica-focus-text, var(--black-color)); background: var(--ha-color-focus); box-shadow: 0 2px 0 var(--civica-focus-text, var(--black-color)); }
 .rooms { margin: 0 0 20px; padding: 0; }
-.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 15px; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--divider-color); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 15px; align-items: center; padding: 15px 0; border-bottom: var(--ha-border-width-sm, 1px) solid var(--divider-color); }
 @media (min-width: 540px) { .row { grid-template-columns: minmax(0, 1fr) auto; } }
 @media (min-width: 641px) { .body { padding: 20px; } .rooms { margin-bottom: 30px; } }
 .row > * { min-width: 0; overflow-wrap: anywhere; }
@@ -49,8 +50,8 @@ ha-card { display: block; font-family: var(--ha-font-family-body, Roboto, "Helve
 .dlg-title { margin: 0 0 16px; font-size: var(--civica-font-size-heading, 22px); }
 .dlg::backdrop { background: var(--primary-text-color); opacity: 0.6; }
 .error-summary { padding: 15px; margin-bottom: 30px; border: 5px solid var(--error-color); color: var(--primary-text-color); }
-.error-summary:focus { outline: 3px solid var(--ha-color-focus); outline-offset: 2px; }
-.form-group--error:focus { outline: 3px solid var(--ha-color-focus); outline-offset: 2px; }
+.error-summary:focus { outline: var(--ha-border-width-lg, 3px) solid var(--ha-color-focus); outline-offset: 2px; }
+.form-group--error:focus { outline: var(--ha-border-width-lg, 3px) solid var(--ha-color-focus); outline-offset: 2px; }
 .error-summary__title { margin: 0 0 15px; font-size: var(--civica-font-size-heading, 22px); line-height: 1.45; font-weight: 700; }
 .error-summary__list { margin: 0; padding: 0; list-style: none; font-weight: 700; }
 .error-summary__list li { margin: 0; }
@@ -64,19 +65,19 @@ ha-card { display: block; font-family: var(--ha-font-family-body, Roboto, "Helve
 .details[open] > .details-summary::before { clip-path: polygon(0 0, 50% 100%, 100% 0); border-width: 12.124px 7px 0; border-left-color: transparent; border-top-color: inherit; }
 .details-summary-text { text-decoration: underline; text-decoration-thickness: max(1px, 0.0625rem); text-underline-offset: 0.1578em; }
 .details-summary:hover .details-summary-text { text-decoration-thickness: max(3px, 0.1875rem, 0.12em); text-decoration-skip-ink: none; }
-.details-summary:focus-visible { outline: 3px solid transparent; color: var(--civica-focus-text, var(--black-color)); background: var(--ha-color-focus); box-shadow: 0 -2px var(--ha-color-focus), 0 4px var(--primary-text-color); }
+.details-summary:focus-visible { outline: var(--ha-border-width-lg, 3px) solid transparent; color: var(--civica-focus-text, var(--black-color)); background: var(--ha-color-focus); box-shadow: 0 -2px var(--ha-color-focus), 0 4px var(--primary-text-color); }
 .details-summary:focus-visible .details-summary-text { text-decoration: none; }
 .details-text { padding: 15px 0 15px 20px; border-left: 5px solid var(--divider-color); }
 .details-text p { margin: 0 0 20px; }
 .details-text > :last-child { margin-bottom: 0; }
 .link { color: var(--link-color); text-decoration: underline; text-underline-offset: 0.1578em; }
 .link:hover { text-decoration-thickness: max(3px, 0.1875rem, 0.12em); }
-.link:focus-visible { outline: 3px solid transparent; color: var(--civica-focus-text, var(--black-color)); background: var(--ha-color-focus); box-shadow: 0 -2px var(--ha-color-focus), 0 4px var(--primary-text-color); text-decoration: none; }
+.link:focus-visible { outline: var(--ha-border-width-lg, 3px) solid transparent; color: var(--civica-focus-text, var(--black-color)); background: var(--ha-color-focus); box-shadow: 0 -2px var(--ha-color-focus), 0 4px var(--primary-text-color); text-decoration: none; }
 .scenes-slot { grid-column: 1 / -1; margin: 0; padding: 4px; }
 .scenes-slot:empty { display: none; }
 /* GOV.UK error message component, with its left-hand error border. */
 .form-group--error { padding-left: 15px; border-left: 5px solid var(--error-color); }
 .error-message { margin: 0 0 15px; font-weight: 700; color: var(--error-color); }
 @media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
-@media (forced-colors: active) { .btn:focus-visible, .link:focus-visible, .details-summary:focus-visible { outline: 3px solid Highlight; } .hit:focus-visible { stroke: Highlight; } .btn { border: 2px solid ButtonText; } }
+@media (forced-colors: active) { .btn:focus-visible, .link:focus-visible, .details-summary:focus-visible { outline: var(--ha-border-width-lg, 3px) solid Highlight; } .hit:focus-visible { stroke: Highlight; } .btn { border: 2px solid ButtonText; } }
 `;

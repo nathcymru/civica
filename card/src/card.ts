@@ -17,6 +17,8 @@ const SAFE_CSS = /^(#[0-9A-Fa-f]{6}|linear-gradient\(90deg(, #[0-9A-Fa-f]{6} \d{
 const safeCss = (v: string) => (SAFE_CSS.test(v) ? v : 'transparent');
 const previewOf = (r: any): string => safeCss(r.previewCss ?? r.preview);
 const HEX = /^#[0-9A-Fa-f]{6}$/;
+// Colour of the light itself when a room has no recipe palette (data, not interface chrome; SVG fill attributes need a literal colour).
+const WARM_LIGHT_TINT = '#FFB76C';
 /** Same pace as the floor-plan tint, so a scene preview and its room change colour together. */
 const paletteSeconds = (n: number) => Math.max(4, n * 3);
 
@@ -379,7 +381,7 @@ class GovukHouseLightingCard extends HTMLElement {
     shade.setAttribute('class', 'shade shade--lit');
     let palette: string[] = [];
     if (rec) palette = buildPlan(rec, v.caps.lightCapabilities).effectivePalette;
-    if (!palette.length) palette = ['#FFB76C'];
+    if (!palette.length) palette = [WARM_LIGHT_TINT];
     palette = palette.filter((p) => HEX.test(p));
     shade.setAttribute('fill', palette[0]);
     if (palette.length > 1 && !this.reduceMotion.matches) {

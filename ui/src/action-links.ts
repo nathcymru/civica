@@ -28,15 +28,15 @@ const CSS = `
 * { box-sizing:border-box; }
 ul { display:flex; flex-wrap:wrap; gap:12px 32px; list-style:none; padding:0; margin:0; }
 li { min-width:0; max-width:100%; }
-a, a:visited { display:flex; align-items:center; gap:12px; min-height:44px; max-width:100%; padding:2px 0; color:var(--link-color,#1d70b8); text-decoration:none; }
+a, a:visited { display:flex; align-items:center; gap:12px; min-height:44px; max-width:100%; padding:2px 0; color:var(--link-color, var(--primary-color)); text-decoration:none; }
 .label { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; overflow-wrap:anywhere; }
-.circle { display:flex; align-items:center; justify-content:center; flex:0 0 40px; width:40px; height:40px; border-radius:50%; color:var(--primary-text-color,#0b0c0c); background:color-mix(in srgb, var(--civica-brand-primary,#1d70b8) 20%, var(--card-background-color,#fff)); }
+.circle { display:flex; align-items:center; justify-content:center; flex:0 0 40px; width:40px; height:40px; border-radius:50%; color:var(--primary-text-color); background:color-mix(in srgb, var(--civica-brand-primary, var(--primary-color)) 20%, var(--card-background-color)); }
 svg { display:block; width:24px; height:24px; }
-a:hover, a:active { color:var(--civica-action-hover,#15558c); }
+a:hover, a:active { color:var(--civica-action-hover, var(--dark-primary-color)); }
 a:hover .label, a:active .label { text-decoration-thickness:3px; }
-a:focus-visible { color:var(--civica-focus-text,#0b0c0c); background:var(--civica-focus-background,#ffdd00); outline:3px solid var(--civica-focus-background,#ffdd00); box-shadow:0 3px 0 var(--civica-focus-text,#0b0c0c); }
+a:focus-visible { color:var(--civica-focus-text, var(--primary-text-color)); background:var(--civica-focus-background, var(--ha-color-focus)); outline:3px solid var(--civica-focus-background, var(--ha-color-focus)); box-shadow:0 3px 0 var(--civica-focus-text, var(--primary-text-color)); }
 a:focus-visible .label { text-decoration:none; }
-a:focus-visible .circle { color:var(--civica-focus-background,#ffdd00); background:var(--civica-focus-text,#0b0c0c); }
+a:focus-visible .circle { color:var(--civica-focus-background, var(--ha-color-focus)); background:var(--civica-focus-text, var(--primary-text-color)); }
 @media (forced-colors:active) {
   a, a:visited, a:hover { color:LinkText; }
   .circle, a:focus-visible .circle { color:LinkText; background:Canvas; border:1px solid LinkText; }
