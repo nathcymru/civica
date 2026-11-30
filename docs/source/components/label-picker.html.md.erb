@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the field, the colour swatch and the chosen labels, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the default label, the placeholder, the required setting, the Add label button, which options the list picker passes on, the colour of a label with no colour and the focus line. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Label picker specification: the single and multiple pickers, what Civica changes and what stays as Home Assistant draws it."
-ai_instructions: "Apply when a Home Assistant form asks which labels apply to a device, entity, area or automation. Home Assistant draws ha-label-picker for one label and ha-labels-picker for a list, in forms and dialogs, never as a dashboard card. Ask the question in terms of the task, and say what a label is. Colour is decoration: the label name is always text. The field shows focus only as a bottom line growing from 1 pixel to 2 pixels, so do not claim a focus ring. The label selector never offers Add new label. Do not claim an announcement for empty results, chip keyboard use, or label contrast. This page owns the two pickers; the Chip page owns the chip, and the Label page owns the form field name."
+ai_instructions: "Apply when a Home Assistant form asks which labels apply to a device, entity, area or automation. Home Assistant draws ha-label-picker for one label and ha-labels-picker for a list, in forms and dialogs, never as a dashboard card. Ask the question in terms of the task, and say what a label is. Colour is decoration: the label name is always text. With no label chosen the field is a filled Add label button, so the label and placeholder are not shown when empty. The pickers do not pass on required, so no asterisk shows. The list picker does not pass on no-add or the domain filters, so a label selector with multiple: true still offers Add new label. A label with no colour gets a faint wash of the primary text colour, not grey-color. The field shows focus only as a 2 pixel bottom line that appears at once, so do not claim a focus ring or an animation. Do not claim an announcement for empty results, chip keyboard use, or label contrast. Pickers sit in forms and dialogs outside cards, and theme keys reach them by inheritance. This page owns the two pickers; the Chip page owns the chip, the Combobox / autocomplete page owns the list, and the Label page owns the form field name. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/target-pickers.html"
     title: "Entity, device and area pickers"
@@ -40,6 +42,12 @@ component:
     - name: "ha-labels-picker"
       origin: "Home Assistant"
       anchor: "child-ha-labels-picker"
+  native:
+    tag: ha-label-picker
+    tier: native-variable
+    keys: [outline-color, ha-border-radius-md, ha-color-form-background, ha-color-border-neutral-loud, mdc-theme-primary, mdc-theme-error, mdc-text-field-fill-color, ha-color-border-neutral-normal, ha-border-radius-sm, primary-text-color, ha-generic-picker-width]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-label-picker"
     - "ha-labels-picker"
@@ -66,8 +74,8 @@ From top to bottom:
 
 - A question or field name.
 - A helper line, if the form gives one.
-- A field. It is a button that opens a list.
-- The list, with a search box and one row for each label. Each row has an icon, the name and a small colour swatch. On a wide screen it is a popover. On a narrow screen it is a sheet from the bottom.
+- A field. With a label chosen it is a button that shows the label and opens a list. With none chosen it is a filled Add label button.
+- The list, with a search box and one row for each label. Each row has an icon, the name, the label’s description on a second line when it has one, and a small colour swatch. On a wide screen it is a popover. On a narrow screen it is a sheet from the bottom.
 - For the list picker only, a row of chosen labels under the field, with an Add label button.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
@@ -78,32 +86,32 @@ Chooses one label. A form field author sets these options:
 
 | Option | Meaning |
 | --- | --- |
-| `label` | The field name. Default “Label” |
+| `label` | The field name. It has no default |
 | `value` | The chosen label |
 | `helper` | The helper line |
-| `placeholder` | Text shown when empty |
+| `placeholder` | Text for an empty field. The default is “Label”, but an empty field is the Add label button, so the text is not shown |
 | `no-add` | Hide the “Add new label” row |
 | `include-domains`, `exclude-domains`, `include-device-classes` | Limit the list to labels usable under those filters |
 | `exclude-label` | Labels to leave out |
-| `disabled`, `required` | As usual |
+| `disabled` | As usual |
+| `required` | Not passed on to the field, so no `*` shows and the clear button still appears whenever there is a value |
 
-Unless `no-add` is set, the list ends with an “Add new label…” row. Typing a name that does not exist offers to create it, which opens the label dialog. If creating fails, Home Assistant shows “Failed to create label.” An empty list says “No labels available”, and a search with no result says “No labels found for” the search.
+Unless `no-add` is set, the list ends with an “Add new label…” row. Typing a name that does not exist offers to create it, which opens the label dialog. If creating fails, Home Assistant shows “Failed to create label.” An empty list says “No labels available”.
 
-In YAML forms, the label selector (`selector: label:`) draws this picker, or the list picker with `multiple: true`. The selector always sets `no-add`, so it never offers to create a label. The Selector page owns the selector.
+In YAML forms, the label selector (`selector: label:`) draws this picker, or the list picker with `multiple: true`. The selector sets `no-add`. For one label that works. For `multiple: true` the list picker does not pass `no-add` on, so the list still offers “Add new label…”. The Selector page owns the selector.
 
-**What the Civica theme sets.** The field background is `ha-color-form-background`: white in light mode and #24282B in dark mode. The bottom line is `ha-color-border-neutral-loud`: #0B0C0C in light mode and white in dark mode. An invalid field takes `mdc-theme-error`. The colour swatch border takes `outline-color`.
+**What the Civica theme sets.** The field background is `ha-color-form-background`: white in light mode and #24282B in dark mode. The bottom line is `ha-color-border-neutral-loud`: #0B0C0C in light mode and white in dark mode. The colour swatch border takes `outline-color`. `mdc-theme-error` colours an invalid field, but these pickers do not pass the invalid state on.
 
 **What stays as Home Assistant draws it.**
 
-- The field has no outline when it has focus. The only cue is the bottom line growing from 1 pixel to 2 pixels in `mdc-theme-primary`. Do not describe it as a focus ring.
+- The field has no outline when it has focus. The only cue is the bottom line, which changes from 1 pixel to 2 pixels in `mdc-theme-primary` at once and does not grow. Do not describe it as a focus ring.
 - The colour swatch has no text. Colour is decoration: the label name is always written in the row.
 - The list width is `--ha-generic-picker-width`, and Civica does not set it.
 - The clear button is 32 pixels square, below Civica’s 44 pixel target, and the theme cannot change it.
-- A card-mod style cannot reach the picker, because it sits in a form or dialog, not in a card.
 
 <h3 id="child-ha-labels-picker"><code>ha-labels-picker</code></h3>
 
-Chooses any number of labels. It has the same options as `ha-label-picker`, except that `value` is a list. It adds:
+Chooses any number of labels. It declares the same options as `ha-label-picker`, except that `value` is a list, but it passes on only `helper`, `disabled`, `required` and `placeholder`, and the labels already chosen to leave out. It does not pass on `no-add`, `include-domains`, `exclude-domains`, `include-device-classes` or the device and entity filters, so its list always offers “Add new label…” and ignores those filters. It adds:
 
 - An optional name above the field, drawn as a plain label that is not tied to the field.
 - A row of chosen labels, sorted by name in the person’s language. Each is a chip (see [Chip](chip.html)). A label’s description, if it has one, shows as a tooltip.
@@ -111,15 +119,42 @@ Chooses any number of labels. It has the same options as `ha-label-picker`, exce
 - Selecting a chip’s text opens the label dialog, so it edits the label’s name and colour for everything that uses it. Say so in the helper line.
 - An Add label button, which opens the same list. A label that is already chosen is not offered again.
 
-Chip colours come from each label’s own colour, and Home Assistant picks black or white text for it. Civica cannot promise that text is readable on a colour a household has chosen, so keep label names short and check your own colours. A label with no colour takes the theme’s `grey-color`, #484949 in light mode. The row sits on `mdc-text-field-fill-color` with a bottom line of `ha-color-border-neutral-normal` (#6F777B in light mode, 4.6 to 1 on white as calculated from the theme colours).
+Chip colours come from each label’s own colour, and Home Assistant picks black or white text for it, whichever has the higher contrast. Civica cannot promise that text is readable on a colour a household has chosen, so keep label names short and check your own colours. A label with no colour gets a faint wash of the primary text colour. The row sits on `mdc-text-field-fill-color` with a bottom line of `ha-color-border-neutral-normal` (#6F777B in light mode, 4.6 to 1 on white as calculated from the theme colours).
 
-Home Assistant uses the pickers in the settings for entities, devices, areas, automations and scenes, and on the labels page.
+<h2 id="override">Override</h2>
+
+A theme is enough for the label pickers. They sit in forms and dialogs, outside cards, and theme keys reach them by inheritance. The field, the popover and the rows are the shared picker, so their keys are listed under [Combobox / autocomplete](combobox-autocomplete.html#override). These keys apply to the main element, `ha-label-picker`, and to the chosen labels in `ha-labels-picker`:
+
+- `ha-color-form-background`, `ha-color-border-neutral-loud` and `mdc-theme-primary` for the field and its focus line. The Civica theme sets all three.
+- `outline-color` for the border of the colour swatch (1 pixel), and `ha-border-radius-md` for its corners. The Civica theme sets the first and not the second. Calculated from the theme colours, the swatch border is 4.6 to 1 on white and 5.9 to 1 on the dark surface.
+- `mdc-text-field-fill-color` for the background behind the chosen labels, `ha-color-border-neutral-normal` for the line under them and `ha-border-radius-sm` for their top corners. The Civica theme sets the first two and not the third.
+- `primary-text-color` for the chip fill of a label with no colour.
+
+A theme cannot change:
+
+- The fill and text colour of a chip for a label that has a colour. Home Assistant sets both from the label itself.
+- The size of the swatch (20 pixels), the clear button (32 pixels) and the padding of the chosen labels.
+- Whether the field shows a label, a placeholder or the Add label button, and the words in the list.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a label picker and a list of labels in a device’s settings, in both modes, and check:
+
+- The swatch border and the chosen-labels row still follow the keys above.
+- The list picker still does not pass on `no-add`, and a label with no colour still has the faint wash.
+- The pickers still do not pass on `required`.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - The same picker is used everywhere in Home Assistant forms, so people learn it once.
-- The list is searchable and can create a label on the spot, unless a selector blocks it.
-- The theme cannot add a text name to the colour swatch, change the width of the list or give the field a focus ring.
+- The list is searchable and can create a label on the spot, unless `no-add` is set on a single picker.
+- The theme cannot add a text name to the colour swatch or give the field a focus ring. It can change the width of the list with `ha-generic-picker-width`.
 - The words on the Add label button and in the list come from Home Assistant’s translations, and a dashboard author cannot rename them.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
