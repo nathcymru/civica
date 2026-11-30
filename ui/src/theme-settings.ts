@@ -81,7 +81,7 @@ export class CivicaThemeSettings extends HTMLElement {
     const hasAll = palettes.palettes.every(p => themeName(p.name) in available);
     this.select.disabled = !hasAll || Boolean(recovery);
     this.select.value = variant?.palette.id || '';
-    this.status.textContent = recovery ? 'Colour controls are unavailable in safe or recovery mode.' : loading ? 'Colour settings are loading.' : !hasAll ? 'Install all Civica themes and reload themes to use these controls.' : variant ? `${variant.palette.name} theme colour selected.` : 'Choose a theme colour to use civica colours.';
+    this.status.textContent = recovery ? 'Colour controls are unavailable in safe or recovery mode.' : loading ? 'Colour settings are loading.' : !hasAll ? 'Install all Civica themes and reload themes to use these controls.' : variant ? `${variant.palette.name} theme colour selected.` : 'Choose a theme colour to use Civica colours.';
   }
   private apply() {
     const palette = palettes.palettes.find(p => p.id === this.select.value);
@@ -101,4 +101,4 @@ export class CivicaThemeSettings extends HTMLElement {
 if (!customElements.get('civica-theme-settings')) customElements.define('civica-theme-settings', CivicaThemeSettings);
 const registry = window as unknown as { customCards?: object[] };
 registry.customCards ||= [];
-if (!registry.customCards.some((c: any) => c.type === 'civica-theme-settings')) registry.customCards.push({ type: 'civica-theme-settings', name: 'Civica colours', description: 'Choose the theme colour from the GOV.UK palette.' });
+if (!registry.customCards.some((c: any) => c.type === 'civica-theme-settings')) registry.customCards.push({ type: 'civica-theme-settings', name: 'Civica colours', description: 'Choose the theme colour for Civica.' });
