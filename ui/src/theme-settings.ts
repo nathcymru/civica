@@ -20,15 +20,15 @@ export function selectedVariant(hass?: ThemeHass) {
 }
 
 const CSS = `
-:host { display:block; font-family:var(--ha-font-family-body, Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif); font-size:var(--civica-font-size-body, 19px); line-height:1.5; color:var(--primary-text-color, #0b0c0c); }
+:host { display:block; font-family:var(--ha-font-family-body, Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif); font-size:var(--civica-font-size-body, 19px); line-height:1.5; color:var(--primary-text-color); }
 * { box-sizing:border-box; }
-section { margin:20px 0; padding:20px 0 0; border-top:1px solid var(--civica-border-quiet, #cecece); background:var(--card-background-color, white); }
+section { margin:20px 0; padding:20px 0 0; border-top:1px solid var(--civica-border-quiet, var(--divider-color)); background:var(--card-background-color, white); }
 h2 { margin:0 0 16px; font-size:var(--civica-font-size-heading, 22px); line-height:1.45; }
 p { max-width:65ch; line-height:1.5; margin:12px 0; }
 label { display:block; font-weight:700; margin-bottom:8px; }
-select { font:inherit; color:inherit; background:var(--input-fill-color, white); border:2px solid var(--primary-text-color, #0b0c0c); border-radius:0; min-height:44px; width:100%; max-width:28rem; padding:6px; }
-select:focus-visible { outline:3px solid #ffdd00; outline-offset:2px; box-shadow:0 0 0 5px #0b0c0c; }
-.hint { font-size:var(--civica-font-size-small, 16px); color:var(--secondary-text-color, #484949); }
+select { font:inherit; color:inherit; background:var(--input-fill-color, white); border:var(--ha-border-width-md, 2px) solid var(--primary-text-color); border-radius:0; min-height:44px; width:100%; max-width:28rem; padding:6px; }
+select:focus-visible { outline:var(--ha-border-width-lg, 3px) solid var(--civica-focus-background, var(--ha-color-focus)); outline-offset:2px; box-shadow:0 0 0 5px var(--civica-focus-text, var(--primary-text-color)); }
+.hint { font-size:var(--civica-font-size-small, 16px); color:var(--secondary-text-color); }
 [role=status] { font-size:var(--civica-font-size-small, 16px); min-height:1.5em; }
 @media(forced-colors:active) { select:focus-visible { outline-color:Highlight; box-shadow:none; } }
 `;

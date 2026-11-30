@@ -9,11 +9,11 @@ const SCENES_CSS = `
 .civica-scenes h3 { margin: 0 0 15px; font: inherit; font-weight: 700; }
 .civica-scenes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 15px; }
 .civica-scenes li { min-width: 0; max-width: 100%; }
-.civica-scene { display: flex; align-items: center; gap: 10px; position: relative; min-width: 44px; min-height: 44px; max-width: 100%; box-sizing: border-box; padding: 8px 10px 11px; cursor: pointer; background: var(--secondary-background-color); color: var(--primary-text-color); border: 2px solid transparent; border-radius: 0; box-shadow: 0 2px 0 color-mix(in srgb, var(--primary-text-color) 41%, var(--secondary-background-color)); font: inherit; line-height: 1.3; text-align: start; overflow-wrap: anywhere; }
+.civica-scene { display: flex; align-items: center; gap: 10px; position: relative; min-width: 44px; min-height: 44px; max-width: 100%; box-sizing: border-box; padding: 8px 10px 11px; cursor: pointer; background: var(--secondary-background-color); color: var(--primary-text-color); border: var(--ha-border-width-md, 2px) solid transparent; border-radius: 0; box-shadow: 0 2px 0 color-mix(in srgb, var(--primary-text-color) 41%, var(--secondary-background-color)); font: inherit; line-height: 1.3; text-align: start; overflow-wrap: anywhere; }
 .civica-scene:hover { background: color-mix(in srgb, var(--primary-text-color) 10%, var(--secondary-background-color)); }
 .civica-scene:active { top: 2px; }
 .civica-scene:disabled { cursor: wait; opacity: .65; }
-.civica-scene:focus-visible { outline: 3px solid transparent; border-color: var(--ha-color-focus); background: var(--ha-color-focus); color: var(--civica-focus-text, var(--black-color)); box-shadow: 0 2px 0 var(--civica-focus-text, var(--black-color)); }
+.civica-scene:focus-visible { outline: var(--ha-border-width-lg, 3px) solid transparent; border-color: var(--ha-color-focus); background: var(--ha-color-focus); color: var(--civica-focus-text, var(--black-color)); box-shadow: 0 2px 0 var(--civica-focus-text, var(--black-color)); }
 .civica-scene-icon { flex: 0 0 24px; width: 24px; height: 24px; --mdc-icon-size: 24px; color: inherit; pointer-events: none; }
 /* Scene colours describe the lights, not the icon or action. Keep labels and
    monochrome Home Assistant icons readable throughout the preview animation. */

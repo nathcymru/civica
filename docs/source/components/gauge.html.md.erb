@@ -104,11 +104,11 @@ min: 0
 max: 3
 segments:
   - from: 0
-    color: "#CA3535"
+    color: var(--error-color)
   - from: 1
-    color: "#0F7A52"
+    color: var(--success-color)
   - from: 2
-    color: "#8A6100"
+    color: var(--warning-color)
 ```
 
 - `entity` is required. `attribute` reads a number from an attribute instead of the state.
@@ -118,7 +118,7 @@ segments:
 - `needle: true` draws a needle over bands in every segment colour. The arc is not filled.
 - `tap_action`, `hold_action` and `double_tap_action` set what the card does.
 
-Segment colours are fixed, so they stay the same in light and dark modes. The older severity setting follows the theme, so it changes with the mode. The Civica values for the severity colours are below.
+A segment colour written as a hex value is fixed, so it stays the same in light and dark modes. A segment colour written as a theme variable, as in the example, and the older severity setting follow the theme, so they change with the mode. The Civica values for the severity colours are below.
 
 | Meaning | Theme setting | Civica light | Civica dark |
 |---|---|---|---|
@@ -133,7 +133,7 @@ The card gets its look from the Civica card theme. The text size of the middle v
 
 A theme is enough for the colours and the text of a Gauge card, except the Civica track colour, which needs the card-mod integration. These keys apply to every Gauge card:
 
-- `error-color`, `warning-color`, `success-color` and `info-color` for the arc of a gauge that uses the severity setting. The Civica theme sets all four. A segment colour set in the card configuration is fixed and ignores the theme.
+- `error-color`, `warning-color`, `success-color` and `info-color` for the arc of a gauge that uses the severity setting. The Civica theme sets all four. A segment colour written as a hex value in the card configuration is fixed and ignores the theme.
 - `primary-text-color` for the value text and the needle, and `card-background-color` for the needle outline. The Civica theme sets both.
 - `primary-background-color` for the track. A theme key reaches the track, but it also changes every surface that reads it. The Civica theme sets it to the page background and redeclares it on the gauge as `civica-gauge-track` through its `card-mod` rule, so only the track changes. Without the card-mod integration, the track takes the page background colour.
 - `ha-font-size-l` for the size of the value text. The Civica theme sets it to 19 pixels.
