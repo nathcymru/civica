@@ -5,15 +5,17 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-29"
+    description: "Added the override section for Home Assistant’s top bars: which theme keys each bar reads, what a theme alone changes, what needs the Civica interface resource and what a theme cannot change. Corrected the number of top bars, the banner, title, menu button, toolbar and scrolling statements. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewrote the header page as the Header / top app bar specification: the plain HTML header, Home Assistant’s two top bars and the Civica header pattern."
   - date: "2026-11-12"
     description: "Separated optional household identity from the project logo in header guidance and examples."
-ai_instructions: "Apply to page headers and to the Home Assistant top bar. The household name is the identity; a logo is optional. The identity link goes to the genuine home page and never refreshes, opens a menu or runs a device action. The Civica theme sets three colours for the Home Assistant top bar (background, text and bottom border) and nothing else; it cannot replace the bar, its title, menu button or actions. Long titles are cut short. Navigation, current-route and menu behaviour belong to Service navigation. Do not claim a contrast ratio, that the toolbar is labelled, or that card-mod can style the top bar."
+ai_instructions: "Apply to page headers and to the Home Assistant top bars. The household name is the identity; a logo is optional. The identity link goes to the genuine home page and never refreshes, opens a menu or runs a device action. Home Assistant draws four kinds of top bar: ha-top-app-bar-fixed (with the ha-two-pane-top-app-bar-fixed variant), the dashboard header, the sub-page bar and the settings tab bar. The first three read app-header-background-color, app-header-text-color and app-header-border-bottom; the settings tab bar reads none of them and takes sidebar-background-color and divider-color. Sub-page icons read sidebar-icon-color. A theme cannot replace a bar, its title, menu button or actions, and cannot label the action group. The menu button shows only on a narrow screen or when the sidebar is always hidden. Only the fixed bar draws a header element. Titles are cut to one line on the fixed bar and the dashboard header, and run to two lines on the sub-page bar. Navigation, current-route and menu behaviour belong to Service navigation. The keys on this page are the ones Home Assistant 2026.11.1 reads. Do not claim a contrast ratio or that card-mod can style a top bar."
 ai_related:
   - path: "/components/service-navigation.html"
     title: "Service navigation"
@@ -50,6 +52,12 @@ component:
     - name: "Civica header pattern"
       origin: "Civica"
       anchor: "child-civica-header-pattern"
+  native:
+    tag: ha-top-app-bar-fixed
+    tier: native-variable
+    keys: [app-header-background-color, app-header-text-color, app-header-border-bottom, app-header-edit-background-color, app-header-edit-text-color, app-header-selection-bar-color, sidebar-background-color, sidebar-text-color, sidebar-icon-color, divider-color, ha-font-size-xl, ha-font-weight-normal, ha-box-shadow-s, ha-box-shadow-m, sidepane-width, wa-focus-ring-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "header"
     - "top app bar"
@@ -61,7 +69,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-A header tells people whose home they are in and gives a way back to the start. Home Assistant draws its own top bar across every screen. Civica adds a header pattern for pages you write yourself, such as a help page or a setup guide.
+A header tells people whose home they are in and gives a way back to the start. Home Assistant draws its own top bar on most screens, in four kinds. Civica adds a header pattern for pages you write yourself, such as a help page or a setup guide.
 
 This page owns the household header and the identity rules. [Service navigation](service-navigation.html) owns the list of destinations, the current-route marker and the small-screen menu.
 
@@ -75,7 +83,7 @@ This page covers:
 
 <h2 id="anatomy">Anatomy</h2>
 
-The Home Assistant top bar has a menu button or back button on the left, a title, and action buttons on the right. It can have a second row for tabs. Content scrolls underneath it, and a shadow appears under the bar once the page has scrolled.
+The Home Assistant fixed top bar has a title, a menu button or back button on the left and action buttons on the right. The menu button shows only on a narrow screen, or when the sidebar is set to always hidden; on a wide screen with the sidebar showing, the bar has no menu button. The bar can have a second row for tabs. The content scrolls below the bar, and a shadow appears under the bar once the page has scrolled. The dashboard header is different: it is fixed over the view.
 
 The Civica header pattern is a household name, linked to the home page, with an optional task name beside it and an optional short list of destinations.
 
@@ -89,15 +97,15 @@ A clear household or business name is the default identity. A crest or logo is o
 
 <h3 id="child-header"><code>&lt;header&gt;</code></h3>
 
-The plain HTML element for introductory content. When it sits directly in the page body, it is the page’s banner, which people using a screen reader can jump to. Inside an article, section or similar element it is only a heading area and is not a banner. A page should have one banner. Home Assistant’s own app bar already is one, so a header you add to a page inside a dashboard should not be a second.
+The plain HTML element for introductory content. When it sits directly in the page body, it is the page’s banner, which people using a screen reader can jump to. Inside an article, section or similar element it is only a heading area and is not a banner. A page should have one banner. Of Home Assistant’s four top bars, only the fixed top bar draws a header element. The dashboard header, the sub-page bar and the settings tab bar use plain containers.
 
 Use a header landmark, a named home link and labelled navigation. A dashboard author does not write this element in a card.
 
 <h3 id="child-ha-top-app-bar-fixed"><code>ha-top-app-bar-fixed</code></h3>
 
-The top bar Home Assistant fixes across the top of most screens. It has a title, a menu or back button, action buttons, and an optional second row. The title is cut short with an ellipsis when it does not fit, so keep titles short.
+The fixed top bar that Home Assistant draws on screens such as History, Logbook, Map, Media, Light, Security and Climate. It has a title, a menu or back button, action buttons, and an optional second row. The title is a single line, cut short with an ellipsis when it does not fit, so keep titles short. The title is plain text, not a heading. The back button is named “Back”.
 
-The Civica themes set three values for the top bar. The text is white in every theme and the same in light and dark modes. The background and border take the theme’s colour: #1D70B8 in Civica and Civica Blue, and a colour of their own in the other six themes.
+The Civica themes set three values for the bar. The text is white in every theme and the same in light and dark modes. The background and border take the theme’s colour: #1D70B8 in Civica and Civica Blue, and a colour of their own in the other six themes.
 
 Values in Civica and Civica Blue:
 
@@ -107,13 +115,23 @@ Values in Civica and Civica Blue:
 | Text and icons | `app-header-text-color` | #FFFFFF |
 | Bottom border | `app-header-border-bottom` | 4px solid, in the background colour |
 
-The theme leaves the bar’s height at Home Assistant’s default. The yellow focus colour `ha-color-focus` (#FFDD00) and dark focus text `civica-focus-text` (#0B0C0C) are also set. Check the contrast of white text on the header colour in your own theme.
+The theme leaves the bar’s height at Home Assistant’s default of 56 pixels. Check the contrast of white text on the header colour in your own theme.
 
-The theme cannot replace the bar, its title, the menu button or the action buttons. The group of action buttons is marked as a toolbar without a label, so test it with a screen reader. Card-mod styles cards, not this bar.
+The theme cannot replace the bar, its title, the menu button or the action buttons. The group of action buttons is marked as a toolbar without a label, and a theme cannot add one, so test it with a screen reader. Each action button is its own tab stop. Card-mod styles cards, not this bar.
 
 <h3 id="child-ha-two-pane-top-app-bar-fixed"><code>ha-two-pane-top-app-bar-fixed</code></h3>
 
-A variant of the top bar with a side pane, used by screens that list items on the left and show details on the right. With the pane on, the title sits above the pane, which is 250 pixels wide by default. A line in `divider-color` (#CECECE in light mode, #50565A in dark mode) separates the pane from the content, and the pane and the content scroll separately. It has the same three theme colours and the same limits as the single-pane bar.
+A variant of the top bar with a side pane, used by screens that list items on the left and show details on the right. With the pane on, the title sits above the pane, which is 250 pixels wide by default. A line in `divider-color` (#CECECE in light mode, #50565A in dark mode) separates the pane from the content, and the pane and the content scroll separately. It has the same three theme colours and the same limits as the single-pane bar. The pane width is `--sidepane-width`, which the Civica theme does not set. The title section also has a thin, pale divider on its inner edge that a theme cannot change.
+
+<h3 id="other-top-bars">The other top bars</h3>
+
+Three other bars do not all read the same keys:
+
+- **The dashboard header** is part of the dashboard itself, with the title, the view tabs and the action buttons in one bar. It reads the three `app-header-*` keys, and the title is cut to one line. In edit mode it uses `app-header-edit-background-color` and `app-header-edit-text-color`, which the Civica theme does not set, so Home Assistant’s own edit colours show. It sits fixed over the view. The view tabs are covered on the [Tabs](tabs.html) page.
+- **The sub-page bar** reads the three `app-header-*` keys for its background, text and border. Its icons read `sidebar-icon-color` and its links read `sidebar-text-color`. Its title can run to two lines before it is cut.
+- **The settings tab bar**, on settings screens with tab links, reads none of the `app-header-*` keys. It uses `sidebar-background-color`, `sidebar-text-color`, `sidebar-icon-color` and a 1 pixel `divider-color` line. In the Civica light theme it is white with dark text, not the household colour. Its title has no ellipsis rule. On a narrow screen its tabs move to a bar at the foot of the screen.
+
+Some screens, such as Energy, use neither the fixed bar nor its two-pane variant.
 
 <h3 id="child-civica-header-pattern">Civica header pattern</h3>
 
@@ -127,12 +145,53 @@ A household name, a home link and, optionally, a task name and a short list of d
 - Put a [skip link](skip-link.html) before the header. A fixed or sticky header must not cover the focused item when someone scrolls with the keyboard.
 - Use the same name and place on every page.
 
+<h2 id="override">Override</h2>
+
+A theme alone changes these on the bars:
+
+- `app-header-background-color`, `app-header-text-color` and `app-header-border-bottom` colour the fixed top bar, the two-pane variant, the dashboard header and the sub-page bar. The Civica theme sets all three.
+- `sidebar-background-color`, `sidebar-text-color`, `sidebar-icon-color` and `divider-color` colour the settings tab bar, and the icons and links of the sub-page bar. The Civica theme sets them.
+- `app-header-edit-background-color` and `app-header-edit-text-color` for the dashboard header in edit mode, and `app-header-selection-bar-color` for its tab indicator. The Civica theme sets none of them.
+- `ha-font-size-xl` and `ha-font-weight-normal` for the title, `ha-box-shadow-s` and `ha-box-shadow-m` for the scroll shadow, and `sidepane-width` for the pane. The Civica theme sets only the weight.
+
+A theme alone does not change these, because they need the Civica interface resource that is installed alongside the theme:
+
+- The colour of the menu, back and action icon buttons on the fixed top bar and the sub-page bar. The resource makes them follow the bar’s text colour. On the sub-page bar it also makes the icons and links follow that colour, instead of the sidebar colours.
+- The focus ring colour on those two bars. The theme sets the ring colour (`wa-focus-ring-color`) to a dark colour in light mode and to yellow in dark mode. The resource sets the ring to the yellow focus colour inside the fixed top bar and the sub-page bar.
+
+On the dashboard header and the settings tab bar the resource changes nothing, so the focus ring there is the theme value, dark in light mode and yellow in dark mode. Check it against your header colour.
+
+A theme cannot change:
+
+- The structure of a bar: its title, menu button, back button and action buttons. To get a different header, write a plain HTML header on a page you own and leave the bar alone.
+- Whether the menu button shows. It shows only on a narrow screen or when the sidebar is always hidden.
+- A label for the group of action buttons. Home Assistant gives it the toolbar role and no name.
+- Which of the four bars a screen uses.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a History screen, a dashboard in view and in edit mode, a sub-page and a settings screen with tabs, and check:
+
+- Which screens use the fixed bar, the sub-page bar and the settings tab bar, and which keys each still reads.
+- The edit-mode colours of the dashboard header.
+- The menu button still shows only on a narrow screen or when the sidebar is always hidden.
+- The action group is still a toolbar with no name.
+- The bar height is still 56 pixels, and the pane is still 250 pixels wide by default.
+- The icons and the focus ring still follow the Civica colours on the fixed bar and the sub-page bar.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - A header gives one clear way home and the household’s name in the same place.
-- The Civica theme colours the Home Assistant top bar without replacing it.
-- The theme cannot change the bar’s title, buttons or height.
-- A long title is cut short.
+- The Civica theme colours the Home Assistant top bars without replacing them.
+- The theme cannot change the bar’s title or buttons. It leaves the height at Home Assistant’s default.
+- The settings tab bar does not take the household colour.
+- A long title is cut short on the fixed bar and the dashboard header, and after two lines on the sub-page bar.
 - A fixed bar can cover focused content at high zoom.
 - A header you add inside a dashboard may become a second banner, so use one only on pages you write.
 

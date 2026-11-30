@@ -5,17 +5,19 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-25"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the Home Assistant expansion panel, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how the focus cue appears and the unlinked content region, removed the statement about where the panel is used and removed the focus outline style. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-25"
     description: "Rewritten as the full Accordion specification. It now covers a single disclosure, several independent disclosures, a grouped accordion and the Home Assistant expansion panel."
   - date: "2026-11-13"
     description: "Updated the current project name and repository links to Civica."
   - date: "2026-11-11"
     description: "Added the Civica guidance, contextual examples and implementation boundaries."
-ai_instructions: "Apply when content is hidden behind an expand and collapse control. Choose ordinary headings first. Use a native details element for one optional explanation, several independent details for substantial help, and a grouped accordion only when people need to compare topics. Never hide a warning, a failed save, a required question or live device state. Do not nest disclosures. Say that the ha-expansion-panel focus ring and the exclusive-open behaviour need card-mod or custom code and are not set by Civica."
+ai_instructions: "Apply when content is hidden behind an expand and collapse control. Choose ordinary headings first. Use a native details element for one optional explanation, several independent details for substantial help, and a grouped accordion only when people need to compare topics. Never hide a warning, a failed save, a required question or live device state. Do not nest disclosures. Home Assistant removes the outline on the ha-expansion-panel summary and no theme key puts it back, so the Civica focus outline needs a native details element. The panel has no exclusive-open behaviour, no reduced-motion rule and a content region that its summary does not link to. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/dialogs.html"
     title: "Dialog / modal"
@@ -46,6 +48,12 @@ component:
     - name: "ha-expansion-panel"
       origin: "Home Assistant"
       anchor: "child-ha-expansion-panel"
+  native:
+    tag: ha-expansion-panel
+    tier: native-variable
+    keys: [outline-color, input-fill-color, primary-text-color, secondary-text-color, ha-card-border-radius, ha-border-radius-lg, ha-font-size-s, ha-font-weight-medium, ha-color-fill-neutral-normal-active, expansion-panel-summary-padding, expansion-panel-content-padding]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "details"
     - "summary"
@@ -97,39 +105,60 @@ The visible label, and it must be the first child of `details`. Enter or Space o
 
 <h3 id="child-ha-expansion-panel"><code>ha-expansion-panel</code></h3>
 
-The native Home Assistant disclosure, used in settings pages and some cards.
+The native Home Assistant disclosure.
 
 - Attributes: `expanded` (open), `outlined` (draws a border), `left-chevron` (chevron before the header), `no-collapse` (cannot be closed), `header` and `secondary` (text).
 - Slots: the default slot for content, plus `header`, `secondary`, `leading-icon`, `event` and `icons`.
 - Events: `expanded-will-change` and `expanded-changed`.
-- It opens with Enter or Space, and its summary is exposed as a button with its expanded state. The summary is at least 48 pixels tall.
+- Tab reaches the summary, and it opens with Enter or Space. No arrow key does anything. The summary is exposed as a button with its expanded state, and is at least 48 pixels tall.
+- The content is a region named by the summary and hidden from assistive technology while the panel is closed. The summary points to a region id that is not on the page, so assistive technology cannot follow that link.
 
-Variables in the Civica theme that it reads: `outline-color`, `input-fill-color`, `primary-text-color`, `secondary-text-color`, `ha-card-border-radius` (square), `ha-font-size-s`, `ha-font-weight-medium` and `ha-color-fill-neutral-normal-active`.
+Variables in the Civica theme that it reads: `outline-color` (the border, only with `outlined`), `input-fill-color` (the background while the summary has focus), `primary-text-color`, `secondary-text-color`, `ha-card-border-radius` (square), `ha-font-size-s`, `ha-font-weight-medium` and `ha-color-fill-neutral-normal-active` (the circle behind the chevron).
 
 The padding variables `expansion-panel-summary-padding` and `expansion-panel-content-padding` exist in Home Assistant, but the Civica theme does not set them.
 
-Home Assistant removes the outline on the summary, so the default focus cue is a change of background and a circle behind the chevron. To draw the Civica focus outline you need the card-mod integration:
-
-```yaml
-card_mod:
-  style:
-    ha-expansion-panel$: |
-      #summary:focus-visible {
-        outline: 3px solid var(--civica-focus-text);
-        outline-offset: -3px;
-      }
-```
-
-Check the result in your own dashboard, in light and dark modes.
+Home Assistant removes the outline on the summary, so the default focus cue is a change of background and a circle behind the chevron. The background changes whenever the summary takes focus, so a click shows it too. The circle appears for keyboard focus only. No theme key puts the outline back. Where a visible Civica focus outline matters, use a native `details` element.
 
 Home Assistant does not provide an exclusive-open group or a show-all control for its panel, and the theme cannot add them. Use native `details` with a shared `name` when you need a group.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours and shape of the Home Assistant panel. These keys apply to every panel:
+
+- `outline-color` for the border of an outlined panel, and `ha-card-border-radius` for its corners, with `ha-border-radius-lg` as the fallback. The Civica theme sets `outline-color` and sets the radius to square.
+- `primary-text-color` for the header, and `secondary-text-color`, `ha-font-size-s` and `ha-font-weight-medium` for the secondary line and the header weight. The Civica theme sets them.
+- `input-fill-color` for the background while the summary has focus, and `ha-color-fill-neutral-normal-active` for the circle behind the chevron on keyboard focus. The Civica theme sets them.
+- `expansion-panel-summary-padding` and `expansion-panel-content-padding` for the padding. The Civica theme sets neither.
+
+A theme cannot change:
+
+- The focus outline. Home Assistant removes it from the summary.
+- The speed of the open and close animation, and whether it runs for people who ask for reduced motion.
+- An exclusive-open group or a show-all control. Use native `details` with a shared `name`.
+- The link from the summary to its content region, and the name of that region.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a Home Assistant screen that has an expansion panel, in both modes, and check:
+
+- The header, secondary line and border still take the colours above.
+- The summary still has no outline, and the background and chevron circle still show on focus.
+- The summary still points to a region id that is not on the page.
+- The height animation is still 300ms with no reduced-motion rule.
+- The two padding keys still apply.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - Native `details` works without scripts, exposes its state to assistive technology and needs no integration.
 - `ha-expansion-panel` matches the rest of the Home Assistant interface.
 - Hidden content is harder to find, and people may never open it.
-- The Home Assistant panel animates its height over 300ms and has no reduced-motion rule.
+- The Home Assistant panel animates its height over 300ms and has no reduced-motion rule. A theme cannot change that.
 - If a card is rebuilt whenever a sensor value updates, an open section may close. Keep the disclosure out of the part that updates.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -151,7 +180,7 @@ Opening or closing must not run a device command, reload data or discard a form 
 Success criteria that apply:
 
 - 4.1.2 Name, Role, Value and 2.1.1 Keyboard: the label is a control with an exposed state.
-- 2.4.7 Focus Visible, 2.4.11 Focus Not Obscured (Minimum) and 2.4.13 Focus Appearance (AAA): the focus cue must be visible. Measure it before you claim it.
+- 2.4.7 Focus Visible, 2.4.11 Focus Not Obscured (Minimum) and 2.4.13 Focus Appearance (AAA): the focus cue must be visible. The Home Assistant panel has no outline, so check it with a keyboard.
 - 1.4.11 Non-text Contrast: the chevron and border need 3:1.
 - 2.5.8 Target Size (Minimum): the label area is at least 24 by 24 CSS pixels.
 - 1.4.10 Reflow: it works at 320 CSS pixels.
