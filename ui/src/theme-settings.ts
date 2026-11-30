@@ -16,7 +16,7 @@ export function selectedVariant(hass?: ThemeHass) {
   const palette = palettes.palettes.find(item => lower === themeName(item.name).toLowerCase());
   if (palette) return { palette };
   const defaultPalette = palettes.palettes.find(item => item.id === palettes.defaultPalette)!;
-  return lower === 'civica' || lower === 'govuk' ? { palette: defaultPalette } : undefined;
+  return lower === 'govuk' ? { palette: defaultPalette } : undefined;
 }
 
 const CSS = `
