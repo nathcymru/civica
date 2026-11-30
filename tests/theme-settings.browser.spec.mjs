@@ -176,9 +176,11 @@ test('legacy alias uses the project icon and unknown civica names do not replace
   await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', '../../brand/civica/icons/favicon.ico');
 });
 
-test('civica default selects Blue and can change colour without resetting display mode', async ({ page }) => {
+test('legacy alias selects Blue and can change colour without resetting display mode', async ({ page }) => {
   await page.evaluate(() => {
-    window.fixture.app.hass.selectedTheme = { theme: 'Civica', dark: true };
+    window.fixture.app.hass.themes.themes.govuk = window.fixture.app.hass.themes.themes['Civica Blue'];
+    window.fixture.app.hass.themes.theme = 'govuk';
+    window.fixture.app.hass.selectedTheme = { theme: 'govuk', dark: true };
     window.fixture.paint();
     window.dispatchEvent(new Event('settheme'));
   });

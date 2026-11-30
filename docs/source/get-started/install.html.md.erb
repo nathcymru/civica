@@ -7,6 +7,8 @@ published_on: "2026-11-11"
 updated_on: "2026-11-30"
 updates:
   - date: "2026-11-30"
+    description: "The default theme is now named Civica Blue. The separate Civica theme was removed, so choose Civica Blue in your profile."
+  - date: "2026-11-30"
     description: "The lighting package's helpers, scripts and groups now begin with civica_lights_. Existing dashboards keep working until you replace the package."
   - date: "2026-11-13"
     description: "Updated the module resource cache versions for the startup theme-registry readiness fix in v1.4.1."
@@ -65,7 +67,7 @@ frontend:
 
 If `frontend:` already exists, add `themes:` to that section. Do not create a second `frontend:` key.
 
-Run the `frontend.reload_themes` action, or restart Home Assistant after a configuration check. Open your profile and select **Civica** for the default Blue theme colour. Seven theme colours are available, from **Civica Blue** to **Civica Black**. The theme colour is independent of Home Assistant's light and dark mode.
+Run the `frontend.reload_themes` action, or restart Home Assistant after a configuration check. Open your profile and select **Civica Blue** for the default theme colour. Seven theme colours are available, from **Civica Blue** to **Civica Black**. The theme colour is independent of Home Assistant's light and dark mode.
 
 If you used a Civica palette before 18 November 2026, such as **Civica Civic Cobalt Vivid**, that theme is no longer installed. Home Assistant shows its built-in appearance until you choose a theme colour again in your profile. Update any automation that calls `frontend.set_theme` with an old theme name.
 
@@ -131,7 +133,7 @@ Keep `govuk.yaml` only if an existing profile or dashboard uses the old `govuk` 
 
 If borders, colours or other theme variables remain from an older release after reloading, check for more than one included copy before treating the result as a browser cache issue.
 
-1. Inspect all YAML files under the directory loaded by `!include_dir_merge_named themes`. Look for repeated `Civica`, named `Civica …` variants, the older lower-case `civica` names and the `govuk` alias. A HACS file such as `/config/themes/govuk/civica.yaml` and a manual file such as `/config/themes/civica/civica.yaml` define the same themes.
+1. Inspect all YAML files under the directory loaded by `!include_dir_merge_named themes`. Look for repeated `Civica Blue` or other named `Civica …` variants, the older plain `Civica` and lower-case `civica` names and the `govuk` alias. A HACS file such as `/config/themes/govuk/civica.yaml` and a manual file such as `/config/themes/civica/civica.yaml` define the same themes.
 2. Choose one installation owner. For HACS, update the repository through HACS and retain its managed files. For manual ownership, remove this repository from HACS so a later HACS update cannot recreate a duplicate, then retain the manual location.
 3. Back up the superseded Civica YAML **outside** the included themes directory, for example `/config/civica-theme-backups/`. Move only the superseded Civica files or definitions; preserve unrelated themes. Renaming a folder to `backup` inside `/config/themes/` does not exclude its YAML from loading.
 4. Confirm each Civica theme and the optional `govuk` alias has one included definition. Run `frontend.reload_themes`, reload the browser and select the theme again. Check that the current release's colours and structural borders appear.

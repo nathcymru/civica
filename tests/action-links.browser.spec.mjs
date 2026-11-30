@@ -90,7 +90,7 @@ test('keyboard activation preserves native hash navigation, back history and sam
   await expect(page.getByRole('heading', { name: 'House lighting', exact: true })).toBeVisible();
 });
 
-test('civica and all 7 theme colours in both modes keep link and circle-arrow contrast, including keyboard focus', async ({ page }) => {
+test('all 7 theme colours in both modes keep link and circle-arrow contrast, including keyboard focus', async ({ page }) => {
   await mount(page);
   const measurements = await page.evaluate(() => {
     const link = window.actionLinks.shadowRoot.querySelector('a');
@@ -114,7 +114,7 @@ test('civica and all 7 theme colours in both modes keep link and circle-arrow co
     }
     return out;
   });
-  expect(measurements).toHaveLength(16);
+  expect(measurements).toHaveLength(14);
   for (const state of measurements) {
     expect(state.label, `${state.theme} ${state.dark ? 'dark' : 'light'} text`).toBeGreaterThanOrEqual(4.5);
     expect(state.arrow, `${state.theme} ${state.dark ? 'dark' : 'light'} arrow`).toBeGreaterThanOrEqual(3);

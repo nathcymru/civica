@@ -6,13 +6,13 @@ The ten palettes supplied on 11 November 2026, with their Vivid and Muted tones,
 
 `themes.json` is generated, resolved Home Assistant theme data for previews and automated checks. Each entry contains common variables and separate `modes.light` and `modes.dark` objects. Merge a mode over its common variables when using it in a browser preview; do not apply the `modes` object as CSS.
 
-Run `npm run generate:themes` after editing theme colour data or `scripts/generate-themes.mjs`. The generator writes the default `civica` entry and one entry per theme colour to `themes/civica.yaml`, and a compatibility-only `govuk` entry to `themes/govuk.yaml`. Use `node scripts/generate-themes.mjs --check` to detect stale generated files and `node --test test/themes.test.mjs` to check the colour contracts.
+Run `npm run generate:themes` after editing theme colour data or `scripts/generate-themes.mjs`. The generator writes one entry per theme colour to `themes/civica.yaml`, and a compatibility-only `govuk` entry to `themes/govuk.yaml`. Use `node scripts/generate-themes.mjs --check` to detect stale generated files and `node --test test/themes.test.mjs` to check the colour contracts.
 
 ## Selection contract
 
 - Theme colour IDs are stable, lower-case strings, for example `teal`.
 - There are no tones. The theme colour is independent of Home Assistant's `light`, `dark` and automatic mode preference.
-- Native theme names use the form `civica {colour name}`, for example `Civica Teal`. `civica` is the same as `Civica Blue`.
+- Native theme names use the form `civica {colour name}`, for example `Civica Teal`. `Civica Blue` is the default; there is no separate `civica` theme.
 - `govuk` is a migration alias for Blue. It does not use official branding.
 - Light mode uses the exact theme colour on a white canvas. Links use GOV.UK link blue `#1A65A6` with every theme colour. Dark mode derives lighter interaction colours and uses neutral dark surfaces. It keeps the exact theme colour as `civica-brand-primary`, the app header and sidebar masthead colour.
 

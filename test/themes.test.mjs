@@ -6,18 +6,15 @@ import { palettes, allThemes, generatedFiles, contrast, rgb } from '../scripts/g
 import { chartSlotColour } from '../design-system/chart-colours.mjs';
 
 const themes = allThemes();
-test('default civica theme and legacy alias resolve to the same complete palette without changing saved selections', () => {
+test('default Civica Blue theme and legacy alias resolve to the same complete palette without changing saved selections', () => {
   const files = generatedFiles();
   const installed = parse(files['themes/civica.yaml']);
   const legacy = parse(files['themes/govuk.yaml']).govuk;
-  assert.equal(Object.keys(installed).length, 8);
-  const { 'card-mod-theme': defaultName, ...defaultTokens } = installed.Civica;
+  assert.equal(Object.keys(installed).length, 7);
   const { 'card-mod-theme': legacyName, ...legacyTokens } = legacy;
   const { 'card-mod-theme': variantName, ...variantTokens } = installed['Civica Blue'];
-  assert.equal(defaultName, 'Civica');
   assert.equal(legacyName, 'govuk');
   assert.equal(variantName, 'Civica Blue');
-  assert.deepEqual(defaultTokens, variantTokens);
   assert.deepEqual(legacyTokens, variantTokens);
   for (const [name, theme] of Object.entries(themes)) assert.deepEqual(installed[name], theme);
 });
