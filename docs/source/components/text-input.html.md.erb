@@ -5,10 +5,12 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Updated the outlined field border colour and its contrast figures to match the Civica theme."
   - date: "2026-11-26"
     description: "Rewritten as the full Text input specification. It now covers each field type, the single-line field Home Assistant draws, the password field and what the Civica theme sets."
   - date: "2026-11-13"
@@ -238,7 +240,7 @@ Home Assistant has no hidden field. `ha-input` has no hidden type, and a dashboa
 
 The outlined look is `ha-input` with `appearance="outlined"`. The other look, `material`, is the default.
 
-The outlined field has a 1 pixel border. In the Civica theme that border is `#CECECE` in light mode and `#50565A` in dark mode, which is light. `#CECECE` on a `#FFFFFF` card is 1.57:1, calculated from the theme colours. Hovering draws a stronger border and focus uses the theme’s primary colour. Because the border at rest is light, never rely on it alone to show where the field is: keep the label above it.
+The outlined field has a 1 pixel border. In the Civica theme that border is `#8F9498` in light mode and `#6F777B` in dark mode. `#8F9498` on a `#FFFFFF` card is 3.06:1 and `#6F777B` on the dark surface is 3.25:1, calculated from the theme colours. Hovering draws a stronger border and focus uses the theme’s primary colour. The border at rest is only just above 3:1, so keep the label above the field as well.
 
 <h3 id="password-entry">Password entry</h3>
 

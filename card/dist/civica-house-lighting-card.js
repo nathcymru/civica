@@ -762,10 +762,7 @@ ha-card { display: block; font-family: var(--ha-font-family-body, Roboto, "Helve
 .btn--secondary:hover { background: color-mix(in srgb, var(--primary-text-color) 10%, var(--secondary-background-color)); }
 .btn--warning { background: var(--civica-danger-fill, var(--error-color)); color: var(--civica-on-danger, var(--text-primary-color)); box-shadow: 0 2px 0 color-mix(in srgb, var(--primary-text-color) 55%, var(--civica-danger-fill, var(--error-color))); }
 .btn--warning:hover { background: color-mix(in srgb, var(--primary-text-color) 20%, var(--civica-danger-fill, var(--error-color))); }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn:disabled:hover { background: var(--primary-color); }
-.btn--secondary:disabled:hover { background: var(--secondary-background-color); }
-.btn--warning:disabled:hover { background: var(--civica-danger-fill, var(--error-color)); }
+.btn:disabled, .btn:disabled:hover { cursor: not-allowed; background: var(--ha-color-fill-disabled-normal-resting, var(--secondary-background-color)); color: var(--ha-color-on-disabled-normal, var(--disabled-text-color)); box-shadow: none; }
 .btn:disabled:active { top: 0; }
 .btn-icon { flex: none; }
 .btn[hidden] { display: none; }
@@ -823,7 +820,7 @@ ha-card { display: block; font-family: var(--ha-font-family-body, Roboto, "Helve
 /* GOV.UK error message component, with its left-hand error border. */
 .form-group--error { padding-left: 15px; border-left: 5px solid var(--error-color); }
 .error-message { margin: 0 0 15px; font-weight: 700; color: var(--error-color); }
-@media (prefers-reduced-motion: reduce) { .shade { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .shade, .hit, .btn, .link, .details-summary { transition: none; animation: none; } }
 @media (forced-colors: active) { .btn:focus-visible, .link:focus-visible, .details-summary:focus-visible { outline: var(--ha-border-width-lg, 3px) solid Highlight; } .hit:focus-visible { stroke: Highlight; } .btn { border: 2px solid ButtonText; } }
 `;
 

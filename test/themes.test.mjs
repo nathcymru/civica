@@ -49,9 +49,10 @@ test('7 native themes each offer separate light and dark modes without restricte
     assert.ok(!JSON.stringify(theme).includes('GDS Transport'));
     assert.equal(theme['ha-border-radius-circle'], undefined, 'preserve native radio/avatar circle');
     assert.equal(theme['ha-border-radius-pill'], undefined, 'preserve native switch affordance');
-    for (const size of ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl']) {
+    for (const size of ['sm', 'md', 'lg', 'xl', '3xl', '4xl', '5xl', '6xl']) {
       assert.equal(theme[`ha-border-radius-${size}`], undefined, `preserve native ${size} radius, including sidebar notification badges`);
     }
+    assert.equal(theme['ha-border-radius-2xl'], '0px', 'the adaptive dialog sets the bottom sheet corners from 2xl alone');
     assert.equal(theme['ha-button-border-radius'], '0px');
     assert.equal(theme['ha-dialog-width-lg'], undefined, 'do not constrain every native dialog to a narrow fixed width');
   }
@@ -61,9 +62,12 @@ test('structural borders stay quiet while control, input and focus boundaries re
   for (const [name, theme] of Object.entries(themes)) for (const [mode, values] of Object.entries(theme.modes)) {
     const v = { ...theme, ...values };
     const quiet = mode === 'light' ? '#CECECE' : '#50565A';
-    for (const key of ['civica-border-quiet', 'ha-card-border-color', 'divider-color', 'mdc-dialog-scroll-divider-color', 'ha-color-border-neutral-quiet', 'wa-color-surface-border', 'wa-color-neutral-border-quiet']) {
+    for (const key of ['civica-border-quiet', 'ha-card-border-color', 'divider-color', 'mdc-dialog-scroll-divider-color', 'wa-color-surface-border', 'wa-color-neutral-border-quiet']) {
       assert.equal(v[key], quiet, `${name} ${mode}: ${key} must use the structural border`);
     }
+    // The picker search field draws its outline from this role, so it must reach 3:1 on the card surface.
+    minimum(v['ha-color-border-neutral-quiet'], v['card-background-color'], 3, `${name} ${mode} picker search outline`);
+    minimum(v['ha-color-neutral-60'], v['card-background-color'], 4.5, `${name} ${mode} picker search placeholder`);
     const control = v['civica-border-interactive'];
     minimum(control, v['card-background-color'], 3, `${name} ${mode} control boundary`);
     assert.ok(contrast(quiet, v['card-background-color']) < contrast(control, v['card-background-color']), `${name} ${mode} divisions must be quieter than controls`);

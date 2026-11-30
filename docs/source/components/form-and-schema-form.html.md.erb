@@ -10,12 +10,14 @@ last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-30"
+    description: "Set the field placeholder and the divider colour in the Civica theme, and updated the contrast figures to match."
+  - date: "2026-11-30"
     description: "Added the override section: the theme keys for the text field, the checkbox, the divider, the grid and the alerts, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the border, placeholder and focus descriptions, the spacing between fields, how the select field is drawn, which fields show a required mark, how errors and helper text are linked and the label and wording of the optional actions button. Listed the contrast of the text field. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Form and schema form specification: the plain HTML form, Home Assistant’s schema form and its field types, with the theme colours they use and the limits of the theme."
   - date: "2026-11-26"
     description: "Added the divider and optional actions fields."
-ai_instructions: "Apply when describing or styling forms in Home Assistant setup dialogs, card editors and integration options. ha-form is drawn by Home Assistant from a list of field descriptions; a dashboard author cannot write one. Text fields (ha-form-string, ha-form-float, a number field in ha-form-integer) are ha-input: a background, a 1 pixel underline that becomes 2 pixels in primary-color on focus, rounded top corners, no outline and no border. Only the checkbox (ha-form-boolean) has a 2 pixel border and the wa-focus-ring. The placeholder follows ha-color-neutral-60, which the Civica theme does not set. Field order, labels, helper text, error wording and visibility belong to each integration. A required text field shows an asterisk after its label; a checkbox shows none. For text fields the helper or error text is the input's aria-describedby target; the alert above a field is not linked to it. Calculated contrast: text 19.59 to 1 on white and 14.86 to 1 on the dark surface; placeholder 2.88 to 1 on white. The keys on this page are the ones Home Assistant 2026.11.1 reads. Use Civica text input, checkbox and other form pages for forms an author writes."
+ai_instructions: "Apply when describing or styling forms in Home Assistant setup dialogs, card editors and integration options. ha-form is drawn by Home Assistant from a list of field descriptions; a dashboard author cannot write one. Text fields (ha-form-string, ha-form-float, a number field in ha-form-integer) are ha-input: a background, a 1 pixel underline that becomes 2 pixels in primary-color on focus, rounded top corners, no outline and no border. Only the checkbox (ha-form-boolean) has a 2 pixel border and the wa-focus-ring. The placeholder follows ha-color-neutral-60, which the Civica theme sets. Field order, labels, helper text, error wording and visibility belong to each integration. A required text field shows an asterisk after its label; a checkbox shows none. For text fields the helper or error text is the input's aria-describedby target; the alert above a field is not linked to it. Calculated contrast: text 19.59 to 1 on white and 14.86 to 1 on the dark surface; placeholder 2.88 to 1 on white. The keys on this page are the ones Home Assistant 2026.11.1 reads. Use Civica text input, checkbox and other form pages for forms an author writes."
 ai_related:
   - path: "/components/text-input.html"
     title: "Text input"
@@ -166,7 +168,7 @@ The Civica theme sets these colours for light and dark modes. The Civica Blue th
 | Label and helper text | `secondary-text-color`, `ha-color-text-secondary` | #484949 | #CBD0D3 |
 | Checkbox focus ring | `wa-focus-ring-color` | #0B0C0C | #FFDD00 |
 
-Calculated from these colours, the value text is 19.59 to 1 on white and 14.86 to 1 on the dark surface, and so is the line under the field. The focus line is 5.17 to 1 on white and 10.02 to 1 on the dark surface. The label and helper text are 9.03 to 1 and 9.55 to 1. The error line is 7.62 to 1 on white, and the error label is 5.16 to 1 on white. The placeholder text is not set by the Civica theme. It keeps Home Assistant’s `#989898`, which is 2.88 to 1 on white and 5.15 to 1 on the dark surface. A theme can change that colour with `ha-color-neutral-60`.
+Calculated from these colours, the value text is 19.59 to 1 on white and 14.86 to 1 on the dark surface, and so is the line under the field. The focus line is 5.17 to 1 on white and 10.02 to 1 on the dark surface. The label and helper text are 9.03 to 1 and 9.55 to 1. The error line is 7.62 to 1 on white, and the error label is 5.16 to 1 on white. The placeholder text takes `ha-color-neutral-60`, which the Civica theme sets to `#484949` in light mode and `#CBD0D3` in dark mode. That is 9.03 to 1 on white and 9.55 to 1 on the dark surface.
 
 Text fields have no focus ring. Focus shows as the thicker line and the label colour only. Field order, labels and error wording are set by each integration, not by the theme.
 
@@ -180,7 +182,7 @@ A fixed value shown as text, in the form “Label: value”. There is no control
 
 <h3 id="child-ha-form--ha-form-divider"><code>ha-form-divider</code></h3>
 
-A thin horizontal line between groups of fields. It has no label, no value and nothing to press. Its colour is the theme’s `ha-color-border-neutral-quiet`, which is #CECECE in light mode and #50565A in dark mode. It is only a visual break. Use an expandable panel when a group needs a name.
+A thin horizontal line between groups of fields. It has no label, no value and nothing to press. Its colour is the theme’s `ha-color-border-neutral-quiet`, which is #8F9498 in light mode and #6F777B in dark mode. It is only a visual break. Use an expandable panel when a group needs a name.
 
 <h3 id="child-ha-form--ha-form-float"><code>ha-form-float</code></h3>
 
@@ -228,7 +230,7 @@ A theme is enough for the colours of a form. `ha-form` is drawn in dialogs and e
 - `ha-color-border-neutral-loud` for the line under the field, `primary-color` for the focus line and label, `secondary-text-color` for the label and `ha-color-text-secondary` for the helper text. The Civica theme sets all four.
 - `wa-form-control-value-color` for the value text. The Civica theme sets it.
 - `ha-color-border-danger-normal` for an invalid line, `ha-color-fill-danger-loud-resting` for an invalid label and `ha-color-on-danger-quiet` for the error text. The Civica theme sets all three.
-- `ha-color-neutral-60` for the placeholder text. The Civica theme does not set it.
+- `ha-color-neutral-60` for the placeholder text. The Civica theme sets it.
 - `ha-border-radius-sm` for the top corners of a text field and `ha-border-radius-md` for the expandable panel. The Civica theme sets neither, so the corners are 4 and 8 pixels.
 - `ha-input-required-marker` and `ha-checkbox-required-marker` for the required mark, which is `*` by default. The Civica theme sets neither.
 - For a checkbox: `ha-border-width-md` (2 pixels in the Civica theme), `ha-checkbox-border-color`, `ha-checkbox-size`, `ha-checkbox-min-touch-size`, `ha-color-fill-primary-loud-resting` for the checked fill, and `wa-focus-ring`, `wa-focus-ring-color` and `wa-focus-ring-offset` for the focus ring.
@@ -272,7 +274,7 @@ If a key stops applying, Home Assistant may have renamed it.
 - The theme sets colours, the checkbox border and the focus ring. A text field has a line under it, not a border.
 - The theme cannot change field order, labels, helper text or error wording.
 - The error for a field is a separate alert above it and is not linked to the field. For a text field, the message that replaces its helper text is the text that the field’s `aria-describedby` points to. Test your own setup dialogs with a screen reader.
-- The placeholder text is 2.88 to 1 on white unless the theme sets `ha-color-neutral-60`.
+- The placeholder text follows `ha-color-neutral-60`, so a theme that does not set it falls back to Home Assistant’s `#989898`, which is 2.88 to 1 on white.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -286,7 +288,7 @@ Success criteria that apply:
 - 3.3.7 Redundant Entry: do not ask for the same answer twice.
 - 3.3.8 Accessible Authentication: password fields have a show and hide button.
 - 2.5.8 Target Size (Minimum): a single checkbox row is at least 56 pixels tall. The checkboxes of a multi-select are 40 pixels tall, and the checkbox of an optional number field has a 40 pixel touch area.
-- 1.4.11 Non-text Contrast: the line under a text field is 19.59 to 1 on white and 14.86 to 1 on the dark surface in the Civica theme. Check the placeholder colour if your theme sets `ha-color-neutral-60`.
+- 1.4.11 Non-text Contrast: the line under a text field is 19.59 to 1 on white and 14.86 to 1 on the dark surface in the Civica theme. The placeholder is 9.03 to 1 on white and 9.55 to 1 on the dark surface. Check the placeholder colour if your own theme sets `ha-color-neutral-60`.
 
 <h2 id="examples">Examples</h2>
 

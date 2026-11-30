@@ -5,10 +5,12 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-29"
-updated_on: "2026-11-29"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-29"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Disabled buttons now use the theme's disabled colours instead of fading, and the floor plan no longer animates when reduced motion is on."
   - date: "2026-11-29"
     description: "First published as a component page: what the card shows, its settings, the tokens it reads, its states and its accessibility behaviour."
 ai_instructions: "Apply when a dashboard needs one card that shows a floor plan and a list of rooms with their lights. Use custom:civica-house-lighting-card. Settings are title, rooms and image; every room needs an id that matches one of six floor-plan regions (lounge, kitchen, bathroom, hall, study, bedroom) and an area or an entities list. Settings opens Home Assistant's own more-info dialog for the room's light group, or for the room's first available light when the group cannot be shown safely. Scenes appear inside that dialog, not on the card. Rooms and the controller package are configured separately: changing rooms on the card does not change what scenes and Turn off target. Installation and the old element name are owned by Install Civica and Compatibility and limits: link to them, do not repeat. Never claim the card proves a real light changed; a request is not a confirmed change. Use a different card for single lights."
@@ -73,6 +75,9 @@ component:
       - "--black-color"
       - "--link-color"
       - "--ha-border-width-lg"
+      - "--ha-color-fill-disabled-normal-resting"
+      - "--ha-color-on-disabled-normal"
+      - "--disabled-text-color"
     registration:
       custom_cards: true
       get_card_size: true
@@ -177,6 +182,7 @@ The card reads these Home Assistant and Civica theme values. It does not set its
 | `--primary-color`, `--dark-primary-color`, `--text-primary-color`, `--ha-color-primary-10`, `--civica-action-hover` | The main button, its hover state and its edge |
 | `--civica-danger-fill`, `--civica-on-danger`, `--error-color` | The flashing-lights confirmation button and error summary |
 | `--ha-color-focus`, `--civica-focus-text`, `--black-color`, `--ha-border-width-lg` | Keyboard focus and the confirmation dialog border |
+| `--ha-color-fill-disabled-normal-resting`, `--ha-color-on-disabled-normal`, `--disabled-text-color` | Disabled buttons. The text is 8.08 to 1 on its fill in light mode and 7.88 to 1 in dark mode |
 | `--link-color` | The help disclosure and links |
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -243,6 +249,6 @@ What the card does:
 - The status line, request messages and error summary are announced. The error summary moves focus to itself, and each link in it moves focus to the message in its room.
 - The flashing-lights confirmation opens as a modal dialog with focus on Cancel.
 - Focus is shown with the Civica yellow, and in forced-colours mode with the system highlight.
-- When reduced motion is on, the floor-plan colour change and the colour strip on scene buttons stay still.
+- When reduced motion is on, the floor-plan colour change and hover, and the colour strip on scene buttons, stay still.
 
 Settings opens Home Assistant's own dialog, so its keyboard behaviour is Home Assistant's. See [Control circular slider](control-circular-slider.html) for the dial it can contain.
