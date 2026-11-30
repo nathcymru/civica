@@ -2,7 +2,7 @@
 
 A consistent Home Assistant theme and component system, using the supplied **Civica** identity. Seven theme colours, accessible light and dark modes, and a Theme colour control beside Home Assistant's theme settings.
 
-This is an independent project. It is not a government service or an official Home Assistant product. Existing `govuk` entity IDs and the `govuk` theme name remain compatible with older installations. The ten earlier palette themes, such as `civica Civic Cobalt Vivid`, were replaced on 18 November 2026: choose a theme colour again after upgrading.
+This is an independent project. It is not a government service or an official Home Assistant product. The `govuk` theme name remains compatible with older installations. The lighting package's helpers and scripts now begin with `civica_lights_`; the lighting card still reads the earlier `govuk_lights_` names until you replace the package (see `lighting/README.md`). The ten earlier palette themes, such as `civica Civic Cobalt Vivid`, were replaced on 18 November 2026: choose a theme colour again after upgrading.
 
 The repository is now `nathcymru/civica`. GitHub redirects old repository links. The documentation has moved to [nathcymru.github.io/civica](https://nathcymru.github.io/civica/); the former Pages address does not redirect.
 

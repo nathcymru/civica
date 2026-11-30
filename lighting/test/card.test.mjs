@@ -35,15 +35,15 @@ test('card source has no innerHTML, eval or remote URLs', () => {
   assert.ok(!/innerHTML|eval\(|new Function|https?:\/\//.test(src));
 });
 test('room groups: every room with lights has a group, and the card opens more-info for it', () => {
-  const groups = rd('lighting/ha/govuk_lighting_groups.yaml').toString();
+  const groups = rd('lighting/ha/civica_lighting_groups.yaml').toString();
   const areaLights = JSON.parse(rd('lighting/ha/area-lights.json').toString());
   const rooms = JSON.parse(rd('lighting/rooms.json').toString()).rooms;
   for (const r of rooms.filter((x) => (areaLights[x.area] ?? []).length)) {
-    assert.ok(groups.includes(`unique_id: "govuk_lights_group_${r.id}"`), `group for ${r.id}`);
+    assert.ok(groups.includes(`unique_id: "civica_lights_group_${r.id}"`), `group for ${r.id}`);
     assert.ok(groups.includes(`name: "Lights ${r.id[0].toUpperCase()}${r.id.slice(1)}"`), `name for ${r.id}`);
   }
   const src = rd('card/src/card.ts').toString();
-  assert.ok(src.includes('hass-more-info') && src.includes('light.govuk_lights_${roomId}'));
+  assert.ok(src.includes('hass-more-info') && src.includes('light.civica_lights_${roomId}'));
 });
 test('no hover-only help text in the card', () => {
   assert.ok(!/Hover over/i.test(rd('card/src/card.ts').toString()));
@@ -56,6 +56,12 @@ test('card shows no scene buttons or tiles on the room list', () => {
 });
 // Guard: the card only reads hass state and calls Home Assistant services; scene loops must stop when lights are turned off elsewhere.
 test('scene loop only drives lights that are still on', () => {
-  const y = rd('lighting/ha/govuk_lighting.yaml').toString();
+  const y = rd('lighting/ha/civica_lighting.yaml').toString();
   assert.match(y, /select\('is_state','on'\)/);
+});
+// Installs that still run the earlier package keep working: the card falls back to the govuk_lights_* names only when the civica_lights_* ones are absent.
+test('card falls back to earlier govuk_lights_* names', () => {
+  const src = rd('card/src/card.ts').toString();
+  for (const earlier of ['light.govuk_lights_${roomId}', 'input_text.govuk_lights_${v.cfg.id}', 'govuk_lights_${name}']) assert.ok(src.includes(earlier), earlier);
+  assert.ok(src.indexOf('light.civica_lights_${roomId}') < src.indexOf('light.govuk_lights_${roomId}'), 'new names are read first');
 });

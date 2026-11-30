@@ -141,3 +141,8 @@ test('reserved lights (owned by another automation) are never driven and are rep
   const none = assessRoom(s, hall, recipes); assert.equal(none.totalLights, 0); assert.equal(none.reservedLights, 2);
   assert.equal(none.availableRecipes[0].reason, 'no_lights');
 });
+test('lights carrying the earlier reserved label stay reserved', () => {
+  const s = snap([['light.spot', 'hall', COL], ['light.b', 'hall', COL]]);
+  s.entities['light.spot'].labels = ['govuk_lighting_reserved'];
+  assert.deepEqual(resolveRoomLights(s, { id: 'hall', name: 'Hall', area: 'hall' }), ['light.b']);
+});

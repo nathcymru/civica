@@ -99,6 +99,17 @@ class GovukHouseLightingCard extends HTMLElement {
     return !!request && (request.inFlight || request.phase === 'sending' || request.phase === 'accepted');
   }
 
+  // Compatibility with installs that still run the earlier package: the
+  // civica_lights_* helpers and scripts are used when present, otherwise the
+  // earlier govuk_lights_* ones, so a dashboard keeps working until the package is replaced.
+  private helperId(domain: string, name: string): string {
+    const next = `${domain}.civica_lights_${name}`, earlier = `${domain}.govuk_lights_${name}`;
+    return !this._hass.states[next] && this._hass.states[earlier] ? earlier : next;
+  }
+  private scriptName(name: string): string {
+    const scripts = this._hass.services?.script;
+    return scripts && !scripts[`civica_lights_${name}`] && scripts[`govuk_lights_${name}`] ? `govuk_lights_${name}` : `civica_lights_${name}`;
+  }
   private snapshot(): Snapshot { const h = this._hass; return { entities: h.entities ?? {}, devices: h.devices ?? {}, states: h.states }; }
 
   private build() {
@@ -178,7 +189,7 @@ class GovukHouseLightingCard extends HTMLElement {
       const visited = new Set(seen).add(id);
       return members.length > 0 && members.every((member: unknown) => typeof member === 'string' && safeMembers(member, visited));
     };
-    const candidates = v.cfg.group ? [v.cfg.group] : [`light.govuk_lights_${roomId}`, `light.lights_${roomId}`];
+    const candidates = v.cfg.group ? [v.cfg.group] : [`light.civica_lights_${roomId}`, `light.govuk_lights_${roomId}`, `light.lights_${roomId}`];
     const group = candidates.find((id) => {
       const state = this._hass.states[id];
       return state && !['unknown', 'unavailable'].includes(state.state) && Array.isArray(state.attributes?.entity_id) && safeMembers(id);
@@ -223,9 +234,9 @@ class GovukHouseLightingCard extends HTMLElement {
     try {
       if (r.safety?.flashing) {
         if (!await this.confirmFlashing(r)) return false;
-        await this._hass.callService('input_boolean', 'turn_on', {}, { entity_id: 'input_boolean.govuk_lights_allow_flashing' });
+        await this._hass.callService('input_boolean', 'turn_on', {}, { entity_id: this.helperId('input_boolean', 'allow_flashing') });
       }
-      await this._hass.callService('script', 'govuk_lights_apply', { room: v.cfg.id, recipe: r.id });
+      await this._hass.callService('script', this.scriptName('apply'), { room: v.cfg.id, recipe: r.id });
       return true;
     } catch (e) {
       console.error('civica-house-lighting-card', e);
@@ -278,7 +289,7 @@ class GovukHouseLightingCard extends HTMLElement {
   }
   private async stop(v: RoomView, off: boolean) {
     const ids = v.caps.lightCapabilities.filter(c => c.status === 'available').map(c => c.entityId);
-    await this.request(v, 'off', ids, () => this._hass.callService('script', 'govuk_lights_stop', { room: v.cfg.id, turn_off: off }));
+    await this.request(v, 'off', ids, () => this._hass.callService('script', this.scriptName('stop'), { room: v.cfg.id, turn_off: off }));
   }
   private async request(v: RoomView, target: 'on' | 'off', ids: string[], send: () => Promise<unknown>) {
     if (this.requestPending(v) || !ids.length) return;
@@ -332,7 +343,7 @@ class GovukHouseLightingCard extends HTMLElement {
     const snap = this.snapshot(); let changed = false;
     for (const v of this.views.values()) {
       const caps = assessRoom(snap, v.cfg, RECIPE_LIST);
-      const owner = snap.states[`input_text.govuk_lights_${v.cfg.id}`]?.state ?? '';
+      const owner = (snap.states[`input_text.civica_lights_${v.cfg.id}`] ?? snap.states[`input_text.govuk_lights_${v.cfg.id}`])?.state ?? '';
       const on = caps.lightCapabilities.filter((c) => snap.states[c.entityId]?.state === 'on').length;
       const sig = JSON.stringify([caps.reservedLights, caps.lightCapabilities.map((c) => [c.entityId, c.status, c.color, c.colorTemp, c.dimmable, snap.states[c.entityId]?.state, snap.states[c.entityId]?.attributes?.assumed_state]), owner]);
       this.observeRequest(v);

@@ -5,7 +5,7 @@ async function openCard(page) {
   await page.goto('/card/dev/');
   await expect(page.getByRole('heading', { name: 'House lighting', exact: true })).toBeVisible();
 }
-async function mountDialogFixture(page, entityId = 'light.govuk_lights_lounge') {
+async function mountDialogFixture(page, entityId = 'light.civica_lights_lounge') {
   // Minimal native light host contract. This does not claim to test actual HA controls.
   await page.evaluate((entityId) => {
     const ha = document.createElement('home-assistant'); ha.attachShadow({ mode: 'open' });
@@ -67,7 +67,7 @@ test('off summaries retain unknown and unavailable members and never count a res
     await expect(hall.locator('[data-role=toggle]')).toBeEnabled({ enabled });
   }
   await page.evaluate(() => {
-    for (const id of ['light.h2', 'light.h3', 'light.hue']) window.fixtureHass.entities[id].labels = ['govuk_lighting_reserved'];
+    for (const id of ['light.h2', 'light.h3', 'light.hue']) window.fixtureHass.entities[id].labels = ['civica_lighting_reserved'];
     window.card.hass = window.fixtureHass;
   });
   await expect(hall.locator('[data-role=sub]')).toHaveText('Lights controlled elsewhere');
@@ -259,8 +259,8 @@ test('native group controls recognise fresh generated IDs and cannot bypass rese
   await openCard(page);
   await page.evaluate(() => {
     const states = window.fixtureHass.states;
-    states['light.lights_lounge'] = { ...states['light.govuk_lights_lounge'], entity_id: 'light.lights_lounge' };
-    delete states['light.govuk_lights_lounge'];
+    states['light.lights_lounge'] = { ...states['light.civica_lights_lounge'], entity_id: 'light.lights_lounge' };
+    delete states['light.civica_lights_lounge'];
     window.card.addEventListener('hass-more-info', (event) => { window.lastMoreInfo = event.detail.entityId; });
     window.card.hass = window.fixtureHass;
   });
@@ -274,7 +274,7 @@ test('native group controls recognise fresh generated IDs and cannot bypass rese
   await page.getByRole('button', { name: 'Settings for Lounge', exact: true }).click();
   expect(await page.evaluate(() => window.lastMoreInfo)).toBe('light.lights_lounge');
   await page.evaluate(() => {
-    window.fixtureHass.entities['light.l2'].labels = ['govuk_lighting_reserved'];
+    window.fixtureHass.entities['light.l2'].labels = ['civica_lighting_reserved'];
     window.card.hass = window.fixtureHass;
   });
   await page.getByRole('button', { name: 'Settings for Lounge', exact: true }).click();
@@ -288,4 +288,16 @@ test('native group controls recognise fresh generated IDs and cannot bypass rese
     await page.getByRole('button', { name: 'Settings for Lounge', exact: true }).click();
     expect(await page.evaluate(() => window.lastMoreInfo)).toBe('light.l1');
   }
+});
+
+test('an install that still runs the earlier package is driven through its govuk_lights_* scripts', async ({ page }) => {
+  await openCard(page);
+  await page.evaluate(() => {
+    window.fixtureHass.services = { script: { govuk_lights_apply: {}, govuk_lights_stop: {} } };
+    window.fixtureHass.callService = (domain, service, data) => { window.calls.push({ domain, service, data }); return new Promise(() => {}); };
+    window.card.hass = window.fixtureHass;
+  });
+  await page.getByRole('button', { name: 'Turn off Lounge', exact: true }).click();
+  const calls = await page.evaluate(() => window.calls);
+  expect(calls[0]).toMatchObject({ domain: 'script', service: 'govuk_lights_stop', data: { room: 'lounge', turn_off: true } });
 });

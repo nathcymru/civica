@@ -1,6 +1,7 @@
 // lighting/engine/discovery.ts
-var RESERVED_LABEL = "govuk_lighting_reserved";
-var isReserved = (s, id) => !!s.entities[id]?.labels?.includes(RESERVED_LABEL);
+var RESERVED_LABEL = "civica_lighting_reserved";
+var EARLIER_RESERVED_LABEL = "govuk_lighting_reserved";
+var isReserved = (s, id) => !!s.entities[id]?.labels?.some((l) => l === RESERVED_LABEL || l === EARLIER_RESERVED_LABEL);
 var isLight = (id) => id.startsWith("light.");
 var members = (s, id) => {
   const e = s.states[id]?.attributes?.entity_id;
@@ -1061,6 +1062,17 @@ var GovukHouseLightingCard = class extends HTMLElement {
     const request = this.requests.get(v.cfg.id);
     return !!request && (request.inFlight || request.phase === "sending" || request.phase === "accepted");
   }
+  // Compatibility with installs that still run the earlier package: the
+  // civica_lights_* helpers and scripts are used when present, otherwise the
+  // earlier govuk_lights_* ones, so a dashboard keeps working until the package is replaced.
+  helperId(domain, name) {
+    const next = `${domain}.civica_lights_${name}`, earlier = `${domain}.govuk_lights_${name}`;
+    return !this._hass.states[next] && this._hass.states[earlier] ? earlier : next;
+  }
+  scriptName(name) {
+    const scripts = this._hass.services?.script;
+    return scripts && !scripts[`civica_lights_${name}`] && scripts[`govuk_lights_${name}`] ? `govuk_lights_${name}` : `civica_lights_${name}`;
+  }
   snapshot() {
     const h = this._hass;
     return { entities: h.entities ?? {}, devices: h.devices ?? {}, states: h.states };
@@ -1164,7 +1176,7 @@ var GovukHouseLightingCard = class extends HTMLElement {
       const visited = new Set(seen).add(id);
       return members2.length > 0 && members2.every((member) => typeof member === "string" && safeMembers(member, visited));
     };
-    const candidates = v.cfg.group ? [v.cfg.group] : [`light.govuk_lights_${roomId}`, `light.lights_${roomId}`];
+    const candidates = v.cfg.group ? [v.cfg.group] : [`light.civica_lights_${roomId}`, `light.govuk_lights_${roomId}`, `light.lights_${roomId}`];
     const group = candidates.find((id) => {
       const state = this._hass.states[id];
       return state && !["unknown", "unavailable"].includes(state.state) && Array.isArray(state.attributes?.entity_id) && safeMembers(id);
@@ -1216,9 +1228,9 @@ var GovukHouseLightingCard = class extends HTMLElement {
     try {
       if (r.safety?.flashing) {
         if (!await this.confirmFlashing(r)) return false;
-        await this._hass.callService("input_boolean", "turn_on", {}, { entity_id: "input_boolean.govuk_lights_allow_flashing" });
+        await this._hass.callService("input_boolean", "turn_on", {}, { entity_id: this.helperId("input_boolean", "allow_flashing") });
       }
-      await this._hass.callService("script", "govuk_lights_apply", { room: v.cfg.id, recipe: r.id });
+      await this._hass.callService("script", this.scriptName("apply"), { room: v.cfg.id, recipe: r.id });
       return true;
     } catch (e) {
       console.error("civica-house-lighting-card", e);
@@ -1297,7 +1309,7 @@ var GovukHouseLightingCard = class extends HTMLElement {
   }
   async stop(v, off) {
     const ids = v.caps.lightCapabilities.filter((c) => c.status === "available").map((c) => c.entityId);
-    await this.request(v, "off", ids, () => this._hass.callService("script", "govuk_lights_stop", { room: v.cfg.id, turn_off: off }));
+    await this.request(v, "off", ids, () => this._hass.callService("script", this.scriptName("stop"), { room: v.cfg.id, turn_off: off }));
   }
   async request(v, target, ids, send) {
     if (this.requestPending(v) || !ids.length) return;
@@ -1369,7 +1381,7 @@ var GovukHouseLightingCard = class extends HTMLElement {
     let changed = false;
     for (const v of this.views.values()) {
       const caps = assessRoom(snap, v.cfg, RECIPE_LIST);
-      const owner = snap.states[`input_text.govuk_lights_${v.cfg.id}`]?.state ?? "";
+      const owner = (snap.states[`input_text.civica_lights_${v.cfg.id}`] ?? snap.states[`input_text.govuk_lights_${v.cfg.id}`])?.state ?? "";
       const on = caps.lightCapabilities.filter((c) => snap.states[c.entityId]?.state === "on").length;
       const sig = JSON.stringify([caps.reservedLights, caps.lightCapabilities.map((c) => [c.entityId, c.status, c.color, c.colorTemp, c.dimmable, snap.states[c.entityId]?.state, snap.states[c.entityId]?.attributes?.assumed_state]), owner]);
       this.observeRequest(v);

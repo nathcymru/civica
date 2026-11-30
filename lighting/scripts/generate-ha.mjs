@@ -1,4 +1,4 @@
-// Generates lighting/ha/govuk_lighting.yaml (a Home Assistant package) from recipes.json + rooms.json.
+// Generates lighting/ha/civica_lighting.yaml (a Home Assistant package) from recipes.json + rooms.json.
 // Recipe data is embedded once, in the shared engine script. Rooms only contribute an area id.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { load, validate, catalogue } from './recipes-lib.mjs';
@@ -21,12 +21,12 @@ for (const r of catalogue(doc)) {
 }
 
 const q = (s) => JSON.stringify(s);
-const MEMBERS = `{% set ns = namespace(l=[]) %}{% for e in area_entities(area) if e.startswith('light.') %}{% set m = state_attr(e,'entity_id') %}{% set ns.l = ns.l + (m | list if m else [e]) %}{% endfor %}{% for e in include %}{% set ns.l = ns.l + [e] %}{% endfor %}{{ ns.l | unique | reject('in', exclude) | reject('in', label_entities('govuk_lighting_reserved')) | sort | list }}`;
+const MEMBERS = `{% set ns = namespace(l=[]) %}{% for e in area_entities(area) if e.startswith('light.') %}{% set m = state_attr(e,'entity_id') %}{% set ns.l = ns.l + (m | list if m else [e]) %}{% endfor %}{% for e in include %}{% set ns.l = ns.l + [e] %}{% endfor %}{{ ns.l | unique | reject('in', exclude) | reject('in', label_entities('civica_lighting_reserved')) | reject('in', label_entities('govuk_lighting_reserved')) | sort | list }}`;
 
 const engine = `
 script:
-  govuk_lights_engine:
-    alias: "GOV.UK lights: engine (internal, called by room wrappers)"
+  civica_lights_engine:
+    alias: "Civica lights: engine (internal, called by room wrappers)"
     mode: parallel
     max: 20
     fields:
@@ -42,12 +42,12 @@ script:
           include: "{{ include | default([], true) }}"
           exclude: "{{ exclude | default([], true) }}"
           rec: "{{ recipes[recipe] }}"
-          owner: "input_text.govuk_lights_{{ room }}"
+          owner: "input_text.civica_lights_{{ room }}"
       - condition: template
         value_template: "{{ rec is defined and rec is mapping }}"
       # Flashing scenes need an explicit opt-in helper; refuse otherwise.
       - condition: template
-        value_template: "{{ not rec.flashing or is_state('input_boolean.govuk_lights_allow_flashing','on') }}"
+        value_template: "{{ not rec.flashing or is_state('input_boolean.civica_lights_allow_flashing','on') }}"
       - action: input_text.set_value
         target: {entity_id: "{{ owner }}"}
         data: {value: "{{ recipe }}"}
@@ -142,14 +142,14 @@ const manual = (r) => {
   return o;
 };
 const wrappers = rooms.map((r) => `
-  govuk_lights_room_${r.id}:
-    alias: "GOV.UK lights: ${r.name}"
+  civica_lights_room_${r.id}:
+    alias: "Civica lights: ${r.name}"
     mode: restart   # restarts only this room
     fields:
       recipe: {description: "Recipe id"}
       brightness: {description: "Optional brightness percent"}
     sequence:${manual(r)}
-      - action: script.govuk_lights_engine
+      - action: script.civica_lights_engine
         data:
           room: ${q(r.id)}
           area: ${q(r.area)}
@@ -160,8 +160,8 @@ const wrappers = rooms.map((r) => `
 `).join('');
 
 const dispatch = `
-  govuk_lights_apply:
-    alias: "GOV.UK lights: apply recipe to room"
+  civica_lights_apply:
+    alias: "Civica lights: apply recipe to room"
     mode: parallel
     max: 20
     fields:
@@ -169,12 +169,12 @@ const dispatch = `
       recipe: {description: "Recipe id", required: true}
       brightness: {description: "Optional brightness percent"}
     sequence:
-      - action: "script.govuk_lights_room_{{ room }}"
+      - action: "script.civica_lights_room_{{ room }}"
         data:
           recipe: "{{ recipe }}"
           brightness: "{{ brightness | default(none) }}"
-  govuk_lights_stop:
-    alias: "GOV.UK lights: stop room scene"
+  civica_lights_stop:
+    alias: "Civica lights: stop room scene"
     description: "Ends any scene in the room. With turn_off, every light is first set to default warm white and then switched off, so the next Turn on is white."
     mode: parallel
     max: 20
@@ -183,10 +183,10 @@ const dispatch = `
       turn_off: {description: "Also switch the room's lights off"}
     sequence:
       - action: input_text.set_value
-        target: {entity_id: "input_text.govuk_lights_{{ room }}"}
+        target: {entity_id: "input_text.civica_lights_{{ room }}"}
         data: {value: "stopped"}
       - action: script.turn_off
-        target: {entity_id: "script.govuk_lights_room_{{ room }}"}
+        target: {entity_id: "script.civica_lights_room_{{ room }}"}
       - variables:
           interrupts: "{{ ${JSON.stringify(Object.fromEntries(rooms.map((r) => [r.id, r.interrupts ?? []]))).replace(/"/g, "'")}[room] }}"
           release: "{{ ${JSON.stringify(Object.fromEntries(rooms.map((r) => [r.id, r.release ?? []]))).replace(/"/g, "'")}[room] }}"
@@ -234,9 +234,9 @@ const dispatch = `
 `;
 const helpers = `
 input_boolean:
-  govuk_lights_allow_flashing:
-    name: "GOV.UK lights: allow flashing scenes"
+  civica_lights_allow_flashing:
+    name: "Civica lights: allow flashing scenes"
 input_text:
-${rooms.map((r) => `  govuk_lights_${r.id}:\n    name: "GOV.UK lights: ${r.name} active recipe"\n    max: 64`).join('\n')}
+${rooms.map((r) => `  civica_lights_${r.id}:\n    name: "Civica lights: ${r.name} active recipe"\n    max: 64`).join('\n')}
 `;
-writeFileSync(new URL('../ha/govuk_lighting.yaml', import.meta.url), `# GENERATED by lighting/scripts/generate-ha.mjs. Do not edit.\n${helpers}${engine}${wrappers}${dispatch}`);
+writeFileSync(new URL('../ha/civica_lighting.yaml', import.meta.url), `# GENERATED by lighting/scripts/generate-ha.mjs. Do not edit.\n${helpers}${engine}${wrappers}${dispatch}`);

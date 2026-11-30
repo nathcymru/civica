@@ -1,8 +1,10 @@
 import type { Snapshot, RoomSource } from './types.ts';
 
 /** Label that marks a light as owned by another automation. The engine never drives these. */
-export const RESERVED_LABEL = 'govuk_lighting_reserved';
-export const isReserved = (s: Snapshot, id: string) => !!s.entities[id]?.labels?.includes(RESERVED_LABEL);
+export const RESERVED_LABEL = 'civica_lighting_reserved';
+// Lights labelled with the earlier label name stay reserved until the label is renamed.
+const EARLIER_RESERVED_LABEL = 'govuk_lighting_reserved';
+export const isReserved = (s: Snapshot, id: string) => !!s.entities[id]?.labels?.some((l: string) => l === RESERVED_LABEL || l === EARLIER_RESERVED_LABEL);
 const isLight = (id: string) => id.startsWith('light.');
 const members = (s: Snapshot, id: string): string[] | null => {
   const e = s.states[id]?.attributes?.entity_id;
