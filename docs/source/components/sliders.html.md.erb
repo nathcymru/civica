@@ -5,17 +5,19 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-12"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the three Home Assistant sliders, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the tooltip default, where each slider appears, which colours the large slider takes in cards and the more-info dialog, the focus ring on each slider, the labels on the editor sliders and the range of the editor slider. Listed the calculated contrast of the tracks and fills. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewritten as the full Control slider specification. It covers the HTML range input and the three Home Assistant sliders, and keeps the exact-entry guidance and examples."
   - date: "2026-11-13"
     description: "Updated the current project name and repository links to Civica."
   - date: "2026-11-12"
     description: "Added five complete slider examples and the native integration boundary."
-ai_instructions: "Apply when a person adjusts a known, bounded value such as brightness or volume. Pair a slider with a visible value, the unit and the bounds, and offer exact entry and step buttons when the task needs precision. Keep the draft apart from the last reported device value. Use a native input type=range in HTML and add no second role=slider. Home Assistant has three sliders: ha-slider, ha-control-slider and the editor-only ha-grid-layout-slider. They are not replaced by Civica markup. ha-slider takes the Civica focus ring; the other two keep a 2 pixel ring in the primary colour, which needs card-mod to change. None of them takes a typed value. Never claim a slider position is a reading when the device is unavailable."
+ai_instructions: "Apply when a person adjusts a known, bounded value such as brightness or volume. Pair a slider with a visible value, the unit and the bounds, and offer exact entry and step buttons when the task needs precision. Keep the draft apart from the last reported device value. Use a native input type=range in HTML and add no second role=slider. Home Assistant has three sliders: ha-slider, ha-control-slider and the editor-only ha-grid-layout-slider. They are not replaced by Civica markup. ha-slider takes the thumb and fill from primary-color and the Civica focus ring colours, and does not read the ring offset. ha-control-slider takes its fill and 2 pixel ring from the tile or state colour, not from primary-color or the Civica focus ring. ha-grid-layout-slider uses a 2 pixel primary-color ring. The keys slider-color and slider-track-color have no effect on ha-slider. None of the three takes a typed value. Never claim a slider position is a reading when the device is unavailable. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/continuous-controls.html"
     title: "Continuous controls and alternatives"
@@ -54,6 +56,12 @@ component:
     - name: "ha-grid-layout-slider"
       origin: "Home Assistant"
       anchor: "child-ha-grid-layout-slider"
+  native:
+    tag: ha-slider
+    tier: native-variable
+    keys: [primary-color, disabled-color, card-background-color, secondary-background-color, primary-text-color, ha-font-size-s, wa-focus-ring, wa-focus-ring-color, ha-slider-track-color, ha-slider-thumb-color, ha-slider-indicator-color, ha-slider-track-size, state-icon-color, state-active-color, state-inactive-color, clear-background-color, secondary-text-color, ha-font-size-m, ha-card-features-border-radius, ha-border-radius-lg]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "input type=range"
     - "ha-slider"
@@ -116,16 +124,20 @@ Make the typed field a text field so a minus sign stays available on phone keypa
 
 <h3 id="child-ha-slider"><code>ha-slider</code></h3>
 
-The small Home Assistant slider, in two sizes (`s`, the default, and `m`) with an optional tooltip. People see it as the number selector in slider mode, in forms, and in entity rows for a `number` entity. There is no card type for it.
+The small Home Assistant slider, in two sizes (`s`, the default, and `m`). Its tooltip is on by default. People see it as the number selector in slider mode, in forms, and in entity rows for a `number` or `input_number` entity. Home Assistant also draws it in the fan row, in the media player volume row, in the light dialog sliders and as the progress bar of the media control card, where the thumb is hidden. No card type is the slider itself.
 
 - Thumb 16 pixels (`s`) or 20 pixels (`m`). The touch area is larger, at 32 pixels.
-- The thumb and filled track take `primary-color`. The track uses Home Assistant’s default disabled colour, which the Civica theme does not set.
-- Focus uses the theme’s focus ring, so the Civica focus colours reach it.
-- Do not rely on `slider-color` or `slider-track-color` in the theme to reach it.
+- The thumb and filled track take `primary-color`. The unfilled track takes Home Assistant’s default `disabled-color`, which the Civica theme does not set.
+- Focus uses the theme’s focus ring, so the Civica focus colour and width reach it. The ring sits on the thumb, and `ha-slider` does not read `wa-focus-ring-offset`.
+- `slider-color` and `slider-track-color` have no effect on it. The keys it reads are `ha-slider-thumb-color`, `ha-slider-indicator-color`, `ha-slider-track-color` and `ha-slider-track-size`. The Civica theme sets none of them.
+- Its name comes from `accessible-label` or `label`. The number and input number rows set it.
+- The value is spoken as a number, without a unit.
+
+`ha-labeled-slider`, which draws a caption above an `ha-slider`, is used in the light dialog. Its caption takes `primary-text-color` and its icon takes `secondary-text-color`. It adds ` *` after the caption unless its `required` setting is turned off.
 
 <h3 id="child-ha-control-slider"><code>ha-control-slider</code></h3>
 
-The large slider in more-info dialogs and card features, vertical or horizontal. It appears for light brightness, cover position, valve position, fan speed, target temperature, target humidity, a number and media volume.
+The large slider in more-info dialogs and card features, vertical or horizontal. It appears for light brightness, light colour temperature, light colour saturation, cover position, cover tilt position, valve position, fan speed, target temperature, target humidity, a number and media volume.
 
 ```yaml
 features:
@@ -140,27 +152,81 @@ features:
 
 The `target-temperature` and `target-humidity` features also take `style: slider`.
 
-- Keys: arrows step, Page Up and Page Down move a tenth of the range, Home and End go to the ends. A tap sets a value, and dragging needs to move 10 pixels first.
+- Keys: arrows step, Page Up and Page Down move a tenth of the range (at least one step), Home and End go to the ends. A tap sets a value, and dragging needs to move 10 pixels first.
 - It is exposed as a slider with the label as its name and the value and unit in words. The tooltip is hidden from assistive technology because the value is already spoken.
-- The fill takes `primary-color`. The track uses the default disabled colour at low opacity.
-- Focus is a 2 pixel ring in the primary colour. The Civica yellow focus ring does not apply. Changing it, or the thickness, needs the card-mod integration.
+- In a card feature the fill and the 2 pixel focus ring take the feature colour, and the track is the same colour at 20 percent. In a tile that colour is `state-icon-color` when the tile is active and `state-inactive-color` when it is not, or the colour set on the card.
+- The target temperature feature and the more-info controls set the fill from the entity state. Those colours come from `state-<domain>-…-color` keys. The Civica theme sets only the generic `state-active-color` and `state-inactive-color`, so Home Assistant’s own colour for a domain applies where it has one.
+- `primary-color` and `disabled-color` are the defaults of the element itself. The cards and dialogs above replace them.
+- The Civica yellow focus ring does not apply, because the slider does not read `wa-focus-ring`. The ring is the fill colour.
 
 <h3 id="child-ha-grid-layout-slider"><code>ha-grid-layout-slider</code></h3>
 
-An editor-only slider. It appears in the dashboard editor when you choose how many columns and rows a card takes in a sections view. People who only use dashboards never see it.
+An editor-only slider. It appears in the dashboard editor when you turn off the recommended size and choose how many columns and rows a card takes in a sections view. People who only use dashboards never see it.
 
-- Range 1 to 4 by default, with a dot for each step.
-- It is exposed as a slider, but it does not set its own name. So do not claim it is labelled.
-- It uses `primary-color`, the card colours and a 2 pixel primary-colour focus ring.
+- Its own range is 1 to 4. In the editor the picker passes the range, so the slider covers the columns of the section, 12 by default, with a dot for each step.
+- The editor names the two sliders “Width” and “Height” and gives each a value in words, such as “Full width”.
+- It uses `primary-color` for the active part and the 2 pixel focus ring, `card-background-color` for the handle and dots, and `disabled-color` for the track.
+- The tooltip uses `clear-background-color` and `primary-text-color`.
 
-Home Assistant sliders do not accept typed values. For exact entry, use the number selector or an entity row in a mode that offers a text box, where the integration offers it, or give people a form with exact entry and step buttons.
+Home Assistant sliders do not accept typed values. For exact entry, use the number selector or a number entity row, which add a text box beside the slider where the integration offers it, or give people a form with exact entry and step buttons.
+
+<h2 id="override">Override</h2>
+
+A theme reaches the colours that the keys below name. Theme keys reach the sliders by inheritance. Where a card or dialog sets a variable on the slider itself, that value wins over the theme key, so the keys below are the ones that still reach. These keys apply to the main element, `ha-slider`, and to the other two sliders as noted:
+
+- `primary-color` for the thumb and filled track of `ha-slider`, or `ha-slider-thumb-color` and `ha-slider-indicator-color` to set them apart.
+- `disabled-color` or `ha-slider-track-color` for the unfilled track, and `ha-slider-track-size` for its thickness. The Civica theme sets none of these.
+- `card-background-color` for the markers, `secondary-background-color` and `primary-text-color` for the tooltip, and `ha-font-size-s` for its text size.
+- `wa-focus-ring` and `wa-focus-ring-color` for the focus ring of `ha-slider`, which does not read the offset.
+- For `ha-control-slider` in cards: `state-icon-color`, `state-active-color` and `state-inactive-color` through the tile colour, `ha-card-features-border-radius` and then `ha-border-radius-lg` for the corners (12 pixels, because the Civica theme sets neither), `clear-background-color` and `primary-text-color` for the tooltip, and `ha-font-size-m` for its text. In the more-info dialog the corners follow `ha-border-radius-6xl`.
+- For `ha-grid-layout-slider`: `primary-color`, `card-background-color`, `disabled-color`, `clear-background-color` and `primary-text-color`.
+
+Calculated from the Civica colours, on a white card in light mode and on `#24282B` in dark mode:
+
+| Part | Light | Dark |
+|---|---|---|
+| `ha-slider` thumb and fill (`primary-color`) | 5.17 to 1 | 10.02 to 1 |
+| `ha-slider` focus ring | 19.59 to 1 | 11.03 to 1 |
+| Card slider fill, active tile (`state-icon-color`) | 19.59 to 1 | 14.86 to 1 |
+| Card slider fill, `state-active-color` | 5.17 to 1 | 10.02 to 1 |
+| Card slider fill, inactive tile (`state-inactive-color`) | 9.03 to 1 | 9.55 to 1 |
+| Card slider track, active tile | 1.57 to 1 | 1.92 to 1 |
+| Card slider track, `state-active-color` | 1.32 to 1 | 1.67 to 1 |
+| Card slider track, inactive tile | 1.39 to 1 | 1.66 to 1 |
+| Editor slider ring and active part (`primary-color`) | 5.17 to 1 | 10.02 to 1 |
+
+In light mode the default unfilled track of `ha-slider` is 1.88 to 1 against white and the editor slider track is 1.28 to 1. The tracks calculated above all sit below 3 to 1 against the card. A theme can raise them only through the track keys above, and a card slider’s track is a fixed 20 percent of its fill colour.
+
+A theme cannot change:
+
+- The thumb size, the touch area, the thumb border and the tooltip placement of `ha-slider`.
+- The thickness of `ha-control-slider` (42 pixels in a card feature, 130 pixels in the more-info dialog), its 2 pixel ring width, its white handle, the 20 percent track opacity and the keys.
+- The 36 pixel thickness, the 2 pixel ring width and the dots of `ha-grid-layout-slider`.
+- The accessible name, the unit in the spoken value and the label wording, which each caller supplies.
+- The colours that the target temperature feature and the more-info controls take from the entity state, beyond the state colour keys above.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a number row, a light brightness feature in a tile, a target temperature feature, the more-info dialog of a light and the card layout editor in a sections view, in both modes, and check:
+
+- `ha-slider` still takes `primary-color` for the thumb and fill and `ha-slider-track-color` for the track.
+- The card slider fill and ring still follow the tile colour keys.
+- The more-info slider still takes its colour from the entity state.
+- The focus ring of `ha-slider` still follows `wa-focus-ring`.
+- The editor sliders still have the names “Width” and “Height”.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - A slider is fast for an approximate value, and the thumb shows where the value sits in its range.
 - It is slow and fiddly for an exact value, and it needs a steady pointer.
 - A native range cannot show “no value”.
-- Home Assistant sliders cannot be replaced with Civica markup. The theme sets colours, and the other settings need card-mod.
+- Home Assistant sliders cannot be replaced with Civica markup. A theme sets their colours, and the corner radius of the large slider in cards. It cannot set their size, ring width or names.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -176,8 +242,8 @@ Success criteria that apply:
 
 - 2.5.7 Dragging Movements: every slider can be moved with the keyboard, and `ha-slider` and `ha-control-slider` also take a tap. Offer step buttons where you can.
 - 2.5.8 Target Size (Minimum): the `ha-slider` touch area is 32 pixels.
-- 1.4.11 Non-text Contrast: the tracks use Home Assistant’s default colours, so measure them on your dashboard.
-- 2.4.7 Focus Visible and 2.4.13 Focus Appearance (AAA): the ring differs between sliders.
+- 1.4.11 Non-text Contrast: the tracks calculated above are below 3 to 1 against the card.
+- 2.4.7 Focus Visible and 2.4.13 Focus Appearance (AAA): the `ha-slider` ring is 19.59 to 1 in light mode and 11.03 to 1 in dark mode. The other two sliders draw a 2 pixel ring in their fill colour.
 - 4.1.2 Name, Role, Value, 1.3.1 and 3.3.2: a label, a role and a value in words.
 - 1.4.10 Reflow: it works at 320 CSS pixels.
 
@@ -187,7 +253,7 @@ These examples use invented values. Changing a control changes only a draft on t
 
 ### Brightness with three equivalent input methods
 
-The typed field and step buttons are alternatives to dragging. A minimum of 1% is an invented range, not a rule for all lights. On and off stay a separate device action.
+The typed field and step buttons are alternatives to dragging. On and off stay a separate device action.
 
 <%= example('spec-slider-brightness') %>
 
