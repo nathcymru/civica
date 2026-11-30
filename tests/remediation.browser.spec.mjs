@@ -190,7 +190,7 @@ test('the legacy lighting element loads from the stable bundle and preserves the
   const calls = await page.evaluate(() => window.calls);
   expect(calls).toHaveLength(2);
   expect(calls[0]).toEqual(calls[1]);
-  expect(calls[0]).toMatchObject({ domain: 'script', service: 'govuk_lights_stop', data: { room: 'lounge', turn_off: true } });
+  expect(calls[0]).toMatchObject({ domain: 'script', service: 'civica_lights_stop', data: { room: 'lounge', turn_off: true } });
   for (const card of [legacy, modern]) {
     await expect(card.locator('[data-room="lounge"].row [data-role=request-status]')).toContainText('Waiting for the requested lights to report off');
     await expect(card.locator('[data-room="lounge"].row [data-role=toggle]')).toBeDisabled();

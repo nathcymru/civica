@@ -6,8 +6,8 @@ The lighting card presents a floor plan and room controls. Home Assistant runs t
 | --- | --- | --- |
 | Recipes | `lighting/recipes/recipes.json` | Canonical definitions for 4 white tones, 7 solid colours and 5 scenes. |
 | Capability engine | `lighting/engine/` | Discovers room lights and adapts recipes to their capabilities. |
-| Scene controller | `lighting/ha/govuk_lighting.yaml` | Generated Home Assistant scripts and helpers. Scenes run independently of the browser. |
-| Native room groups | `lighting/ha/govuk_lighting_groups.yaml` | Generated light groups for whole-room native controls. |
+| Scene controller | `lighting/ha/civica_lighting.yaml` | Generated Home Assistant scripts and helpers. Scenes run independently of the browser. |
+| Native room groups | `lighting/ha/civica_lighting_groups.yaml` | Generated light groups for whole-room native controls. |
 | Card | `card/` | Floor plan, room list, state text, on/off actions, native settings and accessible errors. |
 
 ## Install
@@ -18,7 +18,7 @@ Adapting the lighting controller requires a [source checkout](https://github.com
 2. Copy the archive's `www/civica/` directory to Home Assistant's `config/www/civica/`. Keep `card/dist/` and `card/assets/` alongside one another. The card loads the floor plan relative to its JavaScript module. Scene actions use Home Assistant's native icons.
 3. In **Settings → Dashboards → Resources**, add `/local/civica/card/dist/civica-house-lighting-card.js?v=1.4.1` as a **JavaScript module**.
 4. Review the room mappings in `lighting/rooms.json` and the group membership snapshot in `lighting/ha/area-lights.json`. They describe the original installation, so adapt them to your own entity and area IDs. Run `npm run generate` after changing them.
-5. Copy the generated `lighting/ha/govuk_lighting.yaml` and `lighting/ha/govuk_lighting_groups.yaml` to your Home Assistant `config/packages/` directory. Merge package loading into the existing configuration:
+5. Copy the generated `lighting/ha/civica_lighting.yaml` and `lighting/ha/civica_lighting_groups.yaml` to your Home Assistant `config/packages/` directory. Merge package loading into the existing configuration:
 
    ```yaml
    homeassistant:
@@ -36,6 +36,29 @@ The old `custom:govuk-house-lighting-card` name is still supported. Existing `/l
 The card needs no card-mod or floor-plan add-on. Install the Civica themes separately using the [repository installation guide](../README.md). HACS theme installation does not install this card, its assets or the controller package.
 
 Do not install `lighting/ha/front_door.yaml` as part of a generic card installation. It is a separate, installation-specific example with real entity IDs.
+
+## Moving from earlier installs
+
+Earlier installs used helpers, scripts and groups that begin with `govuk_lights_`. They now begin with `civica_lights_`, and the package files are now `civica_lighting.yaml` and `civica_lighting_groups.yaml`. The card keeps working with the earlier names until you replace the package.
+
+1. Copy `civica_lighting.yaml` and `civica_lighting_groups.yaml` to your Home Assistant `config/packages/` directory.
+2. Remove the two earlier files, `govuk_lighting.yaml` and `govuk_lighting_groups.yaml`, from the same directory.
+3. Restart Home Assistant.
+4. In **Settings → Devices & services → Entities**, search for `govuk_lights_` and delete the orphaned helpers that are left behind.
+5. Update any automations, scripts or dashboards that used the earlier names.
+
+| Earlier name | New name |
+| --- | --- |
+| `input_boolean.govuk_lights_allow_flashing` | `input_boolean.civica_lights_allow_flashing` |
+| `input_text.govuk_lights_<room>` | `input_text.civica_lights_<room>` |
+| `script.govuk_lights_apply` | `script.civica_lights_apply` |
+| `script.govuk_lights_stop` | `script.civica_lights_stop` |
+| `script.govuk_lights_room_<room>` | `script.civica_lights_room_<room>` |
+| `script.govuk_lights_engine` | `script.civica_lights_engine` |
+| `light.govuk_lights_<room>` | `light.civica_lights_<room>` |
+| Label `govuk_lighting_reserved` | Label `civica_lighting_reserved` |
+
+Lights you labelled `govuk_lighting_reserved` stay reserved until you apply the new label.
 
 ## Configure rooms consistently
 
@@ -64,7 +87,7 @@ rooms:
       - light.example_lamp
 ```
 
-`group` is an optional existing light-group entity ID for the native settings dialog. It does not change the controller's membership. Without it, the card checks `light.govuk_lights_<room>` for older installations and `light.lights_<room>` for newly generated groups. Home Assistant may add a numeric suffix when a name is already in use; set `group` to the actual entity ID in that case.
+`group` is an optional existing light-group entity ID for the native settings dialog. It does not change the controller's membership. Without it, the card checks `light.civica_lights_<room>`, then `light.govuk_lights_<room>` for earlier installations, then `light.lights_<room>` for newly generated groups. Home Assistant may add a numeric suffix when a name is already in use; set `group` to the actual entity ID in that case.
 
 Room IDs must match one of the six supplied floor-plan regions: `lounge`, `kitchen`, `bathroom`, `hall`, `study` and `bedroom`. An area or explicit entity list is required for each room. A different floor plan needs matching region coordinates, not only a replacement image.
 
@@ -83,7 +106,7 @@ Failures produce an error summary and an inline room message. Summary links focu
 ## Use recipes from other Home Assistant features
 
 ```yaml
-action: script.govuk_lights_apply
+action: script.civica_lights_apply
 data:
   room: lounge
   recipe: christmas
@@ -91,7 +114,7 @@ data:
 ```
 
 ```yaml
-action: script.govuk_lights_stop
+action: script.civica_lights_stop
 data:
   room: lounge
   turn_off: true
@@ -99,15 +122,15 @@ data:
 
 With `turn_off: true`, the controller first requests default warm white (2700 K) where supported, then switches the room off. This avoids restoring the previous scene colour on the next ordinary Turn on.
 
-Recipe IDs are `candlelight`, `warm_white`, `daylight`, `cool_white`, `red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `rugby`, `football`, `halloween`, `christmas` and `emergency`. The generated JSON and TypeScript files contain the same definitions. `input_text.govuk_lights_<room>` stores the active recipe ID or stopped state.
+Recipe IDs are `candlelight`, `warm_white`, `daylight`, `cool_white`, `red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `rugby`, `football`, `halloween`, `christmas` and `emergency`. The generated JSON and TypeScript files contain the same definitions. `input_text.civica_lights_<room>` stores the active recipe ID or stopped state.
 
 Recipes may be fully supported, adaptive or unsupported. Adaptive scenes use suitable colours, white temperatures or brightness for the available hardware. Availability follows the capability engine; the theme palette never changes the light recipes.
 
 ## Lighting ownership and flashing
 
-Apply the Home Assistant label `govuk_lighting_reserved` to any light controlled by an automation that must retain ownership. The card and generated scene controller exclude those lights. Native group controls are offered only when group membership is compatible with the card's exclusions. Reserved lights are not included in the displayed available-light count.
+Apply the Home Assistant label `civica_lighting_reserved` to any light controlled by an automation that must retain ownership. The card and generated scene controller exclude those lights. Native group controls are offered only when group membership is compatible with the card's exclusions. Reserved lights are not included in the displayed available-light count.
 
-The Emergency scene flashes red and blue. It requires explicit confirmation, is blocked by the controller unless `input_boolean.govuk_lights_allow_flashing` is on, and has a 60-second runtime cap. The card preview itself does not flash. Cancelling confirmation sends no service request; a failed permission request does not start the scene.
+The Emergency scene flashes red and blue. It requires explicit confirmation, is blocked by the controller unless `input_boolean.civica_lights_allow_flashing` is on, and has a 60-second runtime cap. The card preview itself does not flash. Cancelling confirmation sends no service request; a failed permission request does not start the scene.
 
 Scene loops re-read membership and only drive lights that are still on. Turning an individual light off in Home Assistant keeps it off; when none remain on, the scene releases ownership. Other brightness or colour changes can still be overwritten on the next scene cycle until the scene stops.
 

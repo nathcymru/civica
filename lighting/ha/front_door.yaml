@@ -13,7 +13,7 @@
 #
 # Alexa is intentionally omitted: no integration is installed.
 # Lights: Spot 1 is light.innr_hall_1 (warning light). Spots 2 and 3 are the other Hall Innr lights.
-# None of these lights carries the govuk_lighting_reserved label: the lighting card may drive them.
+# None of these lights carries the civica_lighting_reserved label: the lighting card may drive them.
 
 input_text:
   front_door_open_since:
@@ -234,13 +234,13 @@ automation:
                   - action: input_text.set_value
                     continue_on_error: true
                     target:
-                      entity_id: input_text.govuk_lights_hall
+                      entity_id: input_text.civica_lights_hall
                     data:
                       value: stopped
                   - action: script.turn_off
                     continue_on_error: true
                     target:
-                      entity_id: script.govuk_lights_room_hall
+                      entity_id: script.civica_lights_room_hall
                   - action: scene.create
                     continue_on_error: true
                     data:
