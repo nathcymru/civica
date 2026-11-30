@@ -282,7 +282,7 @@ export function buildTheme(palette, name = themeName(palette)) {
   return {
     ...common, ...paletteScale(palette.primary.hex),
     'card-mod-theme': name,
-    'card-mod-card-yaml': '.: |\n  ha-card { border: 1px solid var(--ha-card-border-color); border-radius: 0; box-shadow: none; }\n  ha-card:focus-visible { outline: 3px solid var(--civica-focus-text); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ha-color-focus); }\n  ha-gauge { --primary-background-color: var(--civica-gauge-track); }\n',
+    'card-mod-card-yaml': '.: |\n  ha-card { border: 1px solid var(--ha-card-border-color); border-radius: 0; box-shadow: none; }\n  ha-card:focus-visible { outline: 3px solid var(--civica-focus-text); outline-offset: 3px; box-shadow: 0 0 0 3px var(--ha-color-focus); }\n',
     modes: { light: modeTokens(palette, false), dark: modeTokens(palette, true) },
   };
 }

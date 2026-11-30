@@ -194,3 +194,13 @@ test('native modern, legacy and panel surfaces resolve to the same theme', () =>
 test('committed generated outputs exactly match their canonical sources', () => {
   for (const [path, expected] of Object.entries(generatedFiles())) assert.equal(readFileSync(new URL('../' + path, import.meta.url), 'utf8'), expected, path);
 });
+
+test('the gauge track colour comes from the companion module, not the card-mod string', () => {
+  const module = readFileSync(new URL('../ui/src/civica-ui.ts', import.meta.url), 'utf8');
+  assert.match(module, /localName === 'ha-gauge'/);
+  assert.match(module, /--primary-background-color: var\(--civica-gauge-track\)/);
+  for (const [name, theme] of Object.entries(themes)) {
+    assert.ok(!theme['card-mod-card-yaml'].includes('ha-gauge'), `${name} card-mod string must not target ha-gauge`);
+    assert.ok(theme['card-mod-card-yaml'].includes('ha-card'), `${name} keeps the card rules`);
+  }
+});
