@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -15,7 +15,9 @@ updates:
     description: "Named the serial port selector by its key, and explained how to pick Bluetooth, USB and discovered devices."
   - date: "2026-11-26"
     description: "Added twelve selectors: areas display, automation behaviour, device class, entity name, numeric threshold, period, selector, state class, time zone, clock date format, time format and unit of measurement."
-ai_instructions: "Apply when a Home Assistant form, automation, script or blueprint asks for a value through a selector. A selector is a YAML mapping with one key that names the type, for example selector: { number: { min: 0, max: 100 } }. Home Assistant draws the matching input. To pick a serial port, use the serial_port selector. To pick a Bluetooth, USB or discovered device, use a device selector filtered by integration, or a text field. Give every field one visible label and a hint before the field. A selector does not guarantee a label for assistive technology, so do not claim one. In slider mode the label is plain text before the slider and the slider is not named by it. Do not claim keyboard reordering, and do not claim selector behaviour is the same in every editor."
+  - date: "2026-11-30"
+    description: "Added the override section: what the wrapper reads, which element carries the theme keys for each input a selector draws and what a theme cannot change. Corrected the wrapper properties and its event, the select modes and their default, the icon and theme options, the label selector with multiple, and the touch size note. The keys on the linked pages are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when a Home Assistant form, automation, script or blueprint asks for a value through a selector. A selector is a YAML mapping with one key that names the type, for example selector: { number: { min: 0, max: 100 } }. Home Assistant draws the matching input. To pick a serial port, use the serial_port selector. To pick a Bluetooth, USB or discovered device, use a device selector filtered by integration, or a text field. Give every field one visible label and a hint before the field. A selector does not guarantee a label for assistive technology, so do not claim one. In slider mode the label is plain text before the slider and the slider is not named by it. Do not claim keyboard reordering, and do not claim selector behaviour is the same in every editor. The ha-selector wrapper reads no theme key and fires no event of its own: value-changed comes from the input it draws. For select, list mode is the default with fewer than 6 options and dropdown otherwise; only multiple and reorder give chips. The icon selector does not read fallbackPath. The label selector with multiple: true still offers Add new label. Selectors sit in forms and dialogs outside cards, and theme keys reach the inputs they draw by inheritance; the keys belong to each drawn input, which the linked pages own. The keys on the linked pages are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/schema-selectors.html"
     title: "Schema selectors and configuration forms"
@@ -243,6 +245,13 @@ component:
         - name: "ha-selector-unit_of_measurement"
           origin: "Home Assistant"
           anchor: "child-ha-selector--ha-selector-unit-of-measurement"
+  native:
+    tag: ha-selector
+    tier: unsupported
+    keys: []
+    scope: none
+    performance: "The wrapper adds no CSS and no selector."
+    alternative: "Style the input that the selector draws, using the keys on the page that owns that input: Combobox / autocomplete for the pickers, Target picker, Label picker, User and locale pickers, and Dropdown menu and overflow menu for the select selector."
   tags:
     - "ha-selector"
 ---
@@ -348,15 +357,15 @@ selector:
 
 Many types need no options, so the value can be empty: `boolean:`.
 
-The wrapper takes these properties: `selector` (required), `value`, `label`, `helper`, `placeholder`, `disabled`, `required` (on by default), `narrow` and `context`. It fires `value-changed` when the value changes, and the inner input fires the same event. It can check itself with `reportValidity()` and take focus with `focus()`. It has no slots, no styling variables of its own and no role or ARIA attributes.
+The wrapper takes these properties: `hass`, `name`, `selector` (required), `value`, `label`, `helper`, `localizeValue`, `placeholder`, `disabled`, `required` (on by default), `narrow` and `context`. It fires no event of its own: `value-changed` is the event of the input it draws, passing through. It can check itself with `reportValidity()` and take focus with `focus()`. It has no slots, no styling variables of its own and no role or ARIA attributes.
 
-Older spellings still work: `ui-action` and `ui-color` with a hyphen are read as `ui_action` and `ui_color`, and the old `integration`, `domain`, `device_class`, `manufacturer` and `model` options on the entity and device selectors are read as a `filter`.
+Older spellings still work: `ui-action` and `ui-color` with a hyphen are read as `ui_action` and `ui_color`, and the entity and device selectors pass their options through Home Assistant’s older-spelling handlers first.
 
 **What the Civica theme sets.** The inputs a selector draws take the theme’s text, border and focus colours, font sizes and switch and button sizes. The theme does not restyle selectors separately.
 
 **What stays as Home Assistant draws it.** Which input appears, its layout and its behaviour. Selector options can differ between the automation editor, the dashboard editor and blueprint inputs, so check the form you are working in.
 
-**What needs card-mod.** Nothing: selectors are not in dashboard cards, so there is nothing for card-mod to style.
+**Where theme keys apply.** Selectors sit in forms and dialogs, outside cards, and theme keys reach the inputs they draw by inheritance. See [Override](#override).
 
 Each selector below has its YAML key and options.
 
@@ -532,11 +541,11 @@ YAML key `floor`. Options: `entity`, `device`, `multiple`.
 
 Chooses an icon by name, with a preview. See [Icon picker](icon-picker.html).
 
-YAML key `icon`. Options: `placeholder`, `fallbackPath`.
+YAML key `icon`. Options: `placeholder`. The selector’s type also lists `fallbackPath`, but the icon selector does not read it.
 
 <h3 id="child-ha-selector--ha-selector-label"><code>ha-selector-label</code></h3>
 
-Chooses one or more labels. See [Label picker](label-picker.html).
+Chooses one or more labels. See [Label picker](label-picker.html). The selector asks the picker not to offer “Add new label…”, but with `multiple` the list picker does not pass that on.
 
 YAML key `label`. Options: `multiple`.
 
@@ -596,7 +605,7 @@ YAML key `qr_code`. Options: `data`, `scale`, `error_correction_level`, `center_
 
 <h3 id="child-ha-selector--ha-selector-select"><code>ha-selector-select</code></h3>
 
-Chooses from a fixed list. `options` lists the choices. A single choice in `list` mode is a group of radio buttons, and multiple choices in `list` mode are checkboxes. `box` mode shows large boxes. `dropdown` mode, or the default, shows a menu. `custom_value`, `multiple` or `reorder` give a field with chips. See [Dropdown menu and overflow menu](select.html), [Radios](radios.html) and [Checkbox](checkboxes.html).
+Chooses from a fixed list. `options` lists the choices. If you set no `mode`, the selector uses `list` when there are fewer than 6 options and `dropdown` otherwise. A single choice in `list` mode is a group of radio buttons, and multiple choices in `list` mode are checkboxes. `box` mode, without `multiple`, `reorder` or `custom_value`, shows large boxes. `dropdown` mode shows a menu. `multiple` or `reorder` give a field with chips and an Add button. `custom_value` alone gives a picker that accepts typed values, with no chips. See [Dropdown menu and overflow menu](select.html), [Radios](radios.html) and [Checkbox](checkboxes.html).
 
 YAML key `select`. Options: `multiple`, `custom_value`, `mode`, `options`, `translation_key`, `sort`, `reorder`, `box_max_columns`.
 
@@ -654,9 +663,9 @@ YAML key `text`. Options: `multiline`, `type`, `prefix`, `suffix`, `placeholder`
 
 <h3 id="child-ha-selector--ha-selector-theme"><code>ha-selector-theme</code></h3>
 
-Chooses a theme by name.
+Chooses a theme by name. `include_default` adds Home Assistant’s built-in theme to the list.
 
-YAML key `theme`. Options: none.
+YAML key `theme`. Options: `include_default`.
 
 <h3 id="child-ha-selector--ha-selector-time"><code>ha-selector-time</code></h3>
 
@@ -724,12 +733,41 @@ Chooses a unit of measurement. `device_classes` and `state_classes` limit the un
 
 YAML key `unit_of_measurement`. Options: `device_classes`, `state_classes`, `context`.
 
+<h2 id="override">Override</h2>
+
+The `ha-selector` wrapper reads no theme key, adds no style and no slots, and draws only the input for its type. A theme styles the input, not the wrapper. Selectors sit in forms and dialogs, outside cards, and theme keys reach the drawn inputs by inheritance. These are the inputs, and the page that owns the keys for each:
+
+- `target` draws the target picker. See [Target picker](target-picker.html#override).
+- `label` draws the label picker, or the labels picker with `multiple`. See [Label picker](label-picker.html#override).
+- `theme`, `language`, `country` and `timezone` draw pickers. See [User and locale pickers](user-and-locale-pickers.html#override).
+- `select` draws radios, checkboxes, large boxes, the select with its menu, or a picker with chips. See [Dropdown menu and overflow menu](select.html#override) and [Combobox / autocomplete](combobox-autocomplete.html#override).
+- `boolean` draws a switch row at least 56 pixels high, with its hint in `secondary-text-color`.
+- `text` and `number` draw text inputs or a slider. See [Text input](text-input.html) and [Control slider](sliders.html).
+
+A theme cannot change:
+
+- Which input a selector draws, its layout or its behaviour.
+- The name, role or label of the drawn input. The wrapper adds none.
+
+<h2 id="performance">Performance</h2>
+
+The wrapper adds no CSS and no selector.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a form that uses a selector, in both modes, and check:
+
+- The wrapper still draws only the input and adds no label or role.
+- The `select` selector still uses `list` below 6 options and `dropdown` from 6 options up.
+- The icon selector still does not read `fallbackPath`, and the label selector with `multiple` still offers “Add new label…”.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - One schema gives the right input for each kind of value, so forms stay consistent.
 - Lists of devices, areas and entities come from the home itself, so people choose by name, not by identifier.
 - A selector does not guarantee a label for assistive technology. Each input supplies its own, and some are not named by the selector’s label. In slider mode, for example, the label is plain text before the control and is not passed to the slider.
-- In the service form the row heading is separate text beside the selector, so the heading and the control are not linked.
 - Selectors that can reorder a list use a sortable list. Do not assume a keyboard way to reorder.
 - Behaviour and options can differ between editors.
 
@@ -748,7 +786,7 @@ Success criteria that apply:
 - 2.1.1 Keyboard: check each input you use.
 - 3.3.7 Redundant Entry: do not ask again for a value already given.
 - 2.5.7 Dragging Movements: where a list can be reordered by dragging, a second way is needed.
-- 2.5.8 Target Size (Minimum): the theme sets switches and buttons to 44 pixels.
+- 2.5.8 Target Size (Minimum): the theme sets the switch touch size and the button height to 44 pixels. The target picker’s small buttons use the `s` and `xs` sizes, so check them on a touch screen.
 - 1.4.1 Use of Colour and 1.4.11 Non-text Contrast: check the inputs on your own screen.
 
 One label, one hint and plain option names keep the effort low.

@@ -5,17 +5,19 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the select field, the dropdown menu, the overflow menu and the checkbox row, what a theme cannot change and what to re-check after a Home Assistant update. Corrected where Home Assistant draws ha-select and ha-dropdown, how the field is named and announced, how the chosen item is marked, the checkbox glyphs, the menu border and selected tint keys, the hover colour and the checkbox colour. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewrote the page as the Dropdown menu and overflow menu specification. It now covers Home Assistant’s select, dropdown, overflow menu and list rows as well as the native select."
-  - date: "2026-11-18"
-    description: "When to use, the preselection guidance and the example heading “Choose a saved theme colour” now refer to the 7 theme colours; the 10 palettes were retired."
   - date: "2026-11-26"
     description: "Named the selectable row by its element, ha-list-item-button."
-ai_instructions: "Apply when someone chooses one item from a list, or opens a menu of actions. The native select is the default for a long, familiar list; use radios for a few choices. ha-select and ha-dropdown are Home Assistant’s own; ha-icon-overflow-menu shows one three-dot button on narrow screens and visible icon buttons on wide ones. Menus are built with ha-dropdown and its items, and a clickable row is ha-list-item-button. Name the three-dot button for what it opens, put risky items last and say delete in words. Never put the main action in an overflow menu. A select must not issue a device command. Do not claim the popup colours follow the theme, and do not give a ready-made card-mod selector."
+  - date: "2026-11-18"
+    description: "When to use, the preselection guidance and the example heading “Choose a saved theme colour” now refer to the 7 theme colours; the 10 palettes were retired."
+ai_instructions: "Apply when someone chooses one item from a list, or opens a menu of actions. The native select is the default for a long, familiar list; use radios for a few choices. ha-select and ha-dropdown are Home Assistant’s own: ha-select is drawn in forms and dialogs and in the select rows of the entities card, where a change calls the select service at once. ha-icon-overflow-menu shows one three-dot button on narrow screens and visible icon buttons on wide ones. Menus are built with ha-dropdown and its items, and a clickable row is ha-list-item-button. Name the three-dot button for what it opens, put risky items last and say delete in words. Never put the main action in an overflow menu. In a form you write, a select must not issue a device command. The menu follows the theme: surface card-background-color, border wa-color-surface-border, corners ha-border-radius-md, hover ha-color-fill-neutral-normal-resting, selected row primary-color on ha-color-fill-primary-quiet-resting. The chosen item is marked by weight, colour and background only, with no aria-checked. Checkbox items draw checkbox glyphs, not ticks. aria-haspopup and aria-expanded land on the ha-select field host, not on its button. Theme keys reach these elements by inheritance. Do not give a ready-made card-mod selector. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/radios.html"
     title: "Radio button"
@@ -70,6 +72,12 @@ component:
     - name: "ha-list-item-button"
       origin: "Home Assistant"
       anchor: "child-ha-list-item-button"
+  native:
+    tag: ha-dropdown
+    tier: native-variable
+    keys: [card-background-color, primary-text-color, wa-color-surface-border, ha-border-radius-md, ha-box-shadow-m, ha-dropdown-font-size, ha-font-size-m, ha-color-fill-neutral-normal-resting, ha-color-fill-primary-quiet-resting, ha-color-fill-primary-quiet-hover, primary-color, ha-color-on-neutral-normal, ha-color-on-danger-quiet, divider-color, ha-color-fill-primary-loud-resting, ha-color-fill-primary-loud-hover, ha-color-border-neutral-normal, ha-checkbox-size, ha-checkbox-min-touch-size, disabled-text-color, ha-color-form-background, ha-color-border-neutral-loud, mdc-theme-primary]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "select"
     - "optgroup"
@@ -109,7 +117,7 @@ An overflow menu has a three-dot button and a list of actions that opens from it
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
-The Civica theme sets `primary-color` (`#1D70B8` in light mode, `#C0D7EB` in dark mode), `card-background-color` (`#FFFFFF`, `#24282B`, used for the menu surface), `primary-text-color`, `secondary-text-color`, `divider-color` (`#CECECE`, `#50565A`) and `disabled-text-color`. A selected item uses `primary-color`, with a pale tint that Home Assistant sets itself. The theme sets nothing for popup placement or animation.
+The Civica theme sets `primary-color` (`#1D70B8` in light mode, `#C0D7EB` in dark mode), `card-background-color` (`#FFFFFF`, `#24282B`, used for the menu surface), `primary-text-color`, `secondary-text-color`, `divider-color` and `disabled-text-color`. A selected item uses `primary-color`, with the tint `ha-color-fill-primary-quiet-resting`, a theme key that the Civica theme also sets. The menu border is `wa-color-surface-border`. `divider-color` is read only by the separators of the overflow menu on a wide screen. The theme sets nothing for popup placement or animation.
 
 <h3 id="child-select"><code>&lt;select&gt;</code></h3>
 
@@ -125,33 +133,89 @@ One choice. Its text is what people see. In a single select, the first option is
 
 <h3 id="child-ha-select"><code>ha-select</code></h3>
 
-Home Assistant’s own select. A dashboard author does not write one; you meet it in settings dialogs and forms. It has a label, an optional helper line, a current value, and can be required, disabled or clearable. The field is a button with the label as its accessible name, and the choices open in a dropdown below it, sized to the field. The chosen item is marked. When the select is disabled, the list does not open.
+Home Assistant’s own select. No YAML key adds one, but you meet it in settings dialogs and forms, in the `select` selector, and in the select and input select rows of an entities card. In those card rows the label is the entity’s name, and choosing an item calls the select service at once. A select has a label, an optional helper line, a current value, and can be required, disabled or clearable. It has no invalid state and no error text. The helper line sits below the field and is not linked to it.
+
+The field is a button, drawn like the closed field of a picker (see [Combobox / autocomplete](combobox-autocomplete.html)). Its name is its own text: the label and the chosen value, or the label and the placeholder when nothing is chosen. Home Assistant writes `aria-haspopup="menu"` and `aria-expanded` on the field’s host element, not on the button inside it. The choices open in a dropdown below it, at least as wide as the field. The chosen item is marked by weight, colour and background only. The item keeps its `menuitem` role and has no `aria-checked` or `aria-selected`. When the select is disabled, the list does not open.
 
 <h3 id="child-ha-dropdown"><code>ha-dropdown</code></h3>
 
-Home Assistant’s popup menu. Any element in its trigger slot, often an icon button, opens it, and it holds dropdown items. Items can be plain, show a tick for a checked state, have an icon, be disabled or be marked as dangerous. The menu surface takes `card-background-color`. Menu rows have a minimum height set by Home Assistant. Keyboard use follows the underlying component. Do not confuse it with the menu button in the header, which opens and closes the sidebar and is not a dropdown.
+Home Assistant’s popup menu. Any element in its trigger slot, often an icon button, opens it, and it holds dropdown items. Items can be plain, show a checkbox for a checked state, have an icon, be disabled or be marked as dangerous. A checkbox item draws a checkbox glyph, not a tick. The menu surface takes `card-background-color`. Menu rows are at least 40 pixels high. Home Assistant draws it in the to-do card and in card options, as well as in forms and dialogs.
+
+The keyboard works like this:
+
+- A press on the trigger, with the pointer, Enter or Space, opens the menu, and the first item takes focus, not the chosen one.
+- Arrow Up and Arrow Down move through the items and wrap round. Home and End jump to the first and last.
+- Typing the first letters of an item jumps to it, and the typed letters reset after one second.
+- Enter or Space activates the item. Arrow Right and Arrow Left open and close a submenu.
+- Tab closes the menu. Escape closes it and returns focus to the trigger.
+
+The menu has the role `menu` and each item `menuitem` or, for a checkbox item, `menuitemcheckbox` with `aria-checked`.
 
 <h3 id="child-ha-icon-overflow-menu"><code>ha-icon-overflow-menu</code></h3>
 
-A set of actions for one item, such as a row in a list. On a narrow screen it shows one three-dot button that opens a dropdown of the actions. On a wider screen it shows each action as its own labelled icon button, with a tooltip, separated by thin lines. Each action has an icon and a label. An action can be marked as a warning, shown in the dropdown as dangerous. If there are no actions, nothing is drawn.
+A set of actions for one item, such as a row in a list. On a narrow screen it shows one three-dot button that opens a dropdown of the actions. On a wider screen it shows each action as its own labelled icon button, with a tooltip, separated by thin lines. Each action has an icon and a label. An action can be marked as a warning, shown in the dropdown as dangerous. If there are no actions, nothing is drawn. Whether it shows the three-dot button or the separate icon buttons depends on a `narrow` setting that the screen using it provides. The separators between icon buttons take `divider-color`.
 
 The three-dot button takes its accessible name from a label, “Overflow menu” by default. Give it a name that says what it opens, such as “More actions for Evening lights”. Each icon button is named from its action’s label.
 
 <h3 id="child-ha-check-list-item"><code>ha-check-list-item</code></h3>
 
-A row with text and a checkbox, used in lists where several items can be chosen. It is not a dropdown. It can show a mixed state, and it can be set so that only the checkbox itself responds. The checkbox takes `primary-color`. Use it for choices such as which entities to include; for a single choice use a select or [radios](radios.html).
+A row with text and a checkbox, used in lists where several items can be chosen. It is not a dropdown. It can show a mixed state, and it can be set so that only the checkbox itself responds. The checkbox fill is `ha-color-fill-primary-loud-resting`, and in the Civica theme that is the same colour as `primary-color` in both modes. The row also sets `--mdc-theme-secondary` to `primary-color`, but the checkbox does not read it. Use it for choices such as which entities to include; for a single choice use a select or [radios](radios.html).
 
 <h3 id="child-ha-list-item-button"><code>ha-list-item-button</code></h3>
 
-A row you can select is the list item button. It has a start area for an icon, a headline and an end area, and it can be a link. Home Assistant uses it for the sidebar rows. Give every such row a text label.
+A row you can select is the list item button. It has a start area for an icon, a headline and an end area, and it can be a link. Home Assistant uses it for the sidebar rows, the rows of the target picker and the rows of related items. Give every such row a text label.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the menu and the select field. Home Assistant opens the menu in a popup attached to the dropdown, and theme keys reach it by inheritance. The select and the dropdown sit in forms and dialogs, and also inside some cards. These keys apply to the main element, `ha-dropdown`:
+
+- `card-background-color` for the menu surface and `primary-text-color` for its text. The Civica theme sets both.
+- `wa-color-surface-border` for the 1 pixel border. The Civica theme sets it.
+- `ha-border-radius-md` for the corners (8 pixels by default) and `ha-box-shadow-m` for the shadow. The Civica theme sets neither.
+- `ha-dropdown-font-size`, which falls back to `ha-font-size-m`, for the text size.
+- `ha-color-fill-neutral-normal-resting` for the hover background of a row. The Civica theme sets it, and other neutral surfaces share it.
+- The focus ring of a row follows the `wa-focus-ring-*` keys, which the Civica theme sets to 3 pixels.
+- `primary-color` for the text of the selected item and `ha-color-fill-primary-quiet-resting` for its background, with `ha-color-fill-primary-quiet-hover` on hover. The Civica theme sets the first two.
+- `ha-color-on-neutral-normal` for item icons and `ha-color-on-danger-quiet` for the icon of a dangerous item.
+
+The closed field of `ha-select` is the picker field, so `ha-color-form-background`, `ha-color-border-neutral-loud` and `mdc-theme-primary` apply as they do in [Combobox / autocomplete](combobox-autocomplete.html#override). Home Assistant sets `mdc-text-field-idle-line-color` on an open select field, but nothing reads it.
+
+For the other elements on this page:
+
+- `ha-icon-overflow-menu`: `divider-color` for the separators between icon buttons on a wide screen. The buttons follow [Buttons](buttons.html) and the tooltips follow [Tooltip](tooltip.html).
+- `ha-check-list-item`: `ha-color-fill-primary-loud-resting` for the checkbox fill (`ha-color-fill-primary-loud-hover` on hover), `ha-color-border-neutral-normal` for its border, and `ha-checkbox-size` (20 pixels) and `ha-checkbox-min-touch-size` (40 pixels) for its size. `mdc-checkbox-unchecked-color` and `mdc-checkbox-disabled-color`, which the Civica theme sets, have no effect on this checkbox.
+- `ha-list-item-button`: `disabled-text-color` for a disabled row and `primary-text-color` for the ripple.
+
+A theme cannot change:
+
+- The height and padding of a menu row, the opening animation (none when the device asks for reduced motion), the placement of the menu and the wording.
+- Which item takes focus when the menu opens.
+- The roles and attributes listed above.
+- The checkbox glyphs in a checkbox item.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a select row in an entities card, the menu in a to-do card and an overflow menu on a settings row, in both modes, and check:
+
+- The surface, border, corners, hover and selected colours still follow the keys above.
+- The first item still takes focus when the menu opens, and Escape still returns focus to the trigger.
+- The chosen item in a select still has no `aria-checked` or `aria-selected`.
+- `aria-haspopup` and `aria-expanded` still land on the select field’s host element.
+- The checkbox fill still follows `ha-color-fill-primary-loud-resting`.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - The native select works with the keyboard, phone pickers and assistive technology without extra work.
-- The native select’s open list cannot be themed, and Home Assistant’s dropdown colours come from the card colours, not from a setting of its own.
+- The native select’s open list cannot be themed. Home Assistant’s dropdown follows the theme keys listed under Override.
 - The three-dot button hides actions, so people may not find them.
-- Home Assistant’s dropdowns and overflow menus are drawn by the app. A dashboard author cannot add them.
-- You cannot change the popup’s position, animation or hover colour.
+- No YAML key adds a Home Assistant dropdown or overflow menu. Home Assistant draws them in its own screens and in some cards, such as the select rows of the entities card and the to-do card.
+- A theme cannot change the popup’s position or animation. It changes the hover colour with `ha-color-fill-neutral-normal-resting`, which other neutral surfaces share.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -160,7 +224,7 @@ Use a select for a long, familiar list with a reversible choice. Do not use it f
 - Give a visible label and a useful hint. Use [hint text](hint-text.html) and [error messages](error-message.html) in the usual way.
 - Preselect the saved choice when someone edits it, and keep its name in text. A colour swatch on its own does not name the choice.
 - Do not use the first option as an accidental answer. A required question starts with a placeholder.
-- Selecting an item must not send a device command or reset something else, such as the chosen Energy period. Do not submit the form when the choice changes.
+- In a form you write, selecting an item must not send a device command or reset something else, such as the chosen Energy period. Do not submit the form when the choice changes. Home Assistant’s select rows in an entities card do call the select service as soon as the choice changes, so use one only where people expect an immediate change.
 - Never put the main action in an overflow menu. Show it as a visible button.
 - Name the three-dot button for what it opens. Keep the menu short. Put risky items last, and say what they do in words, such as “Delete automation”, because colour alone does not.
 - If you cannot show a hidden menu, show the actions as visible buttons.
@@ -170,8 +234,8 @@ Success criteria that apply:
 - 4.1.2 Name, Role, Value: the trigger says what it opens.
 - 1.3.1 and 3.3.2: a visible label and instructions.
 - 3.3.1 Error Identification: an error says what to choose.
-- 2.1.1 Keyboard, 2.4.3 Focus Order and 2.4.7 Focus Visible: the native select works with arrow keys and typing, and Home Assistant’s dropdown follows its underlying component.
-- 2.5.8 Target Size (Minimum): menu rows have a minimum height set by Home Assistant.
+- 2.1.1 Keyboard, 2.4.3 Focus Order and 2.4.7 Focus Visible: the native select works with arrow keys and typing, and Home Assistant’s dropdown has the keys listed above.
+- 2.5.8 Target Size (Minimum): menu rows are at least 40 pixels high.
 - 1.4.13 Content on Hover or Focus: tooltips on overflow icon buttons.
 - 3.2.2 On Input: choosing an item does not trigger a surprise.
 - 2.5.1 Pointer Gestures: every action has a simple tap.
