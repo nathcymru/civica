@@ -57,7 +57,10 @@ const common = {
   'ha-heading-card-title-font-weight': '700', 'ha-heading-card-title-line-height': '1.45',
   'ha-card-border-radius': '0px', 'ha-card-border-width': '1px', 'ha-card-box-shadow': 'none',
   'ha-button-border-radius': '0px', 'ha-button-height': '44px',
-  'ha-dialog-border-radius': '0px', 'ha-picture-border-radius': '0px', 'ha-picture-border-radius-sm': '0px',
+  'ha-dialog-border-radius': '0px',
+  // The adaptive dialog sets the bottom sheet's top corners from this key alone, so square it as the dialog is squared.
+  'ha-border-radius-2xl': '0px',
+  'ha-picture-border-radius': '0px', 'ha-picture-border-radius-sm': '0px',
   'ha-border-radius-square': '0px',
   // Preserve the entire native radius scale. HA's notification badge uses xl
   // (and md when collapsed), not circle/pill. Shape is a component decision:
@@ -124,6 +127,7 @@ export function modeTokens(palette, dark) {
   const secondary = dark ? '#CBD0D3' : '#484949';
   const quietBorder = dark ? '#50565A' : '#CECECE';
   const interactiveBorder = dark ? '#9BA4AA' : '#6F777B';
+  const fieldBorder = dark ? '#6F777B' : '#8F9498';
   const active = dark ? mix(primary, WHITE, 0.72) : primary;
   const hover = dark ? mix(primary, WHITE, 0.82) : mix(primary, INK, 0.20);
   const onActive = dark ? INK : WHITE;
@@ -222,6 +226,8 @@ export function modeTokens(palette, dark) {
     ...(dark ? { 'ha-color-neutral-10': '#CCCCCC' } : {}),
     // The small tile badge draws its glyph with white-color. Dark mode badge fills are pale, so the glyph takes ink to keep 4.5:1.
     ...(dark ? { 'white-color': INK } : {}),
+    // The search placeholder in the pickers reads this core neutral. Every semantic role that defaults to it is set above.
+    'ha-color-neutral-60': secondary,
     // Gauge track: reaches 3:1 against the card surface in both modes (applied by card-mod below).
     'civica-gauge-track': dark ? '#6F777B' : '#8F9498',
     ...roleTokens('danger', SEMANTIC.danger, dark),
@@ -229,7 +235,9 @@ export function modeTokens(palette, dark) {
     ...roleTokens('success', SEMANTIC.success, dark),
     // Separate decorative divisions from controls; do not weaken input/focus
     // boundaries to satisfy the visually quieter card treatment.
-    'ha-color-border-neutral-quiet': quietBorder,
+    // The outlined search field in the pickers draws its border from the quiet neutral border,
+    // so that role carries a field-boundary colour that reaches 3:1 on the card surface in both modes.
+    'ha-color-border-neutral-quiet': fieldBorder,
     'ha-color-border-neutral-normal': interactiveBorder,
     'ha-color-border-neutral-loud': text,
     'wa-color-surface-border': quietBorder,

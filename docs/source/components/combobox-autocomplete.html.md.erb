@@ -15,7 +15,9 @@ updates:
     description: "Named the searchable list by its element, ha-picker-combo-box."
   - date: "2026-11-30"
     description: "Added the override section: the theme keys for the closed field, the popover, the rows and the search field, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the rows, the helper text colour, which settings are theme keys and how the picker is announced. Added the search field contrast figures. The keys listed are the ones Home Assistant 2026.11.1 reads."
-ai_instructions: "Apply when a person picks from a long list or types a value with suggestions. In HTML use an input with a datalist for suggestions only. In Home Assistant the searchable selection list is the generic picker (ha-generic-picker), which wraps ha-picker-combo-box and draws its closed field with ha-picker-field. It lives in forms and dialogs, never in a dashboard card. Home Assistant draws no combobox role, no aria-expanded, no aria-controls and no aria-activedescendant: the closed field is a button, the open list is a dialog with a search field and a listbox of options, and the helper and error text are not linked to the field. Do not describe the picker as a combobox. Theme keys reach it by inheritance: the field, popover, row and search colours, the popover width and the shadow are keys; the field height, popover height and behaviour are not. The popover corner follows ha-border-radius-md, not wa-panel-border-radius. Quote the search field contrast only as calculated from theme colours: the outline is 1.57 to 1 on white and 2.0 to 1 on the dark surface, and the placeholder is 2.88 to 1 on white. Keep a visible label and helper text. The keys on this page are the ones Home Assistant 2026.11.1 reads."
+  - date: "2026-11-30"
+    description: "Set the search field outline, the search placeholder and the sheet corners in the Civica theme, and updated the contrast figures to match."
+ai_instructions: "Apply when a person picks from a long list or types a value with suggestions. In HTML use an input with a datalist for suggestions only. In Home Assistant the searchable selection list is the generic picker (ha-generic-picker), which wraps ha-picker-combo-box and draws its closed field with ha-picker-field. It lives in forms and dialogs, never in a dashboard card. Home Assistant draws no combobox role, no aria-expanded, no aria-controls and no aria-activedescendant: the closed field is a button, the open list is a dialog with a search field and a listbox of options, and the helper and error text are not linked to the field. Do not describe the picker as a combobox. Theme keys reach it by inheritance: the field, popover, row and search colours, the popover width and the shadow are keys; the field height, popover height and behaviour are not. The popover corner follows ha-border-radius-md, not wa-panel-border-radius. Quote the search field contrast only as calculated from theme colours: the outline is 3.06 to 1 on white and 3.25 to 1 on the dark surface, and the placeholder is 9.03 to 1 on white and 9.55 to 1 on the dark surface. Keep a visible label and helper text. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/search-input.html"
     title: "Search input"
@@ -156,21 +158,21 @@ A theme is enough for the picker. Pickers sit in forms and dialogs, outside card
 - `ha-generic-picker-width` and `ha-generic-picker-max-width` for the width. The Civica theme sets neither.
 - `ha-box-shadow-m` for the shadow. The Civica theme does not set it.
 - `ha-border-radius-md` for the popover corners (8 pixels by default). The Civica theme does not set it, so the corners are not square. `wa-panel-border-radius`, which the Civica theme sets to 0 pixels, has no effect on the popover, because Home Assistant sets the corner on the popover itself.
-- On a narrow or short screen the list is a sheet. It takes `card-background-color` and `ha-border-radius-2xl` (20 pixels by default).
+- On a narrow or short screen the list is a sheet. It takes `card-background-color` and `ha-border-radius-2xl` for its top corners (20 pixels by default). The Civica theme sets `ha-border-radius-2xl` to 0 pixels, so the sheet corners are square.
 
 **Rows and filter chips**
 
 - `ha-color-fill-primary-quiet-resting` for the background of the selected row and `primary-color` for its text. Calculated from the Civica colours, the selected text is 4.89 to 1 on its tint in light mode and 10.9 to 1 in dark mode.
 - `ha-color-fill-neutral-quiet-hover` for the highlighted row. When the device’s colour scheme is dark, `ha-color-fill-neutral-normal-hover` applies instead. That follows the device setting, not the Home Assistant theme mode. The highlighted row changes its background only, and in light mode the background is 1.17 to 1 against the surface.
 - `primary-color` for the filter chip text and `ha-color-fill-primary-normal-hover` for a selected chip.
-- `ha-color-border-neutral-quiet` for the separators and the divider that shows when the list has scrolled.
+- `ha-color-border-neutral-quiet` for the separators and the divider that shows when the list has scrolled. The Civica theme sets it to `#8F9498` in light mode and `#6F777B` in dark mode, so these lines are darker than other quiet borders.
 - `mdc-select-label-ink-color` for the small label above a value in the field and in a row.
 
 **Search field**
 
 - `ha-color-border-neutral-quiet` for the outline, `card-background-color` for the background, `ha-border-radius-md` for the corners and `primary-color` for the outline when it has focus.
-- `ha-color-neutral-60` for the placeholder text. The Civica theme does not set it, so the placeholder keeps Home Assistant’s `#989898`. `wa-form-control-placeholder-color` does not reach it.
-- Calculated from the theme colours, the outline is 1.57 to 1 on white (`#CECECE`) and 2.0 to 1 on the dark surface (`#50565A`). The placeholder is 2.88 to 1 on white and 5.15 to 1 on the dark surface. The popover border uses the same neutral border colour and is also below 3 to 1 in both modes. A theme can darken the outline with `ha-color-border-neutral-quiet` and the placeholder with `ha-color-neutral-60`.
+- `ha-color-neutral-60` for the placeholder text. The Civica theme sets it to `#484949` in light mode and `#CBD0D3` in dark mode. `wa-form-control-placeholder-color` does not reach it.
+- Calculated from the theme colours, the outline is 3.06 to 1 on white (`#8F9498`) and 3.25 to 1 on the dark surface (`#6F777B`). The placeholder is 9.03 to 1 on white and 9.55 to 1 on the dark surface. The popover border uses `wa-color-surface-border`, which stays the quiet border (`#CECECE` and `#50565A`), so it is 1.57 to 1 on white and 2.0 to 1 on the dark surface, below 3 to 1 in both modes.
 
 **No effect.** Home Assistant sets `mdc-text-field-idle-line-color` on an open field, but nothing reads it. The other `mdc-text-field-*` and `mdc-select-*` line, outline, fill and icon keys, the `input-*` keys and the `wa-form-control-*` keys do not change the closed field.
 
