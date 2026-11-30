@@ -1,11 +1,11 @@
 ---
 title: "Chip"
-description: "Small rounded buttons for suggested actions, filters and chosen items, found in Home Assistant pickers and dialogs."
+description: "Small buttons for suggested actions, filters and chosen items in Home Assistant, and which theme keys reach them."
 section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Chip specification: the three kinds of chip, their options and what the Civica theme does and does not set."
   - date: "2026-11-26"
     description: "Described the options all three chips share."
-ai_instructions: "Apply when explaining Home Assistant chips. The three kinds are ha-assist-chip, ha-filter-chip and ha-input-chip, and they share one base. Chips appear in pickers, editors and dialogs, not as a dashboard card, and card-mod has no reliable way to reach them. Civica sets no chip-specific key. Say selected state in words as well as colour for input chips. Do not claim square corners or contrast."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the three chips, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the corner shapes and height, the chip set, the statements about where chips are used and the focus ring colour. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when explaining Home Assistant chips. The three kinds are ha-assist-chip, ha-filter-chip and ha-input-chip, and they share one base. A dashboard card does not create chips, and card-mod has no reliable way to reach them. Civica sets no chip-specific key. Each chip sets its own height (32 pixels) and corner radius again, so the Civica ha-button-height and ha-button-border-radius never reach a chip. Corners: the assist chip takes ha-assist-chip-container-shape (16 pixels), the filter chip takes ha-border-radius-md, and the input chip is fixed at 16 pixels. A filter chip reports its pressed state and shows a tick; an input chip does not, so say the selected state in words as well as colour. Chips in a chip set are one tab stop. The keys on this page are the ones Home Assistant 2026.11.1 reads. Do not claim square corners or contrast."
 ai_related:
   - path: "/components/buttons.html"
     title: "Button"
@@ -42,6 +44,12 @@ component:
     - name: "ha-assist-chip"
       origin: "Home Assistant"
       anchor: "child-ha-assist-chip"
+  native:
+    tag: ha-filter-chip
+    tier: native-variable
+    keys: [primary-text-color, outline-color, rgb-primary-text-color, ha-chip-label-color, ha-chip-outline-color, ha-chip-outline-width, ha-chip-container-color, ha-chip-label-weight, ha-assist-chip-container-shape, ha-assist-chip-label-text-color, ha-assist-chip-outline-color, ha-filter-chip-selected-container-color, ha-input-chip-selected-container-color, ha-border-radius-md, ha-font-weight-medium, ha-font-weight-normal, wa-focus-ring-color, wa-focus-ring-width, wa-focus-ring-offset]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-input-chip"
     - "ha-filter-chip"
@@ -52,7 +60,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-A chip is a small rounded button. Home Assistant uses three kinds: one for a suggested action, one to switch a filter on and off, and one for an item someone has chosen and can remove. You see them in pickers, editors and dialogs. A dashboard author cannot add a chip to a card.
+A chip is a small button. Home Assistant has three kinds: one for a suggested action, one to switch a filter on and off, and one for an item someone has chosen and can remove. A dashboard author cannot add a chip to a card.
 
 This page covers:
 
@@ -63,10 +71,10 @@ This page covers:
 
 <h2 id="anatomy">Anatomy</h2>
 
-1. A pill with a short text label.
+1. A small button with a short text label.
 2. An optional icon before the label.
 3. For a removable chip, a second button that removes it. Its name is “remove” plus the chip’s label.
-4. Chips of one kind sit together in a set. Tab moves into the set once, and the arrow keys, Home and End move between chips.
+4. Chips can sit together in a chip set, which is a toolbar. Tab moves into the set once, and the arrow keys, Home and End move between chips. A removable chip has two stops, the chip and its remove button, which the left and right arrows move between. A chip outside a set is its own tab stop.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
@@ -83,31 +91,69 @@ All three kinds share these options:
 - Slots for a leading icon, a trailing icon and the remove icon.
 - Style keys: `--ha-chip-container-color`, `--ha-chip-outline-color`, `--ha-chip-outline-width` (1px), `--ha-chip-label-color` and the label size, weight and line height.
 
-What Civica sets: nothing chip-specific. Chips take the label colour from `primary-text-color` and the outline from `outline-color`. In the light and dark themes the outline is `#6F777B` and `#9BA4AA`. The corners stay rounded, because Civica does not set `ha-border-radius-md` or `ha-border-radius-pill`. The focus ring comes from the `wa-focus-ring-*` keys: 3px wide, offset 2px. Test the focus ring on a chip in your own dashboard.
+What Civica sets: nothing chip-specific. Chips take the label colour from `primary-text-color` and the outline from `outline-color`. In the light and dark themes the outline is `#6F777B` and `#9BA4AA`.
+
+The Civica button height and corner radius do not reach chips. Each chip sets its own height of 32 pixels, with 8 pixels of extra touch area above and below, and its own corner radius. The corner of each kind comes from a different source, so the corners stay rounded. `ha-assist-chip-container-shape` sets the assist chip (16 pixels), `ha-border-radius-md` sets the filter chip, and the input chip is fixed at 16 pixels. Civica sets none of them.
+
+The focus ring is the button focus ring from the `wa-focus-ring-*` keys: 3px wide, offset 2px, dark in light mode and yellow in dark mode. Test it on a chip in your own dashboard.
 
 <h3 id="child-ha-input-chip"><code>ha-input-chip</code></h3>
 
-An item the person has chosen, shown so they can remove it. It is always removable. It has a `selected` state, an `avatar` image and a `remove` event. A selected chip is filled with 15% of the text colour, with no outline. That change is colour only, so do not rely on it to show state. Home Assistant uses it for chosen entity types and device classes.
+An item the person has chosen, shown so they can remove it. It is removable by default. It has a `selected` state, an `avatar` image and a `remove` event. A selected chip is filled with 15% of the text colour, with no outline. It does not report a pressed state and shows no tick, so that change is colour only. Do not rely on it to show state.
 
 Style keys: `--ha-input-chip-selected-container-color`, `--ha-input-chip-selected-outline-width` and `--ha-input-chip-icon-size` (18px). Civica sets none of them.
 
 <h3 id="child-ha-filter-chip"><code>ha-filter-chip</code></h3>
 
-A toggle that switches a filter on or off. It is a button that reports its pressed state, and a tick appears when it is selected, so the state is not shown by colour alone. A listener can cancel the change. Home Assistant uses it for date range presets and section filters in pickers.
+A toggle that switches a filter on or off. It is a button that reports its pressed state, and a tick appears when it is selected, so the state is not shown by colour alone. A filter chip with `no-leading-icon` shows no tick. A selected filter chip is filled with the same 15% of the text colour. A listener can cancel the change.
 
-Style keys: `--ha-filter-chip-selected-container-color` and `--ha-filter-chip-selected-outline-width`. Civica sets neither. The label weight is `ha-font-weight-medium`, which Civica sets to 400, so it is regular weight.
+Style keys: `--ha-filter-chip-selected-container-color` and `--ha-filter-chip-selected-outline-width`. Civica sets neither. The label weight is `ha-font-weight-medium`, which Civica sets to 400, so it is regular weight. The other two kinds use `ha-font-weight-normal`.
 
 <h3 id="child-ha-assist-chip"><code>ha-assist-chip</code></h3>
 
-A suggested action. It behaves as an ordinary button, with no pressed state. It can be `filled`, `active` or `elevated`.
+A suggested action. It behaves as an ordinary button, with no pressed state. It can be `filled`, `active` or `elevated`. A soft-disabled chip of any kind stays focusable and reports that it is disabled.
 
 Style keys: `--ha-assist-chip-container-color`, `--ha-assist-chip-container-shape` (16px), `--ha-assist-chip-label-text-color` and `--ha-assist-chip-outline-color`, among others. Civica sets none of them.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of the chips. These keys apply:
+
+- `primary-text-color` for the label and icon, and `outline-color` for the outline. The Civica theme sets both. `ha-chip-label-color`, `ha-chip-outline-color` and `ha-chip-outline-width` change them for every kind, and `ha-chip-container-color` for the fill. `ha-assist-chip-label-text-color` and `ha-assist-chip-outline-color` do the same for the assist chip only. The Civica theme sets none of the chip keys.
+- `ha-filter-chip-selected-container-color` and `ha-input-chip-selected-container-color` for the selected fill. Both default to 15% of the text colour, which the Civica theme can give because it sets `rgb-primary-text-color`.
+- `ha-chip-label-weight` for the label weight, otherwise `ha-font-weight-medium` for the filter chip and `ha-font-weight-normal` for the others.
+- `ha-assist-chip-container-shape` for the assist chip corners and `ha-border-radius-md` for the filter chip corners.
+- `wa-focus-ring-color`, `wa-focus-ring-width` and `wa-focus-ring-offset` for the focus ring.
+
+A theme cannot change:
+
+- The height of a chip, because each chip sets it again at 32 pixels.
+- The corners of the input chip, which are fixed at 16 pixels.
+- `ha-button-height` and `ha-button-border-radius` on a chip, because each chip sets them again.
+- A pressed state or a tick on the input chip. Name the chosen items in words beside the chips.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a Home Assistant screen that shows chips of each kind, in both modes, and check:
+
+- The three corner shapes still come from the three sources above.
+- The 32 pixel height and the `ha-button-*` keys still do not reach chips.
+- The input chip still reports no pressed state.
+- The focus ring still shows on a chip.
+- A chip set is still one tab stop with arrow keys between chips.
+- The key names for the three kinds are unchanged.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - Chips are compact, and each kind has a clear job.
-- Chips live inside Home Assistant’s own dialogs and pickers. They are unsupported as a dashboard element, and the card-mod integration has no reliable way to reach them.
-- The theme cannot make them square or change their colours unless you add the chip keys above to the theme. Civica does not.
+- Chips belong to Home Assistant’s own screens. They are unsupported as a dashboard element, and the card-mod integration has no reliable way to reach them.
+- The theme cannot make the input chip square, and cannot change the height of any chip. It can change the other corners and the colours only through the chip keys above, which Civica does not set.
 - A removable chip’s remove button has its own name, which helps people who cannot see the icon.
 
 For an action on a dashboard card, use a row of [Buttons](buttons.html). For a list of options to tick, use [Checkbox](checkboxes.html).
@@ -120,7 +166,7 @@ Success criteria that apply:
 
 - 4.1.2 Name, Role, Value: a filter chip reports its pressed state, and the remove button has its own name.
 - 2.1.1 Keyboard: arrows move within a set. Tab leaves it.
-- 1.4.1 Use of Colour: a filter chip shows a tick as well as colour. An input chip does not.
+- 1.4.1 Use of Colour: a filter chip shows a tick as well as colour. An input chip does not, so list the chosen items in words beside the chips.
 - 3.3.2 Labels or Instructions and 2.4.7 Focus Visible.
 - 2.5.8 Target Size (Minimum) and 1.4.11 Non-text Contrast: measure these in your own theme.
 

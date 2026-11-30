@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -17,7 +17,9 @@ updates:
     description: "Added the Civica tabs guidance and two Home Assistant examples."
   - date: "2026-11-26"
     description: "Removed entries for tab names Home Assistant does not use, and described content panels under their own heading."
-ai_instructions: "Apply when people switch between a few named views or sections. In Home Assistant, tabs are the view bar at the top of a dashboard (ha-tab-group with ha-tab-group-tab) and the tab bars of editors and settings pages (ha-tab-group, or ha-tab links on config pages). They switch views or pages. They do not hold panels of content, and a dashboard card cannot hold tabs. Tabs have one style, an underline on the active tab. Do not use tabs for a sequence of steps, for comparing two panels, or to hide an urgent device condition. Keep the selected tab when data updates. An empty panel should say why it is empty. Never quote a measured contrast for the view bar."
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the view bar and the settings tabs, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how the active tab differs, the keyboard behaviour, the view bar tab keys and the claim that a tab is tied to its content. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when people switch between a few named views or sections. In Home Assistant, tabs are the view bar at the top of a dashboard (ha-tab-group with ha-tab-group-tab) and the tab links on settings pages (ha-tab). They switch views or pages. They do not hold panels of content, and a dashboard card cannot hold tabs. The active tab differs from the others by a 2 pixel underline, colour and opacity, not by font weight. The dashboard view bar sets the three ha-tab-* variables again, so a theme value for them does not change it; app-header-selection-bar-color changes its indicator. Moving focus with an arrow key also selects the tab, which changes the view. Do not use tabs for a sequence of steps, for comparing two panels, or to hide an urgent device condition. Keep the selected tab when data updates. An empty panel should say why it is empty. The keys on this page are the ones Home Assistant 2026.11.1 reads. Never quote a measured contrast for the view bar."
 ai_related:
   - path: "/components/navigation.html"
     title: "Navigation"
@@ -47,6 +49,12 @@ component:
         - name: "ha-tab"
           origin: "Home Assistant"
           anchor: "child-ha-tab-group--ha-tab"
+  native:
+    tag: ha-tab-group
+    tier: native-variable
+    keys: [app-header-background-color, app-header-text-color, app-header-selection-bar-color, ha-tab-indicator-color, ha-tab-active-text-color, ha-tab-track-color, ha-tab-padding-start, ha-tab-padding-end, primary-color, divider-color, secondary-text-color, ha-font-size-m, wa-focus-ring-color, wa-focus-ring-width]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-tab-group"
     - "ha-tab"
@@ -58,7 +66,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-Tabs let people switch between a few clearly named groups of information, with the current one always shown. Home Assistant uses them as the view bar across the top of a dashboard, and in editors and settings pages.
+Tabs let people switch between a few clearly named groups of information, with the current one always shown. Home Assistant uses them as the view bar across the top of a dashboard, and as the tab links on settings pages.
 
 In Home Assistant, tabs switch views or pages. They do not hold panels of content, and a dashboard card cannot hold tabs. To split content inside a view, see the alternatives below.
 
@@ -70,7 +78,7 @@ This page covers:
 
 <h2 id="anatomy">Anatomy</h2>
 
-A tab bar is a row of labels, one for each view or page, with a line under the current one. The current tab has a 2-pixel underline and stronger text, so its state does not rest on colour alone. When the bar is too long for the screen, it scrolls and shows scroll buttons.
+A tab bar is a row of labels, one for each view or page, with a line under the current one. The current tab has a 2-pixel underline, its full colour and full opacity, while the other tabs are slightly faded. The text weight is the same on every tab. On the settings tabs the current tab differs by colour and underline only. When the bar is too long for the screen, it scrolls and shows scroll buttons.
 
 The bar is not a navigation menu for a whole site. Route navigation across a site belongs on the [Navigation](navigation.html) page. Dashboard views are Home Assistant’s own routes, and the view bar is its way of showing them.
 
@@ -78,14 +86,16 @@ The bar is not a navigation menu for a whole site. Route navigation across a sit
 
 <h3 id="child-ha-tab-group"><code>ha-tab-group</code></h3>
 
-The tab bar that Home Assistant draws at the top of a dashboard, and in the automation trace pages, the card editors, the dashboard dialogs and the tools panel. It is built on the Web Awesome tab group.
+The tab bar that Home Assistant draws at the top of a dashboard. It is built on the Web Awesome tab group.
 
 - **On a dashboard,** each tab is a view. You control them with the dashboard’s `views` list, using `title` and `icon` for each view and `path` for its address. You cannot add other tabs.
-- **Keyboard:** the left and right arrow keys move between tabs, Home and End go to the first and last, and Enter or Space selects. Home Assistant stops Alt and Meta with an arrow from being used, so the browser’s back and forward still work.
-- **Roles:** the bar is a tab list, each tab is a tab with its selected state.
+- **Keyboard:** the bar is one tab stop, on the current tab. The left and right arrow keys move between tabs, Home and End go to the first and last, and Enter or Space selects. With the default setting, moving to a tab with an arrow key also selects it, so on the view bar the view changes as focus moves. With the tabs placed at the start or end, the up and down arrows are used instead. Alt or Meta with an arrow key does not move between tabs, and Home Assistant does not cancel the key.
+- **Roles:** the bar is a tab list, each tab is a tab with its selected state. No tab is linked to a panel, because a tab opens a view. A view tab is named from its view `title`. A view with an icon and no title gives its tab no label of its own, so give every view a title.
 - **Options:** a tab bar can place its tabs top, bottom, start or end, and activate a tab on focus or on Enter. Home Assistant’s own bars set no panels.
 
-**What the Civica theme sets.** In the view bar, the header’s background and white text colours come from the theme (`app-header-background-color` and `app-header-text-color`). The background follows the theme’s primary colour: blue in Civica and Civica Blue, then green, teal, purple, magenta, red and black. The indicator is white and the track is transparent. Elsewhere, the active tab text and the indicator use the theme’s primary colour and the track uses the divider colour. The theme sets none of the tab-specific keys, so Home Assistant’s defaults apply.
+**What the Civica theme sets.** In the view bar, the header’s background and white text colours come from the theme (`app-header-background-color` and `app-header-text-color`; see [Header / top app bar](header.html)). The background follows the theme’s primary colour: blue in Civica and Civica Blue, then green, teal, purple, magenta, red and black. The indicator is white and the track is transparent. The dashboard sets those indicator, active text and track values itself, so the theme keys `ha-tab-indicator-color`, `ha-tab-active-text-color` and `ha-tab-track-color` do not change the view bar. The indicator follows `app-header-selection-bar-color` when it is set, and the header text colour otherwise. The Civica theme sets none of these. In edit mode the view bar uses the edit colours and a second row.
+
+Outside the dashboard view bar, the active tab text and the indicator use the theme’s primary colour and the track uses the divider colour. The theme does not set the tab-specific keys, so Home Assistant’s defaults apply there.
 
 The view bar is the app header, not a card, so the card-mod integration cannot restyle it.
 
@@ -93,7 +103,7 @@ The view bar is the app header, not a card, so the card-mod integration cannot r
 
 `ha-tab` is a different element from the tab inside `ha-tab-group`. The tab inside `ha-tab-group` is called `ha-tab-group-tab`. It has a label, a `panel` name, and `active` and `disabled` states.
 
-`ha-tab` is the simpler tab used in the tab bar of settings pages. Each one is a link to a page, marked as the current page, so it behaves as a list of links rather than as ARIA tabs. It has an icon slot, an `active` state and a `narrow` state. It can show a short badge beside its name, such as the number of waiting updates. In the narrow layout, the badge becomes a dot on the icon, and its text is hidden from sight but still read as part of the link’s name. The active tab uses the theme’s primary colour with a 2-pixel underline, except in the narrow layout.
+`ha-tab` is the simpler tab used in the tab bar of settings pages. Each one is a link to a page, marked as the current page, so it behaves as a list of links rather than as ARIA tabs. Each link is its own tab stop, in page order, and Enter follows it. It has an icon slot, an `active` state and a `narrow` state. It can show a short badge beside its name, such as the number of waiting updates. In the narrow layout, the badge becomes a dot on the icon, and its text is hidden from sight but still read as part of the link’s name. The active tab uses the theme’s primary colour with a 2-pixel underline, except in the narrow layout, where the tabs move to a bar at the foot of the screen.
 
 <h3 id="content-panels">Content panels</h3>
 
@@ -104,6 +114,41 @@ Home Assistant’s tab bars switch views or pages and do not hold content panels
 - A separate dashboard view for each group, which gives real tabs.
 - To show a lower level of grouping, a heading inside the view, such as the Heading card (see [Heading](heading.html)).
 
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of the tabs. These keys apply:
+
+- `app-header-background-color` and `app-header-text-color` for the view bar background and tab text. `app-header-selection-bar-color` for its indicator. The Civica theme sets the first two.
+- `ha-tab-indicator-color`, `ha-tab-active-text-color` and `ha-tab-track-color` for any other tab bar built on the same element. The Civica theme sets none of them.
+- `primary-color` for the active settings tab text and its underline, and `divider-color` and `secondary-text-color` for the settings tab bar. The Civica theme sets them.
+- `ha-font-size-m` for the tab text, and `ha-tab-padding-start` and `ha-tab-padding-end` for the padding. The Civica theme sets only the text size.
+- `wa-focus-ring-color` and `wa-focus-ring-width` for the focus ring on a view tab. The ring is dark in light mode and yellow in dark mode. On a settings tab the ring is on the link, with a pale tint behind it.
+
+A theme cannot change:
+
+- The width of the underline, which is 2 pixels.
+- The tab style. There is one, so a dashboard cannot have two levels of tabs or vertical tabs.
+- Whether a tab holds a panel of content. See [Content panels](#content-panels) for the alternatives.
+- The dashboard view bar through the `ha-tab-*` keys, because the dashboard sets them again.
+- A label for a view tab that has an icon and no title.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a dashboard with three views and a settings screen with tabs, in both modes, and check:
+
+- The view bar still takes its colours from the header keys, and the dashboard still sets its own indicator, active text and track values.
+- Arrow keys, Home and End still move between tabs, and moving focus still selects the tab.
+- A view tab is still named from the view title.
+- The settings tabs are still links, and the current one is still marked as the current page.
+- The underline is still 2 pixels and the other tabs are still slightly faded.
+- The bar still scrolls with buttons at 320 CSS pixels.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - The view bar shows every view at once and marks the current one, so people always know where they are.
@@ -111,7 +156,7 @@ Home Assistant’s tab bars switch views or pages and do not hold content panels
 - Home Assistant’s tabs switch views and pages. A dashboard card cannot hold tabs or panels.
 - The bar has one style, so it cannot show two levels.
 - Tab text and the indicator are small. Test them in your own setup, in light and dark modes.
-- Home Assistant offers variables for the tab indicator, track and active text, but the theme does not set them, so the defaults apply.
+- Home Assistant offers variables for the tab indicator, track and active text. The theme does not set them, and they do not change the dashboard view bar.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -121,12 +166,12 @@ An empty group should say why it is empty and keep its tab, rather than disablin
 
 Success criteria that apply:
 
-- 4.1.2 Name, Role, Value and 1.3.1 Info and Relationships: each tab has a name and a state, and its content is tied to it.
-- 2.1.1 Keyboard, 2.4.3 Focus Order and 2.4.7 Focus Visible: test arrow keys, Home and End in your own setup.
-- 1.4.1 Use of Color and 1.4.11 Non-text Contrast: the current tab is shown by an underline and stronger text as well as colour. Test the indicator against its background.
+- 4.1.2 Name, Role, Value and 1.3.1 Info and Relationships: each tab has a name and a state. A tab opens a view or page, so no panel is tied to it.
+- 2.1.1 Keyboard, 2.4.3 Focus Order and 2.4.7 Focus Visible: test arrow keys, Home and End in your own setup. Moving focus changes the view.
+- 1.4.1 Use of Color and 1.4.11 Non-text Contrast: the current tab is shown by an underline and full opacity as well as colour. Test the indicator against its background.
 - 1.4.10 Reflow: the bar scrolls at 320 CSS pixels. Test it.
 - 2.5.8 Target Size (Minimum): test each tab by touch.
-- 2.4.6 Headings and Labels: each panel has a useful heading.
+- 2.4.6 Headings and Labels: each view or page has a useful heading.
 
 Few tabs, short labels, a steady order and a visible current tab keep the effort low. Follow the [Civica accessibility checks](../accessibility/testing.html) at 320 CSS pixels, with an empty panel and at 200% text.
 

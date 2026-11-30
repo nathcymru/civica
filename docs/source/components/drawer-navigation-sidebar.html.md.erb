@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-29"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-29"
+    description: "Added the override section: the theme keys for the sidebar and drawer, what needs the Civica interface resource, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the expanded width, the menu button colour, keyboard use, the unnamed navigation area and the drawer modes. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Drawer / navigation sidebar specification: how the sidebar and drawer behave, the theme colours that reach them and the limits."
-ai_instructions: "Apply to the Home Assistant sidebar (ha-sidebar) and the drawer that holds it (ha-drawer). The sidebar is app navigation, not a dashboard card, so card-mod and dashboard YAML do not reach it. Six theme keys take effect: sidebar-background-color, sidebar-text-color, sidebar-icon-color, sidebar-selected-icon-color, sidebar-menu-button-background-color and sidebar-menu-button-text-color. sidebar-selected-background-color and sidebar-selected-text-color have no effect in the current release. The selected row is shown by colour and a tint, so a dashboard must also show the current page by words. The Civica theme does not set width, animation, badges or tooltips. Do not claim a contrast ratio, a named landmark or aria-current."
+ai_instructions: "Apply to the Home Assistant sidebar (ha-sidebar) and the drawer that holds it (ha-drawer). The sidebar is app navigation, not a dashboard card, so card-mod and dashboard YAML do not reach it. Six theme keys take effect: sidebar-background-color, sidebar-text-color, sidebar-icon-color, sidebar-selected-icon-color, sidebar-menu-button-background-color and sidebar-menu-button-text-color. sidebar-menu-button-text-color and -background-color colour the whole header strip, not the menu button; the menu icon reads sidebar-icon-color, and the Civica interface resource sets it. sidebar-selected-background-color and sidebar-selected-text-color have no effect in the current release. The sidebar width is fixed by the app at 56 or 256 pixels; --ha-sidebar-expanded-width changes only the header strip and --ha-sidebar-expanded-item-width only the rows. Each of the two lists is one tab stop, with arrow keys, Home and End between rows; Notifications is a button and the other rows are links. The navigation area is a landmark with no name, and the modal drawer has no name. The selected row is shown by colour and a tint, so a dashboard must also show the current page by words. The keys on this page are the ones Home Assistant 2026.11.1 reads. Do not claim a contrast ratio, a named landmark or aria-current."
 ai_related:
   - path: "/components/navigation.html"
     title: "Navigation"
@@ -40,6 +42,12 @@ component:
     - name: "ha-sidebar"
       origin: "Home Assistant"
       anchor: "child-ha-sidebar"
+  native:
+    tag: ha-sidebar
+    tier: native-variable
+    keys: [sidebar-background-color, sidebar-text-color, sidebar-icon-color, sidebar-selected-icon-color, sidebar-menu-button-background-color, sidebar-menu-button-text-color, ha-sidebar-expanded-width, ha-sidebar-expanded-item-width, divider-color, ha-color-focus, ha-color-fill-neutral-quiet-hover, accent-color, text-accent-color, ha-animation-duration-normal]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-drawer"
     - "ha-sidebar"
@@ -67,9 +75,9 @@ The sidebar has a header, then two lists of rows.
 2. The first list holds your panels and scrolls if it is long.
 3. The second list stays fixed at the foot: Settings, Notifications and your user.
 
-Each row is a link with an icon and a text label. A row can show a count: updates and repairs, or notifications. When the sidebar is collapsed, only the icons show, with a tooltip on hover where the device has one. When it is expanded, labels show too.
+Each row has an icon and a text label. The panel rows, Settings and your user are links. Notifications is a button. A row can show a count: updates and repairs, or notifications. When the sidebar is collapsed, only the icons show, with a tooltip on hover where the device has one. The labels are hidden from sight, not removed. When it is expanded, labels show too.
 
-The drawer draws a fixed edge beside the sidebar. On a narrow screen, or where the sidebar is hidden, it slides in over the page and closes when you swipe it away or select outside it.
+The drawer draws a fixed edge beside the sidebar. On a narrow screen, or where the sidebar is hidden, it slides in over the page and closes when you swipe it away, select outside it or press Escape.
 
 <figure class="c-project-figure">
   <img src="<%= docs_path('/images/component-sidebar-anatomy.svg') %>" width="960" height="560" alt="" loading="lazy" decoding="async">
@@ -80,9 +88,9 @@ The drawer draws a fixed edge beside the sidebar. On a narrow screen, or where t
 
 <h3 id="child-ha-drawer"><code>ha-drawer</code></h3>
 
-The drawer has three modes. The default is fixed beside the page. A dismissible drawer slides out of view. A modal drawer slides in over the page and closes when you select outside it or swipe it away. Home Assistant picks the mode, which is modal on a narrow screen. The drawer fires an event when it closes and handles right-to-left languages.
+The drawer element has three modes. The default is fixed beside the page. A dismissible drawer slides out of view, but the Home Assistant app does not use it. A modal drawer slides in over the page. Home Assistant picks the mode: modal on a screen 870 pixels wide or narrower, when the sidebar is set to always hidden, with an external sidebar or in kiosk mode, and fixed otherwise. A modal drawer keeps keyboard focus inside it and closes when you select outside it, swipe it away or press Escape. It has no name of its own for a screen reader. The drawer fires an event when it closes and handles right-to-left languages.
 
-The width of the sidebar is set by the app: 56 pixels plus the device edge inset when collapsed, and 256 pixels plus the inset when expanded. The expanded width reads `--ha-sidebar-expanded-width`, which the Civica theme does not set. The edge line uses `divider-color`, which the Civica theme sets to `#CECECE` in light mode and `#50565A` in dark mode. The sidebar’s animation uses `--ha-animation-duration-normal`, which the Civica theme does not set. Other layout is Home Assistant’s own.
+The width of the sidebar is fixed by the app: 56 pixels plus the device edge inset when collapsed, and 256 pixels plus the inset when expanded. No theme key changes it. `--ha-sidebar-expanded-width` changes only the width of the header strip, and `--ha-sidebar-expanded-item-width` only the width of the rows. The Civica theme sets neither. The edge line uses `divider-color`, which the Civica theme sets to `#CECECE` in light mode and `#50565A` in dark mode. The sidebar’s animation uses `--ha-animation-duration-normal`, which the Civica theme does not set. It becomes almost nothing when a person asks their device for reduced motion. Other layout is Home Assistant’s own.
 
 <h3 id="child-ha-sidebar"><code>ha-sidebar</code></h3>
 
@@ -91,11 +99,13 @@ The sidebar reads these theme keys. The Civica theme sets them as shown.
 | Key | What it colours | Light | Dark |
 |---|---|---|---|
 | `sidebar-background-color` | The sidebar background | `#FFFFFF` | `#17191B` |
-| `sidebar-text-color` | Row labels and the title | `#0B0C0C` | `#FFFFFF` |
+| `sidebar-text-color` | Row labels | `#0B0C0C` | `#FFFFFF` |
 | `sidebar-icon-color` | Row icons | `#484949` | `#CBD0D3` |
 | `sidebar-selected-icon-color` | The selected row’s icon and label, and its tint | `#19578D` | `#C0D7EB` |
-| `sidebar-menu-button-background-color` | The menu button | `#1D70B8` | `#1D70B8` |
-| `sidebar-menu-button-text-color` | The menu button icon | `#FFFFFF` | `#FFFFFF` |
+| `sidebar-menu-button-background-color` | The background of the header strip, behind the title and menu button | `#1D70B8` | `#1D70B8` |
+| `sidebar-menu-button-text-color` | The title text in the header strip | `#FFFFFF` | `#FFFFFF` |
+
+The menu icon itself reads `sidebar-icon-color`, not the two menu button keys. The Civica interface resource sets the icon to the strip’s text colour.
 
 The selected row is shown by its colour and a pale tint. There is no extra mark such as a bar or bold text, so colour does most of the work (1.4.1 Use of Colour). The count badges take their colours from Home Assistant’s accent colours. Civica adds text to the notification count for assistive technology; see [Notifications, acknowledgement and alerts](../home-assistant/notifications-and-delivery.html).
 
@@ -103,13 +113,56 @@ The panel order, and which panels show, are set by each person: they can reorder
 
 The Civica theme does not set the sidebar’s width, animation, badge shape or tooltips. The sidebar is outside every dashboard, so the card-mod integration does not reach it.
 
+<h2 id="override">Override</h2>
+
+A theme is enough for the sidebar colours. These keys apply to every sidebar:
+
+- `sidebar-background-color`, `sidebar-text-color` and `sidebar-icon-color` for the background, the row labels and the row icons.
+- `sidebar-selected-icon-color` for the selected row’s icon, label and tint. It is the only key that colours the selected row. `sidebar-selected-text-color` and `sidebar-selected-background-color` have no effect in this release.
+- `sidebar-menu-button-text-color` and `sidebar-menu-button-background-color` for the whole header strip: its text and its background.
+- `divider-color` for the edge line of the drawer and the line under the header strip.
+- `ha-color-focus` for the focus outline on a row, with a neutral fill behind the row from `ha-color-fill-neutral-quiet-hover`. This is not the Web Awesome focus ring that buttons use.
+- `accent-color` and `text-accent-color` for the count on a row.
+- `ha-animation-duration-normal` for the speed of the slide and the width change.
+
+The Civica theme sets the six sidebar keys, `divider-color` and `accent-color`. It does not set `text-accent-color`, the two expanded width keys or the animation speed.
+
+A theme alone does not change the colour of the menu icon, which reads `sidebar-icon-color`. The Civica interface resource, installed alongside the theme, sets it to the text colour of the strip. The resource also replaces the sidebar title text with the Civica logo. Without the resource, the Civica menu icon would be the row icon colour on the blue strip.
+
+A theme cannot change:
+
+- The width of the sidebar, which is fixed at 56 or 256 pixels.
+- Which mode the drawer uses, or how it swipes and closes.
+- The selected row beyond colour. There is no bar, bold text or `aria-current`. Name the current page in the view title or in a list of links on the dashboard.
+- The name of the navigation landmark or of the modal drawer.
+- The order of the panels, or which are hidden. Each person sets those.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open Home Assistant on a wide screen and on a narrow one, in both modes, and check:
+
+- The drawer is still modal at 870 pixels wide or narrower, and the two widths are still 56 and 256 pixels.
+- The six sidebar keys still colour the sidebar, and the menu icon colour still comes from `sidebar-icon-color`.
+- The two selected keys still have no effect, or whether one now does.
+- The sidebar still has a landmark with no name, and the selected row still has no `aria-current`.
+- Each list is still one tab stop with arrow keys between rows, and Notifications is still a button.
+- The row focus outline still uses `ha-color-focus`.
+- The Civica menu icon colour and logo still show.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - The sidebar is the same on every screen, so people always know where the main places are.
 - Rows have text labels, and people can reorder and hide them.
 - When collapsed it shows icons only, so a new person has to learn what each one means.
 - The current page is shown by colour and tint only.
-- The navigation area has no name of its own that a screen reader could list.
+- The rows sit in a navigation landmark that has no name, so a screen reader lists it without one.
+- The modal drawer has no name either.
 - You cannot add a skip link, a row or a heading to the sidebar from a dashboard.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -121,12 +174,11 @@ Keep the main place names short and the same from one device to the next. Show t
 Success criteria that apply:
 
 - 1.4.1 Use of Colour: the selected row relies on colour and tint, so add words in your own navigation.
-- 2.4.3 Focus Order, 2.4.7 Focus Visible and 2.1.1 Keyboard: the rows are links, so Tab moves through them in order.
-- 2.5.8 Target Size (Minimum): each row is a full-width link.
+- 2.4.3 Focus Order, 2.4.7 Focus Visible and 2.1.1 Keyboard: each of the two lists is one tab stop. The arrow keys, Home and End move between its rows. Test both lists.
+- 2.5.8 Target Size (Minimum): each row is a full-width link or button.
 - 3.2.3 Consistent Navigation: rows keep one order, set by the person.
-- 4.1.2 Name, Role, Value: in the collapsed sidebar the icon is the only visible label, so people who rely on tooltips or a screen reader need the expanded sidebar.
+- 4.1.2 Name, Role, Value: in the collapsed sidebar the icon is the only visible label, although the row text is still there for a screen reader. People who rely on tooltips need the expanded sidebar.
 
-The sidebar colours are set in the theme, in the table above.
 
 <h2 id="examples">Examples</h2>
 
