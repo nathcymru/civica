@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section for the Home Assistant helper line: the two theme keys it reads, what a theme cannot change and what to re-check after a Home Assistant update. Corrected where the helper line is linked to its field, where errors and helper text sit in forms, the size and padding of the helper line and the error colour in the generic picker. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewritten as the full Help / hint text specification. It now covers the Home Assistant helper line, the Civica pattern, what the theme sets and two new examples."
-ai_instructions: "Apply to the help line under a label or legend. Give one fact the person needs before they answer and keep it short. Where you control the markup, give the hint an id and connect it to the field with aria-describedby, keeping any error id in the same attribute. In Home Assistant forms the helper line is not connected to its field, so put anything essential in the label or a paragraph above the field. Do not put links, long explanations or safety instructions in a hint. Never quote a contrast ratio that was not calculated from the theme colours."
+ai_instructions: "Apply to the help line under a label or legend. Give one fact the person needs before they answer and keep it short. Where you control the markup, give the hint an id and connect it to the field with aria-describedby, keeping any error id in the same attribute. In Home Assistant, ha-input-helper-text is drawn by selects, pickers, time and duration fields, labelled sliders and several selectors, and none of them connects it to its field. Text and checkbox fields in a schema form pass their helper text to ha-input or ha-checkbox instead, and that text is the aria-describedby target of the control. Put anything essential in the label or in a paragraph above the field. ha-input-helper-text reads two theme keys: mdc-text-field-label-ink-color for its colour and ha-font-size-s for its size, which every small text shares. The side padding, letter spacing and line height cannot be changed. Do not put links, long explanations or safety instructions in a hint. Calculated contrast of the label ink: 19.59 to 1 on white and 14.86 to 1 on the dark surface. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/content/writing-guidelines/summaries.html"
     title: "Write clear summaries"
@@ -38,6 +40,12 @@ component:
     - name: "Civica hint text pattern"
       origin: "Civica"
       anchor: "child-civica-hint-text-pattern"
+  native:
+    tag: ha-input-helper-text
+    tier: native-variable
+    keys: [mdc-text-field-label-ink-color, ha-font-size-s]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-input-helper-text"
     - "hint"
@@ -66,7 +74,7 @@ From top to bottom, a field with a hint has:
 3. The field or the group of options.
 4. An error message, when validation fails.
 
-In Home Assistant forms the helper line sits under the field, and an error message sits above it. In the Civica pattern the hint sits above the field and the error message comes after the hint.
+In a Home Assistant form, a field error is an alert above the field. For a text field, the validation message replaces the helper text under the field. For a picker, the helper text and the error both sit in the line below the field. In the Civica pattern the hint sits above the field and the error message comes after the hint.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
@@ -76,11 +84,13 @@ The element Home Assistant uses for the small line of help under a field. It hol
 
 A dashboard author does not write this element. Integration and card developers supply the text, as the `helper` of a form field.
 
-It adds no link to its field. It has no role and no id, and the generic picker, which draws its helper line with it, does not connect its field to the line with `aria-describedby`. Do not rely on a screen reader reading the helper line with the field. Put anything people must know in the label, or in a paragraph above the field, and treat the helper line as extra help only.
+It adds no link to its field. It has no role and no id, and the pickers, selects, time fields and sliders that draw their helper line with it do not connect their field to the line with `aria-describedby`. Do not rely on a screen reader reading the helper line with the field. Put anything people must know in the label, or in a paragraph above the field, and treat the helper line as extra help only.
 
-**What the Civica theme sets.** The helper line takes the label ink colour, which is `#0B0C0C` in light mode and `#FFFFFF` in dark mode. Its text size is Home Assistant’s small text size, 14 pixels scaled in the Civica theme. In the generic picker the helper text uses the secondary text colour, `#484949` in light mode and `#CBD0D3` in dark mode, and the error text uses the theme’s error colour, `#CA3535` in light mode and `#F0C6C6` in dark mode.
+Text fields and checkboxes in a schema form (`ha-form-string`, `ha-form-float`, the number field of `ha-form-integer` and `ha-form-boolean`) do not use this element. They pass their helper text to `ha-input` or `ha-checkbox`, which draw it in their own hint area, and that area is the described-by text of the control. See [Form and schema form](form-and-schema-form.html).
 
-**What stays as Home Assistant draws it.** The element has no variable for its own size, so the small text size changes every small text in Home Assistant, not only this line. The padding of 16 pixels at the start of the line stays as it is.
+**What the Civica theme sets.** The helper line takes the label ink colour, which is `#0B0C0C` in light mode and `#FFFFFF` in dark mode. Its text size is `ha-font-size-s`, Home Assistant’s small text size, 14 pixels scaled in the Civica theme. Calculated from the theme colours, the label ink is 19.59 to 1 on white and 14.86 to 1 on the dark surface; the surface behind the line depends on the dialog that holds it. In the generic picker the helper text uses the secondary text colour, `#484949` in light mode and `#CBD0D3` in dark mode. The picker’s error text uses `mdc-theme-error` first and `error-color` second, `#CA3535` in light mode and `#F0C6C6` in dark mode in the Civica theme, and only when the picker is marked invalid with an error message. `ha-form` does not mark a picker invalid.
+
+**What stays as Home Assistant draws it.** The element reads the shared `ha-font-size-s` key, so changing the small text size changes every small text in Home Assistant, not only this line. The padding of 16 pixels at the start and the end of the line stays as it is.
 
 <h3 id="child-civica-hint-text-pattern">Civica hint text pattern</h3>
 
@@ -95,13 +105,42 @@ The pattern for a hint under a label, used in Civica’s own theme settings and 
 
 This connection is what lets a screen reader read the label, the hint and any error together. A short hint keeps that reading short.
 
-**What needs more than the theme.** Home Assistant’s own forms draw their helper line with `ha-input-helper-text`, which the card-mod integration cannot connect to a field. Use the pattern where you control the markup, and use the label for anything essential in Home Assistant forms.
+**What needs more than the theme.** A theme cannot connect the Home Assistant helper line to a field. Use the pattern where you control the markup, and use the label for anything essential in Home Assistant forms.
+
+<h2 id="override">Override</h2>
+
+This section covers the Home Assistant helper line only. Theme keys reach it by inheritance. It is drawn in forms and dialogs, not in a dashboard card. These keys apply to the main element, `ha-input-helper-text`:
+
+- `mdc-text-field-label-ink-color` for the text colour. Home Assistant maps it to its input label colour. The Civica theme sets it to `#0B0C0C` in light mode and `#FFFFFF` in dark mode.
+- `ha-font-size-s` for the text size. The Civica theme sets it to 14 pixels scaled. Every small text in Home Assistant shares it, including the hint of `ha-input`.
+
+The callers add their own rules. The generic picker adds a margin, the secondary text colour for its helper text and an error colour from `mdc-theme-error`, then `error-color`. `ha-form-integer` adds a small top margin, and the time field adds its own padding and line height.
+
+A theme cannot change:
+
+- The 16 pixel padding at the start and the end, the letter spacing and the line height.
+- The missing role and id, and the missing link to a field.
+- The wording, which the field that uses it supplies.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a form with a select, a time field and a slider, in both modes, and check:
+
+- The helper line still takes `mdc-text-field-label-ink-color` and `ha-font-size-s`.
+- The helper line still has no role, no id and no link to its field.
+- The padding is still 16 pixels at the start and the end.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - A hint puts the answer to “what do I type?” where people are looking.
 - In the Civica pattern the hint is connected to the field, so it is not only visual.
-- The Home Assistant helper line is not connected to its field, and its size is fixed to the small text size.
+- The Home Assistant helper line is not connected to its field, and its size follows the shared small text size.
 - A hint cannot carry a link, a manual or a safety instruction.
 - A long hint is read out every time the field is reached.
 

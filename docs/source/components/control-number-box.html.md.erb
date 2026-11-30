@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the number box, what a theme cannot change and what to re-check after a Home Assistant update. Corrected which colour the focus ring takes, which key sets the corner radius in a card feature, the range that Page Up and Page Down step by and what a theme can change. Listed the calculated contrast of the background, the value and the ring. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-25"
     description: "Added the Control number box specification: the buttons and value, keyboard use, YAML for the card feature and what the theme does not change."
-ai_instructions: "Apply to the Home Assistant plus and minus number control (ha-control-number-buttons). It is a spinbutton with two buttons, not a text input. Dashboard authors meet it as the numeric-input card feature with style buttons, and in target-temperature, target-humidity and media volume features. Set a label, or the value has no name. Keyboard users use the value, because the plus and minus buttons are not in the tab order. The buttons are narrow, so do not claim 44 pixel targets. Colours and the corner radius need card-mod. Do not describe it as an input type=number."
+ai_instructions: "Apply to the Home Assistant plus and minus number control (ha-control-number-buttons). It is a spinbutton with two buttons, not a text input. Dashboard authors meet it as the numeric-input card feature with style buttons, and in target-temperature, target-humidity and media volume features. Set a label, or the value has no name. Keyboard users use the value, because the plus and minus buttons are not in the tab order. The buttons are 35 pixels wide, so do not claim 44 pixel targets. The theme reaches the value colour (primary-text-color), the background colour (disabled-color at 20 percent opacity), the corner radius in a card feature (ha-card-features-border-radius, else ha-border-radius-lg, not ha-border-radius-md) and, outside the target-temperature feature, the focus ring (secondary-text-color). The target-temperature feature sets the ring to the entity state colour. The Civica theme does not set disabled-color, so the background is 1.12 to 1 against white in light mode, calculated. Do not describe it as an input type=number. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/sliders.html"
     title: "Control slider"
@@ -37,6 +39,12 @@ component:
     - name: "ha-control-number-buttons"
       origin: "Home Assistant"
       anchor: "child-ha-control-number-buttons"
+  native:
+    tag: ha-control-number-buttons
+    tier: native-variable
+    keys: [primary-text-color, secondary-text-color, disabled-color, ha-card-features-border-radius, ha-border-radius-lg]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-control-number-buttons"
 ---
@@ -80,13 +88,46 @@ features:
 
 The same buttons appear when you set `style: buttons` on the `target-temperature` and `target-humidity` features, and in the media player volume buttons feature.
 
-Keyboard: the value is a spinbutton that people reach with Tab. The arrow keys change it by one step, Page Up and Page Down by a tenth of the range, and Home and End go to the minimum and maximum when they are set. The plus and minus buttons are left out of the tab order on purpose. Each button has a name, “Increment” or “Decrement”.
+Keyboard: the value is a spinbutton that people reach with Tab. The arrow keys change it by one step. Page Up and Page Down change it by a tenth of the range, or by one step when the minimum and maximum are not both set. Home and End go to the minimum and maximum when they are set. Pressing a button also moves focus to the value. The plus and minus buttons are left out of the tab order on purpose. Each button has a name, “Increment” or “Decrement”.
 
 The control needs a `label`. Without it the value has no accessible name.
 
-Variables in the Civica theme that it reads: `primary-text-color` for the value, and `secondary-text-color` for the focus ring around the value. The ring is 2 pixels wide. The corners stay rounded, because the Civica theme does not set `ha-border-radius-md`. The background colour uses Home Assistant’s default disabled colour at low opacity, which the Civica theme does not set.
+The volume buttons feature takes a `step` setting, 5 by default, with a range of 0 to 100. The target humidity feature steps by the entity’s `target_humidity_step`, or 1.
 
-Things that need the card-mod integration: the background colour, the corner radius and the focus colour. Test the exact selector in your own dashboard. Making the buttons larger, or putting them back in the tab order, is not something a theme can do.
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours and the corners. Home Assistant draws the number box in card features, which sit in cards, and theme keys reach it by inheritance. These keys apply to the main element, `ha-control-number-buttons`:
+
+- `primary-text-color` for the value and the icons. The Civica theme sets it.
+- `disabled-color` for the background, drawn at 20 percent opacity, and for disabled text. The Civica theme does not set it, so the background uses Home Assistant’s default grey.
+- `ha-card-features-border-radius` for the corners in a card feature, and `ha-border-radius-lg` when that is not set. The Civica theme sets neither, so the corners are 12 pixels. `ha-border-radius-md` does not reach the number box in a card feature.
+- `secondary-text-color` for the 2 pixel focus ring around the value, in the numeric-input, target-humidity and volume buttons features. The Civica theme sets it.
+
+The target-temperature feature sets the ring to the entity’s state colour on every number box it draws, so a theme cannot change the ring there.
+
+Calculated from the colours, Home Assistant’s default background against white in light mode is 1.12 to 1, so the shape of the control relies on its buttons and value, not on the fill. The value text is 17.5 to 1 on that background. The ring is 9.03 to 1 on white and 9.55 to 1 on the dark surface. A theme can darken the background with `disabled-color`, which also colours disabled text.
+
+A theme cannot change:
+
+- The 20 percent opacity of the background, the 2 pixel width of the ring and the 35 pixel width of each button.
+- The tab order of the buttons, and the wording “Increment” and “Decrement”.
+- The keyboard model.
+- The ring colour in the target-temperature feature.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a numeric-input, a target-temperature and a target-humidity feature on a tile card, in both modes, and check:
+
+- The value, background, corners and ring still follow the keys above.
+- The corners still follow `ha-card-features-border-radius`, then `ha-border-radius-lg`.
+- The target-temperature ring is still the state colour.
+- The buttons are still 35 pixels wide and still left out of the tab order.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -94,6 +135,7 @@ Things that need the card-mod integration: the background colour, the corner rad
 - A long jump takes many presses. Use the [slider](sliders.html) when people need to cover a wide range.
 - Each button is about 35 pixels wide, which is below 44 pixels. It meets the 24 pixel minimum for width.
 - A person using only a keyboard cannot reach the buttons, but can use the arrow keys on the value.
+- The background is a faint tint of the disabled colour, so it is 1.12 to 1 against white by default in light mode.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -107,9 +149,9 @@ Success criteria that apply:
 
 - 4.1.2 Name, Role, Value and 2.1.1 Keyboard: the value is a spinbutton with a name when `label` is set.
 - 3.3.2 Labels or Instructions: set the label.
-- 2.4.7 Focus Visible: the ring is on the value only. Check it in your own dashboard.
+- 2.4.7 Focus Visible: the ring is on the value only. It is 9.03 to 1 on white in the Civica theme, except in the target-temperature feature, where it takes the state colour.
 - 2.5.8 Target Size (Minimum): the buttons are 35 pixels wide by the feature height.
-- 1.4.11 Non-text Contrast: check the button background contrast in your own dashboard.
+- 1.4.11 Non-text Contrast: the background is 1.12 to 1 against white by default in light mode. Darken it with `disabled-color` if the control must be found by its fill.
 
 <h2 id="examples">Examples</h2>
 
