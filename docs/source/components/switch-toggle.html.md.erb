@@ -5,15 +5,17 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the switch and the swipe switch, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how entity rows name the switch and when they show two buttons, which sizes apply in rows, the header and forms, which keys the swipe switch reads, how the arrow keys work on the switch and the disabled dimming. Listed the calculated contrast of the track and thumb. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Switch / toggle specification: the native switch, the Home Assistant switch in settings and entity rows, and the swipe switch in tile controls."
   - date: "2026-11-26"
     description: "Removed an entry for a switch that Home Assistant does not draw."
-ai_instructions: "Apply when a control turns one setting or device on or off at once. A switch acts immediately; use a checkbox when the choice is confirmed by a button. Every switch needs a visible label that says what it controls and, where it helps, the state in words. In Home Assistant the settings and entity-row switch is ha-switch, built on the Web Awesome switch. ha-control-switch is the swipe switch inside tile controls and the more-info dialog and cannot be placed alone. A Markdown card cannot hold a switch, because role switch is removed. In entity rows the switch is expected to be drawn smaller than the theme size, so tell people to check its size in their own dashboard. Never claim a measured focus appearance or contrast. The old switch-checked keys do not control ha-switch."
+ai_instructions: "Apply when a control turns one setting or device on or off at once. A switch acts immediately; use a checkbox when the choice is confirmed by a button. Every switch needs a visible label that says what it controls and, where it helps, the state in words. In Home Assistant the settings and entity-row switch is ha-switch, built on the Web Awesome switch. ha-control-switch is the swipe switch inside tile controls and the more-info dialog and cannot be placed alone. A Markdown card cannot hold a switch, because role switch is removed. Theme keys set the size of ha-switch in forms and editors. Entity rows read the three --ha-entity-toggle-switch-* keys instead, and the Entities card header switch uses fixed sizes that no key changes. The swipe switch takes its colours from the tile or state colour, not from primary-color. The old switch-checked keys do not control ha-switch. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/checkboxes.html"
     title: "Checkbox"
@@ -49,6 +51,12 @@ component:
     - name: "ha-control-switch"
       origin: "Home Assistant"
       anchor: "child-ha-control-switch"
+  native:
+    tag: ha-switch
+    tier: native-variable
+    keys: [ha-switch-background-color, ha-switch-background-color-hover, ha-switch-border-color, ha-switch-thumb-background-color, ha-switch-thumb-border-color, ha-switch-checked-background-color, ha-switch-checked-border-color, ha-switch-checked-thumb-background-color, ha-switch-size, ha-switch-thumb-size, ha-switch-width, ha-switch-min-touch-size, ha-switch-thumb-box-shadow, ha-switch-disabled-opacity, ha-entity-toggle-switch-width, ha-entity-toggle-switch-size, ha-entity-toggle-switch-thumb-size, wa-form-control-border-width, wa-focus-ring, wa-focus-ring-color, wa-focus-ring-offset, disabled-text-color, state-icon-color, state-active-color, state-inactive-color, ha-card-features-border-radius, ha-border-radius-lg]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "switch"
     - "toggle"
@@ -93,35 +101,87 @@ A standard Home Assistant Markdown card cannot carry one. It keeps only a checkb
 
 Home Assistant’s switch for settings forms and entity rows, built on the Web Awesome switch. It represents two states, on and off. Many places in the interface use it, including the toggle in an Entities card row.
 
-- **What it takes:** `checked`, `disabled`, `required`, `name` and `value`, a `size`, a `hint`, a visible label, and an `accessible-label` that assistive technology announces but does not show. It also has a `haptic` setting that gives a small vibration on change, for a switch whose change applies at once.
-- **What it does:** it fires `change` and `input` events, and its inner control is a native input with `role="switch"`.
-- **Entity rows:** the toggle in an Entities card row is named after the entity. If the state cannot be toggled, the row shows two buttons, one to turn on and one to turn off. It is disabled when the state is unavailable.
-- **From YAML:** a dashboard author cannot place `ha-switch` on its own. It comes with the Entities card’s toggle rows (`type: toggle-entity`) and the card header toggle. You cannot change the label text beside the switch inside those rows, print “On” or “Off” inside the track, or set the haptic option.
+- **What it takes:** `checked`, `disabled`, `required`, `name` and `value`, a `hint`, a visible label, and an `accessible-label` that assistive technology announces but does not show. It also has a `haptic` setting that gives a small vibration on change, for a switch whose change applies at once. Its `size` setting changes the text size. The track and thumb sizes come from the keys below.
+- **What it does:** it fires a `change` event, and its inner control is a native input with `role="switch"`. Space toggles it. The right arrow turns it on and the left arrow turns it off, and Enter does nothing.
+- **Entity rows:** the toggle in an Entities card row is named “Toggle” and the entity name. The row shows the switch for the states on, off, unavailable and unknown. When the entity reports an assumed state, or its state is unknown, the row shows two buttons instead, named “Turn {name} off” and “Turn {name} on”. Other states show the state as text. The switch is disabled when the state is unavailable.
+- **From YAML:** a dashboard author cannot place `ha-switch` on its own. It comes with the Entities card’s toggle rows (`type: toggle-entity`), the fan, group and valve rows, and the card header toggle. Home Assistant also draws it in forms, such as the boolean selector, and in the card layout editor. You cannot change the label text beside the switch inside those rows, print “On” or “Off” inside the track, or set the haptic option.
 
 **What the Civica theme sets.** The theme sets the track, thumb, border and hover colours for on and off, in light and dark modes, and the size, thumb size, width and minimum touch size. In each of the eight themes the checked track takes that theme’s primary colour. In light mode it is blue in Civica and Civica Blue, and green, teal, purple, magenta, red or black in the others. The unchecked border and thumb are near-black in light mode and white in dark mode. The unchecked track is white in light mode and dark grey in dark mode.
 
-**Where the size differs.** In Entities card rows, the switch is 38 pixels wide, with a 20-pixel track and a 14-pixel thumb. Home Assistant reads those sizes from its own `--ha-entity-toggle-switch-width`, `--ha-entity-toggle-switch-size` and `--ha-entity-toggle-switch-thumb-size` variables, which the theme does not set. A row switch is therefore smaller than the theme size.
+**Where the size differs.** In forms and editors the switch takes the theme size: 28 pixels high, with a 20 pixel thumb and a 48 pixel width. In toggle rows, which include the Entities card, fan, group and valve rows, it is 38 pixels wide, with a 20 pixel track and a 14 pixel thumb. Home Assistant reads those sizes from `--ha-entity-toggle-switch-width`, `--ha-entity-toggle-switch-size` and `--ha-entity-toggle-switch-thumb-size`, which the theme does not set. The Entities card header toggle uses the same three sizes as fixed values and ignores those keys. The 44 pixel minimum touch size from the theme still applies to the row switch.
 
 **Focus.** The focus ring uses the theme’s focus settings: a 3-pixel solid ring, set 2 pixels away from the switch. The ring is near-black in light mode and yellow in dark mode.
 
-**Disabled.** A disabled switch is dimmed, its label uses the disabled text colour, and the pointer shows that it is not allowed.
+**Disabled.** A disabled switch is dimmed to 30 percent opacity on the control only, its label uses the disabled text colour, and the pointer shows that it is not allowed. The theme does not set `ha-switch-disabled-opacity`.
 
 **Older keys.** The theme also sets older `switch-checked-*` and `switch-unchecked-*` keys. `ha-switch` does not read them.
 
-The row switch takes its colours from the same `ha-switch` keys as any other switch, so the theme colours apply to it. Changing its size from a dashboard needs the card-mod integration to set the three row variables above.
-
 <h3 id="child-ha-control-switch"><code>ha-control-switch</code></h3>
 
-A larger two-state switch that people can press, swipe or move with the keyboard. It appears in the Tile card’s toggle feature, in the more-info dialog’s state controls and in the valve open and close feature. A dashboard author cannot place it on its own.
+A larger two-state switch that people can press, swipe or move with the keyboard. It appears in the Tile card’s toggle feature, in the more-info dialog’s state controls (light, fan and lock) and in the valve open and close feature. A dashboard author cannot place it on its own.
 
-- It is a single control with `role="switch"` and a label that comes from the card, such as “Toggle”. It leaves the tab order when disabled.
+- It is a single control with `role="switch"` and a label that comes from the card, such as “Toggle”. The lock control is named “Lock” or “Unlock”. It leaves the tab order when disabled.
 - Enter and Space toggle it. The arrow keys set the state: right or down for on, and left or up for off in the default layout. Swiping and tapping also work, so nobody needs a path-based gesture.
 - It fires a `change` event.
-- Its on colour is the theme’s primary colour. State controls set their own on and off colours from the entity’s state, so the theme cannot change them. The off colour is Home Assistant’s default, because the theme does not set it.
-- Its thickness, corner radius and padding come from `--control-switch-thickness`, `--control-switch-border-radius` and `--control-switch-padding`, which default to 40 pixels, the large corner radius and 4 pixels. The theme does not set them.
-- Its focus cue is a ring in the control’s own colour, not the theme’s focus ring.
+- In a card feature, both the on and off colours are the feature colour, which in a tile is `state-icon-color` when the tile is active and `state-inactive-color` when it is not. The more-info controls set the on and off colours from the entity state, through `state-<domain>-…-color` keys. The Civica theme sets only the generic keys, so Home Assistant’s own colour for a domain applies where it has one. `primary-color` and `disabled-color` are the defaults of the element itself, which these callers replace.
+- In a card feature its thickness is 42 pixels, its corners follow `ha-card-features-border-radius` and then `ha-border-radius-lg`, and its padding is 0. In the more-info dialog the thickness is 130 pixels, the corners follow `ha-border-radius-6xl` and the padding is 6 pixels. The element’s own defaults are 40 pixels, `ha-border-radius-lg` and 4 pixels.
+- Its focus cue is a 2 pixel ring in the control’s own colour, not the theme’s focus ring.
 
-For a toggle that must not be swipe-only, use a labelled button group or an Entities row switch with the state in words.
+For a toggle with the state in words beside it, use an Entities row switch.
+
+<h2 id="override">Override</h2>
+
+A theme sets the colours of `ha-switch`, and its size in forms and editors and in toggle rows. Theme keys reach it by inheritance. These keys apply to the main element, `ha-switch`:
+
+- `ha-switch-background-color`, `ha-switch-border-color` and `ha-switch-thumb-background-color` for the unchecked track, border and thumb, with `-hover` variants for the track and thumb.
+- `ha-switch-checked-background-color`, `ha-switch-checked-border-color` and `ha-switch-checked-thumb-background-color` for the checked state, with `-hover` variants.
+- `ha-switch-size`, `ha-switch-thumb-size`, `ha-switch-width` and `ha-switch-min-touch-size` for forms and editors.
+- `ha-entity-toggle-switch-width`, `ha-entity-toggle-switch-size` and `ha-entity-toggle-switch-thumb-size` for toggle rows. The Civica theme sets none of them.
+- `wa-form-control-border-width` for the border and thumb border, and `ha-switch-thumb-box-shadow` for the thumb shadow.
+- `wa-focus-ring`, `wa-focus-ring-color` and `wa-focus-ring-offset` for the focus ring.
+- `disabled-text-color` for a disabled label and `ha-switch-disabled-opacity` for the dimming.
+
+For `ha-control-switch`, the keys that still reach it are `state-icon-color`, `state-active-color` and `state-inactive-color` through the feature colour, `ha-card-features-border-radius` and `ha-border-radius-lg` for the corners in a card, and the `state-<domain>-…-color` keys in the more-info dialog.
+
+Calculated from the Civica colours, on a white card in light mode and on `#24282B` in dark mode:
+
+| Part | Light | Dark |
+|---|---|---|
+| Unchecked border and thumb | 19.59 to 1 | 14.86 to 1 |
+| Checked track | 5.17 to 1 | 10.02 to 1 |
+| Thumb on the checked track | 5.17 to 1 | 13.21 to 1 |
+| Checked track on hover | 6.97 to 1 | 11.57 to 1 |
+| Unchecked track on hover | 1.12 to 1 | 1.21 to 1 |
+| Disabled border | 2.03 to 1 | 2.66 to 1 |
+| Disabled checked track | 1.53 to 1 | 2.18 to 1 |
+| Focus ring | 19.59 to 1 | 11.03 to 1 |
+
+The unchecked track is the same colour as the card, so the border and thumb show the edge. In the other themes, the checked track against the surface is 5.35 (green), 4.64 (teal), 9.06 (purple), 4.87 (magenta), 5.16 (red) and 19.59 (black) to 1 in light mode, and 9.95, 10.22, 9.03, 9.76, 9.62 and 7.74 to 1 in dark mode.
+
+For the swipe switch, the solid button against its track (the feature colour at 20 percent over the card) is 12.45 to 1 for `state-icon-color`, 3.91 to 1 for `state-active-color` and 6.51 to 1 for `state-inactive-color` in light mode, and 7.75, 5.99 and 5.77 to 1 in dark mode. The white icon on the button is 19.59, 5.17 and 9.03 to 1 in light mode, and 1.00, 1.48 and 1.56 to 1 in dark mode.
+
+A theme cannot change:
+
+- The thumb travel, the pill shape of the track, the transitions, the label position, the haptic option and the label wording of `ha-switch`.
+- The size of the Entities card header switch.
+- The thickness, padding, focus width, white icon colour and swipe behaviour of `ha-control-switch`.
+- The colours that the more-info controls take from the entity state, beyond the state colour keys above.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open an Entities card with a toggle row and a header toggle, a boolean field in a form, a tile with a toggle feature and the more-info dialog of a light and a lock, in both modes, and check:
+
+- The checked and unchecked colours still follow the `ha-switch-*` keys.
+- Row switches still follow the `ha-entity-toggle-switch-*` keys and the header switch is still a fixed size.
+- The focus ring still follows `wa-focus-ring`.
+- The swipe switch colour still follows the tile and state colours.
+- The arrow keys and Space still set and toggle the switch.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -130,7 +190,7 @@ For a toggle that must not be swipe-only, use a labelled button group or an Enti
 - A switch tells people the state but not what it will change. It needs a good label.
 - A switch can be pressed by accident, particularly the swipe switch. Do not use it for an action that is hard to undo.
 - Many Home Assistant switches have no visible state word. Say the state in text where it matters.
-- A dashboard cannot style, relabel or place these switches on its own.
+- A dashboard cannot relabel or place these switches on its own. A theme sets colours and sizes, as listed above.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -140,9 +200,9 @@ Success criteria that apply:
 
 - 4.1.2 Name, Role, Value: the switch is named, has the switch role and exposes its state.
 - 1.3.1 Info and Relationships and 3.3.2 Labels or Instructions: the label is visible and tied to the control.
-- 2.1.1 Keyboard, 2.4.7 Focus Visible and 2.4.11 Focus Not Obscured (Minimum): test the focus ring on each switch in your own setup. The swipe switch does not use the theme’s focus ring.
-- 1.4.1 Use of Color and 1.4.11 Non-text Contrast: do not rely on the colour of the track alone, and test the track edge and thumb in light and dark modes.
-- 2.5.8 Target Size (Minimum): each switch is at least 24 by 24 CSS pixels. Test the real size by touch.
+- 2.1.1 Keyboard, 2.4.7 Focus Visible and 2.4.11 Focus Not Obscured (Minimum): the `ha-switch` ring is 19.59 to 1 in light mode and 11.03 to 1 in dark mode. The swipe switch does not use the theme’s focus ring.
+- 1.4.1 Use of Color and 1.4.11 Non-text Contrast: do not rely on the colour of the track alone, and the calculated values are in the override section.
+- 2.5.8 Target Size (Minimum): the `ha-switch` touch area is at least the 44 pixel minimum touch size from the theme, which the row switch relies on because its track is 38 by 20 pixels. The swipe switch is 40 pixels high, or 42 pixels in a card feature.
 - 2.5.1 Pointer Gestures and 2.5.2 Pointer Cancellation: the swipe switch can also be tapped.
 - 3.2.2 On Input: a switch acts at once, so the label should make that clear.
 

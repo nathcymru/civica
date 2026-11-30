@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
   - date: "2026-11-25"
     description: "Added the Button group / segmented control specification: the keypad row, the view switch, theme keys and the limits of both."
-ai_instructions: "Apply to the Home Assistant ha-control-button-group, ha-control-button and ha-button-toggle-group. These are internal building blocks inside cards such as the alarm panel keypad and the calendar view switch. You cannot place them with YAML. The toggle group shows the selected option by fill only, with no pressed or checked state in the Home Assistant code, so never say it announces a selection. For a choice an author controls, recommend a radio group or tabs. Never claim measured contrast, heights or screen reader output."
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the control button and the toggle group, what a theme cannot change and what to re-check after a Home Assistant update. Corrected where the keypad, the mode buttons and the view switch come from, how a dashboard author reaches the control buttons, which colour the focus ring and corners take in each place and how an icon-only option is named. Removed the card-mod example. Listed the calculated contrast of the selected and unselected fills. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the Home Assistant ha-control-button-group, ha-control-button and ha-button-toggle-group. They are building blocks inside cards: card features draw the control button group, the alarm panel keypad draws ha-control-button on its own, and the calendar view switch is the toggle group. A dashboard author places the control button groups only through card features such as toggle, button, lock-commands and cover-open-close; none can be placed alone. The toggle group shows the selected option by fill only, with no pressed or checked state in the Home Assistant code, so never say it announces a selection. For a choice an author controls, recommend a radio group or tabs. The control button group has no theme key. The control button takes primary-text-color, disabled-text-color and disabled-color, and its radius and focus colour are set by the card feature. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/radios.html"
     title: "Radio button"
@@ -24,7 +26,7 @@ ai_related:
     relationship: "Owns the Home Assistant button that the toggle group is made of."
   - path: "/components/alarm-panel-card.html"
     title: "Alarm panel card"
-    relationship: "Uses the control button group for its keypad."
+    relationship: "Uses the control button for its keypad."
   - path: "/components/calendar-card.html"
     title: "Calendar card"
     relationship: "Uses the toggle group to switch the calendar view."
@@ -44,6 +46,13 @@ component:
     - name: "ha-button-toggle-group"
       origin: "Home Assistant"
       anchor: "child-ha-button-toggle-group"
+  native:
+    tag: ha-control-button-group
+    tier: unsupported
+    keys: [primary-text-color, secondary-text-color, disabled-text-color, disabled-color, ha-card-features-border-radius, ha-border-radius-lg, ha-border-radius-md, ha-button-border-radius, ha-button-height, ha-color-fill-primary-loud-resting, ha-color-on-primary-loud, ha-color-fill-primary-normal-resting, ha-color-on-primary-normal, wa-focus-ring, wa-focus-ring-color]
+    scope: none
+    alternative: "A radio group or tabs for a choice the author controls. The control button group is a plain layout container with no role, no label and no theme key."
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-control-button-group"
     - "ha-control-button"
@@ -54,9 +63,9 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-Home Assistant uses rows of connected buttons inside some of its cards: the keypad of the alarm panel, the mode buttons on climate cards and the view switch on the calendar. This page explains what they are, what a theme can change, and what to use when you build your own choice.
+Home Assistant draws rows of buttons inside some of its cards. Card features such as toggle, button, lock commands and cover open and close use the control button group. The alarm panel keypad is a grid of control buttons. The calendar view switch is the toggle group. The mode buttons on climate cards and the alarm modes feature are a different control, the [Control select](control-select.html). This page explains what these are, what a theme can change, and what to use when you build your own choice.
 
-They are building blocks inside cards. There is no `type:` in YAML that places one on its own dashboard.
+A dashboard author places the control button groups only through card features, with `features:` in YAML. No `type:` places one on its own dashboard.
 
 This page covers:
 
@@ -73,37 +82,74 @@ A group is a row (or, for the control button group, optionally a column) of butt
 
 <h3 id="child-ha-control-button-group"><code>ha-control-button-group</code></h3>
 
-A plain container that lays out `ha-control-button` children in a row, or in a column when it is set to `vertical`. It is not a radio group. It has no role, no selection and no events of its own. Spacing is 12px and the default button thickness is 40px, set by `--control-button-group-spacing` and `--control-button-group-thickness`.
+A plain container that lays out `ha-control-button` children in a row, or in a column when it is set to `vertical`. It is not a radio group. It has no role, no label, no selection and no events of its own. Spacing is 12px and the default button thickness is 40px, set by `--control-button-group-spacing` and `--control-button-group-thickness`. Card features set 12px and 42px. No theme key reads these values.
 
 <h3 id="child-ha-control-button-group--ha-control-button"><code>ha-control-button</code></h3>
 
-One button in the group, 40px by 40px. It holds an icon or text, and its `label` names it. Disabled buttons use the disabled text colour.
+One button, 40px by 40px by default. In a group it stretches to fill the group, and the alarm panel keypad buttons are 56px by 56px. It holds an icon or text, and its `label` names it. Disabled buttons use the disabled text colour.
 
-Keyboard focus is shown as a 2px ring in the secondary text colour, set by `--control-button-focus-color`. The button has no selected state of its own.
+Keyboard focus is shown as a 2px ring. The colour comes from `--control-button-focus-color`, which is the secondary text colour by default. In a card feature it is the tile colour, in the area controls feature it is `state-active-color`, and on an active button in the more-info dialog it is the state colour. The button has no selected state of its own.
 
-Theme keys that reach it: `primary-text-color`, `secondary-text-color` and `disabled-text-color`. Corners use Home Assistant’s own radius, because the Civica theme does not set `ha-border-radius-md`. With the card-mod integration you can make them square, as the [Alarm panel card](alarm-panel-card.html) page shows:
-
-```yaml
-card_mod:
-  style: |
-    ha-control-button { --control-button-border-radius: 0; }
-```
+Theme keys that reach it: `primary-text-color` for the icon and text, `disabled-text-color` for a disabled icon, `disabled-color` for the background (drawn at 20 percent opacity), `secondary-text-color` for the focus ring where no card sets it, and `ha-font-weight-medium`, which the Civica theme sets to 400. The corner radius follows `ha-card-features-border-radius` and then `ha-border-radius-lg` in a card feature (12px, because the Civica theme sets neither), `ha-border-radius-6xl` in the more-info dialog and `ha-border-radius-4xl` in the keypad. `ha-border-radius-md` is the element’s own default and no card or dialog leaves it in place.
 
 <h3 id="child-ha-button-toggle-group"><code>ha-button-toggle-group</code></h3>
 
-A segmented control made of `ha-button` elements, with one option selected. The selected option uses the accent look and the others use the filled look. Icon-only options get a tooltip with their label. When a person picks another option, the group reports the new value straight away. The calendar card uses it, as icon buttons with tooltips, to switch between Month, Day and List (7 days).
+A segmented control made of `ha-button` elements, with one option selected. The selected option uses the accent look and the others use the filled look. Icon-only options get a native tooltip with their label. When a person picks another option, the group reports the new value straight away. The calendar card uses it, as icon buttons, to switch between Month, Day and List (7 days). Forms and editors use the same group with text labels in the button toggle selector.
 
-The group takes a `size` of `s` or `m`, and variants `brand`, `neutral`, `success`, `warning` or `danger`. The selected option is shown by fill only. The Home Assistant code for the group sets no pressed or checked state, so do not assume that a screen reader announces which option is selected.
+The group takes a `size` of `s` or `m`, and variants `brand`, `neutral`, `success`, `warning` or `danger`. It also takes `active-variant`, `no-wrap`, `full-width` and `disabled`. The selected option is shown by fill only. The Home Assistant code for the group sets no pressed or checked state, and the code gives the group no name, so do not assume that a screen reader announces which option is selected.
 
-Theme keys that reach it: `ha-button-border-radius` (square in Civica), `ha-button-height` (44px in Civica, which may override the small size) and the role fill colours. See [Button](buttons.html#child-ha-button). Because the theme sets the height globally, check the real height in your own dashboard.
+Theme keys that reach it: `ha-button-border-radius` (square in Civica), `ha-button-height` (44px in Civica, which replaces the 32px of the small size), the role fill colours, and `wa-focus-ring` and `wa-focus-ring-color` for the focus ring. See [Button](buttons.html#child-ha-button).
 
-You cannot add pressed or radio semantics to either group with a theme or YAML, or change how many options a card offers.
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours and corners that the keys below reach. Home Assistant draws these controls in card features, the alarm panel, the more-info dialog and the calendar, and theme keys reach them by inheritance. Where a card sets a variable on the control itself, that value wins over the theme key. These keys apply to the main element, `ha-control-button-group`, through the controls it holds:
+
+- `ha-control-button`: `primary-text-color`, `disabled-text-color`, `disabled-color`, `secondary-text-color`, `ha-card-features-border-radius`, `ha-border-radius-lg` and `ha-border-radius-md`, as described above.
+- The active button in a card feature takes the tile colour (`state-icon-color`, `state-inactive-color` or `state-active-color`) for its fill. The more-info dialog takes the state colour, through `state-<domain>-…-color` keys. The Civica theme sets only the generic keys, so Home Assistant’s own colour for a domain applies where it has one.
+- `ha-button-toggle-group`: `ha-button-border-radius`, `ha-button-height`, `ha-color-fill-primary-loud-resting` and `ha-color-on-primary-loud` for the selected option, `ha-color-fill-primary-normal-resting` and `ha-color-on-primary-normal` for the others, and `wa-focus-ring`, `wa-focus-ring-color` and `wa-focus-ring-offset`.
+
+Calculated from the Civica colours, for the toggle group in the brand variant:
+
+| Part | Light | Dark |
+|---|---|---|
+| Selected text on the selected fill | 5.17 to 1 | 13.21 to 1 |
+| Unselected text on the unselected fill | 6.59 to 1 | 8.91 to 1 |
+| Selected fill against unselected fill | 4.52 to 1 | 8.91 to 1 |
+| Selected fill against the surface | 5.17 to 1 | 10.02 to 1 |
+| Unselected fill against the surface | 1.14 to 1 | 1.12 to 1 |
+| Focus ring | 19.59 to 1 | 11.03 to 1 |
+
+The unselected option has no border, so its fill is close to the surface. For the control button on a white card at its default background in light mode, the icon is 17.50 to 1 on the background, and the background against the card is 1.12 to 1.
+
+A theme cannot change:
+
+- The spacing and thickness of the control button group.
+- The 40 by 40px size, the 2px ring width, the ripple, the white icon on an active button and the 20 percent background opacity of the control button.
+- The option set, the group name, the native tooltip and the selection by fill in the toggle group.
+- The pressed or checked state, which neither group has.
+- The colours that the more-info dialog takes from the entity state, beyond the state colour keys above.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a tile with a toggle or lock commands feature, the alarm panel keypad, the more-info dialog of a lock and a calendar card, in both modes, and check:
+
+- The corners still follow `ha-card-features-border-radius`, then `ha-border-radius-lg`, in a card feature.
+- The toggle group still takes `ha-button-border-radius` and `ha-button-height`.
+- The toggle group still sets no pressed or checked state and no group name.
+- The control button group is still a plain container.
+- The keypad is still a grid of control buttons.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - Compact, and familiar to anyone who has used Home Assistant.
 - Selection shown by fill alone is often missed, and not visible to people who cannot tell the fills apart.
-- Icon-only options rely on a tooltip, which shows only on hover.
+- Icon-only options rely on a native tooltip, which people see only on hover or long press.
 - The groups are fixed inside their cards, so you cannot reuse them elsewhere.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -116,10 +162,10 @@ Success criteria that apply:
 
 - 4.1.2 Name, Role, Value: the selected option must be exposed in the page. The Home Assistant toggle group does not do this in its own code.
 - 1.4.1 Use of Colour: add a cue beyond fill, such as text or a mark.
-- 1.4.11 Non-text Contrast: measure the selected and unselected edges.
+- 1.4.11 Non-text Contrast: the selected fill is 4.52 to 1 against the unselected fill in light mode and 8.91 to 1 in dark mode. The unselected fill is 1.14 to 1 and 1.12 to 1 against the surface.
 - 1.3.1 Info and Relationships: label the group.
 - 2.1.1 Keyboard and 2.4.7 Focus Visible.
-- 2.5.8 Target Size (Minimum): control buttons are 40px.
+- 2.5.8 Target Size (Minimum): control buttons are 40px by default, stretched to the group height in a group and 56px in the alarm keypad.
 - 3.2.2 On Input: choosing an option acts at once.
 
 
