@@ -5,15 +5,17 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys that reach the dialog and its controls, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how the sliders and dials work with a keyboard, the focus cue, which colours a theme can set for lights, locks and covers, the scroll divider, the scrim and shadow, when history and logbook show in the Info view, the logbook height, the vacuum and water heater labels and the dialog name. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the More-info dialog and domain state controls specification: the dialog, its views and header, and each device control inside it, with what the Civica theme sets and what stays Home Assistant’s."
   - date: "2026-11-26"
     description: "Named the humidifier, lock and water heater controls by the elements Home Assistant draws."
-ai_instructions: "Apply when describing the dialog that opens when someone selects an entity (the more-info dialog) and the control inside it for each kind of device. The dialog opens on the hass-more-info event; a dashboard author cannot restyle it with card-mod, and a theme sets only its surface, corners, divider and text colours. The humidifier control is ha-state-control-humidifier-humidity, the lock control is ha-state-control-lock-toggle and the water heater control is ha-state-control-water_heater-temperature. The vertical brightness, cover and valve controls are dragged and have no step buttons in the control. The slider focus ring is 2 pixels in the control’s own colour, not the Civica yellow focus. Civica sets no control-slider, control-switch or per-device state colour, so those stay Home Assistant’s. Civica’s mdc-dialog heading and content ink colours are not read by this version of the dialog; do not claim they style it. Settings and the three-dots menu are for administrators only. Do not claim contrast for device state colours, that sliders work by keyboard, or that card-mod reaches the dialog."
+ai_instructions: "Apply when describing the dialog that opens when someone selects an entity (the more-info dialog) and the control inside it for each kind of device. The dialog opens on the hass-more-info event and sits outside every dashboard card, so theme keys reach it by inheritance. A theme sets its surface, corners, text colours, scrim dimming, shadow and the device state colours; it cannot change its layout, header, menu or accessible name. The humidifier control is ha-state-control-humidifier-humidity, the lock control is ha-state-control-lock-toggle and the water heater control is ha-state-control-water_heater-temperature. Sliders work by keyboard (arrow, Page Up, Page Down, Home and End) as well as by dragging; the dial arc has the same keys and also has minus and plus buttons. The slider focus ring is 2 pixels in the control’s own colour; the dial shows a 28 pixel stroke instead of a ring. Light, lock, cover, fan, humidifier and valve colours are the per-device state-* keys, which a theme can set; the Civica theme sets only the general state-active-color, state-inactive-color and state-unavailable-color, which those controls do not reach. The control-slider-color, control-switch and control-circular-slider-color keys cannot recolour the controls. The Civica mdc-dialog heading and content ink colours are not read by this version of the dialog; do not claim they style it. Settings and the three-dots menu are for administrators only. Do not claim contrast for device state colours. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/dialogs.html"
     title: "Dialog / modal"
@@ -106,6 +108,12 @@ component:
         - name: "ha-water_heater-state"
           origin: "Home Assistant"
           anchor: "child-ha-more-info-dialog--ha-water-heater-state"
+  native:
+    tag: ha-more-info-dialog
+    tier: native-variable
+    keys: [ha-dialog-surface-background, ha-dialog-border-radius, primary-text-color, secondary-text-color, mdc-dialog-scroll-divider-color, ha-dialog-header-title-color, ha-dialog-scrim-backdrop-filter, mdc-dialog-scrim-color, dialog-box-shadow, ha-dialog-show-duration, state-active-color, state-inactive-color, state-unavailable-color, state-light-active-color, state-cover-active-color, state-fan-active-color, state-lock-locked-color, state-lock-unlocked-color, state-lock-jammed-color, state-lock-locking-color, control-switch-min-touch-size]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-more-info-dialog"
     - "ha-more-info-info"
@@ -132,7 +140,7 @@ component:
 
 When someone selects a light, a thermostat, a lock or most other entities, Home Assistant opens the more-info dialog. It shows the entity’s state, the control that suits its kind of device, and, for people allowed to see them, its history, settings and related items.
 
-A dashboard author cannot write this dialog or restyle it from a card. A theme can set its surface, corners, dividers and text colours. This page describes what the dialog contains so that you can write dashboards that open it, theme it and test it. The rules for dialogs in general, including confirmations, are owned by [Dialog / modal](dialogs.html).
+A dashboard author cannot write this dialog. It sits outside every dashboard card. Theme keys reach it by inheritance: a theme can set its surface, corners, text colours, dimming, shadow and the colours of its device controls. This page describes what the dialog contains so that you can write dashboards that open it, theme it and test it. The rules for dialogs in general, including confirmations, are owned by [Dialog / modal](dialogs.html).
 
 This page covers:
 
@@ -160,7 +168,7 @@ This page covers:
 The dialog has a header and a scrolling content area.
 
 - The header has a close button, or a back button inside a sub-view, the entity name with its area and device above it, and buttons for history and settings. Administrators also get a three-dots menu.
-- The content area shows the view: the state and control first, then history and logbook for most kinds of device.
+- The content area shows the view: the state and control first. History and logbook show below them only for kinds of device that have no control of their own; for lights, locks, climate, covers, fans and the other kinds with a control, the history button in the header opens them.
 - On a screen narrower than 870 pixels or shorter than 500 pixels the dialog opens as a bottom sheet instead, described on [Action bar / bottom sheet](action-bar-bottom-sheet.html).
 
 <figure class="c-project-figure">
@@ -174,28 +182,34 @@ The dialog has a header and a scrolling content area.
 
 The dialog opens when a card, a badge or a row asks for more information about an entity. A card’s default tap action is usually to open it. The Civica room card opens it the same way.
 
-**Views.** The first view is Info. Others are History, Settings and Related, plus Add to and Details from the three-dots menu. A sub-view has a back button labelled “Back to info”. Settings and the three-dots menu are for administrators only, so people without that role see a shorter dialog. This page does not list the menu items, because they depend on the entity and the person.
+**Views.** The first view is Info. Others are History, Settings and Related, plus Add to and Details from the three-dots menu. A sub-view has a back button labelled “Back to info”. The title of the dialog is clickable with a pointer to make the dialog wider, and there is no keyboard equivalent. Settings and the three-dots menu are for administrators only, so people without that role see a shorter dialog. This page does not list the menu items, because they depend on the entity and the person.
 
-**Closing.** The close button closes it, and so does Escape in most cases. Unsaved changes in the Settings view stop pressing outside the dialog from closing it.
+**Closing.** The close button closes it. Escape closes it too, unless there are unsaved changes in the Settings view or a sub-view, or another dialog is open on top. In those cases pressing outside the dialog does not close it either.
 
-**What the theme sets.** The Civica theme sets the dialog surface (`ha-dialog-surface-background`: `#FFFFFF` in light mode, `#24282B` in dark mode), square corners (`ha-dialog-border-radius`), the divider under a scrolling header (`mdc-dialog-scroll-divider-color`: `#CECECE` in light mode, `#50565A` in dark mode) and the primary and secondary text colours. The title uses `primary-text-color` and the breadcrumb uses `secondary-text-color`.
+**What the theme sets.** The Civica theme sets the dialog surface (`ha-dialog-surface-background`: `#FFFFFF` in light mode, `#24282B` in dark mode), square corners (`ha-dialog-border-radius`, which applies when the dialog is wider than 450 pixels and taller than 500 pixels; on a smaller screen the corners are always square), the divider colour (`mdc-dialog-scroll-divider-color`: `#CECECE` in light mode, `#50565A` in dark mode) and the primary and secondary text colours. The title uses `primary-text-color` and the breadcrumb uses `secondary-text-color`.
 
-The theme also sets `mdc-dialog-heading-ink-color` and `mdc-dialog-content-ink-color`, but this version of the dialog does not read them, so do not expect them to change the title or content.
+The divider shows only when the dialog’s own body scrolls. The more-info content scrolls in its own area, so the divider may not appear, and the bottom sheet does not show it.
 
-The backdrop, shadow and open and close timing are Home Assistant’s, because the Civica theme sets no scrim or shadow variable. The `card-mod` integration does not reach this dialog, so nothing here can be restyled with it.
+The theme also sets `mdc-dialog-heading-ink-color` and `mdc-dialog-content-ink-color`, but this version of the dialog does not read them, so do not expect them to change the title or content. Use `primary-text-color` or `ha-dialog-header-title-color` instead.
+
+The Civica theme sets no scrim, shadow or timing key, so these are Home Assistant’s defaults. They are keys a theme can set: `ha-dialog-scrim-backdrop-filter`, `mdc-dialog-scrim-color`, `dialog-box-shadow` and `ha-dialog-show-duration`. There is no default scrim colour. The dimming behind the dialog is a brightness filter of 68%, and a colour fill appears only if `mdc-dialog-scrim-color` is set.
+
+The title breadcrumb button shows only a pale background when it has focus, not a focus ring.
 
 **The controls inside.** The device controls described below share some behaviour:
 
-- Vertical sliders (brightness, cover position and valve position) are drag controls with no step buttons. If people need an exact value, add an exact-value field beside them, as described on [Control slider](sliders.html). Dials have minus and plus buttons. Each control has a name, a role and a current value for assistive technology.
-- Their focus ring is a 2 pixel ring in the control’s own colour. It is not the Civica yellow focus colour, and a theme cannot change it. This applies to every control on this page.
-- Their colours default to the theme’s primary colour for the active part and a grey track. The Civica theme sets none of the `control-*` variables. It also sets no colour for a specific kind of device, so the amber for lights, green and red for locks, and the purple for covers stay Home Assistant’s. The Civica theme sets only the general active, inactive and unavailable state colours.
-- Civica’s `slider-color` and `paper-slider-*` colours are for older sliders. The more-info controls do not read them.
+- Vertical sliders (brightness, cover position, valve position and a fan’s percentage) can be dragged and have no step buttons. They also work from the keyboard: the arrow keys, Page Up, Page Down, Home and End move the value, and the new value is sent when the key is released. If people need an exact value, add an exact-value field beside them, as described on [Control slider](sliders.html). Dials have minus and plus buttons and the same keys on the arc. A switch toggles with Enter and Space. Each control has a name, a role and a current value for assistive technology.
+- A linear slider that is disabled can still take focus, and it is not marked as disabled for assistive technology. Dials are marked as disabled.
+- The focus cue of the sliders, the vertical switch and the control buttons is a 2 pixel ring in the control’s own colour. It is not the Civica yellow focus colour. The colour follows the device state colours below, and the width is fixed. A dial has no ring: its arc becomes a 28 pixel stroke when it has focus, and a theme cannot change that.
+- Colours come from the device state colours. A control takes the first colour that is set from this list: a colour for that device class and state, one for that device and state, one for that device being active or inactive, and then the general active or inactive colour. Home Assistant sets a colour for most devices, so the general colours do not reach the light, cover, fan, humidifier, lock or valve controls. These are keys a theme can set: `state-light-active-color` (amber by default), `state-cover-active-color` (purple), `state-fan-active-color`, and `state-lock-locked-color`, `state-lock-unlocked-color`, `state-lock-jammed-color` and `state-lock-locking-color` (green, red, red and orange). The Civica theme sets only the general `state-active-color`, `state-inactive-color` and `state-unavailable-color`, so the device colours stay Home Assistant’s unless you set them.
+- A theme cannot recolour the controls through `control-slider-color`, `control-switch-on-color`, `control-switch-off-color` or `control-circular-slider-color`, because each control sets those itself from its state colour. Civica’s `slider-color` and `paper-slider-*` colours are for older sliders, and the more-info controls do not read them. The thickness, height and corner radius of the sliders are fixed in each control.
+- The vertical switch has a minimum touch size of 40 pixels, which `control-switch-min-touch-size` sets. The Civica `ha-switch-min-touch-size` key applies to other switches, not to this one.
 
 Write the state as text beside every control, such as “On, 70%”, because the colour of the control is not enough. The same applies to every control below.
 
 <h3 id="child-ha-more-info-dialog--ha-more-info-info"><code>ha-more-info-info</code></h3>
 
-The Info view. It can show an alert when an entity has been restored or is no longer provided. Below it are the state, the device control, and, for most kinds of device, the history and logbook sections. Cameras and configurators skip the state summary.
+The Info view. It can show an alert when an entity has been restored or is no longer provided. Below it are the state and the device control. The history and logbook sections show here only for kinds of device that are not in Home Assistant’s list of devices with a more-info control; that list includes lights, locks, climate, covers, fans, switches, vacuums, valves, water heaters and humidifiers, which open history and logbook from the history button instead. Cameras and configurators skip the state summary, and so do the kinds of device that have the newer more-info design.
 
 <h3 id="child-ha-more-info-dialog--ha-more-info-history"><code>ha-more-info-history</code></h3>
 
@@ -203,7 +217,7 @@ A section headed “History” with a “Show more” link to the full history p
 
 <h3 id="child-ha-more-info-dialog--ha-more-info-logbook"><code>ha-more-info-logbook</code></h3>
 
-A section with a link to the full logbook and the recent entries, up to 250 pixels high, and shorter on a small screen. It shows nothing if the logbook component is not loaded. Links use the theme’s primary colour.
+A section with a link to the full logbook and up to 100 recent entries. It is 250 pixels high at most. On a screen narrower than 450 pixels or shorter than 500 pixels it has no height limit. It shows nothing if the logbook component is not loaded. Links use the theme’s primary colour.
 
 <h3 id="child-ha-more-info-dialog--ha-more-info-settings"><code>ha-more-info-settings</code></h3>
 
@@ -211,11 +225,11 @@ The Settings view, for administrators. If the entity has no unique ID, it shows 
 
 <h3 id="child-ha-more-info-dialog--ha-related-items"><code>ha-related-items</code></h3>
 
-The Related view. It lists what the entity is connected to: its integrations, blueprints, areas, devices, entities, automations, scripts, scenes and groups. Selecting another entity opens its own more-info dialog.
+The Related view. It starts with a list of its context, then lists what the entity is connected to: its integrations, blueprints, areas, devices, entities, automations, scripts, scenes and groups. Selecting another entity opens its own more-info dialog.
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-light-brightness"><code>ha-state-control-light-brightness</code></h3>
 
-A vertical slider for a light’s brightness, from 1 to 100%, with the name “brightness”. The handle shows only when the light is on, and the control is disabled when the light is unavailable. It takes the light’s own colour, adjusted for contrast, or the state colour, so it varies from light to light. It is about 130 pixels wide and between 200 and 320 pixels tall.
+A vertical slider for a light’s brightness, from 1 to 100%, with the name “Brightness”. The handle shows only when the light is on, and the control is disabled when the light is unavailable. It takes the light’s own colour, adjusted for contrast, or the state colour for lights, so it varies from light to light. It is about 130 pixels wide and between 200 and 320 pixels tall.
 
 For colour and temperature, see [Lighting capabilities and colour](../home-assistant/lighting.html).
 
@@ -225,7 +239,7 @@ A dial for a thermostat’s target temperature, with the number in large type, a
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-cover-position"><code>ha-state-control-cover-position</code></h3>
 
-A vertical slider for how open a cover is, named “position”. The active colour is the cover colour, which is purple by default. For covers, see [Locks, alarms, covers and valves](../home-assistant/access-and-movement.html).
+A vertical slider for how open a cover is, named after the cover’s current position. The active colour is the cover colour (`state-cover-active-color`), which is purple by default. For covers, see [Locks, alarms, covers and valves](../home-assistant/access-and-movement.html).
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-fan-speed"><code>ha-state-control-fan-speed</code></h3>
 
@@ -237,17 +251,17 @@ It is a dial for the target humidity, with the number in large type and minus an
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-lock-toggle"><code>ha-state-control-lock-toggle</code></h3>
 
-It is a vertical switch labelled Lock or Unlock, with the lock icon pulsing while the lock moves. When the state is not known it shows two buttons, Lock and Unlock.
+It is a vertical switch labelled with the action that will happen, Unlock while the lock is locked and Lock while it is not, so its name changes with the state. The lock icon pulses while the lock moves. When the state is not known it shows two buttons, Lock and Unlock.
 
-Where a lock needs a code or a confirmation, Home Assistant asks for it, and the wording is Home Assistant’s. Keep that protected action. The switch’s colours are green for locked and red for unlocked, set by Home Assistant. Always write “Locked” or “Unlocked” too. For lock behaviour, see [Locks, alarms, covers and valves](../home-assistant/access-and-movement.html).
+Where a lock needs a code or a confirmation, Home Assistant asks for it, and the wording is Home Assistant’s. Keep that protected action. The switch uses one colour for both positions. Home Assistant sets it from the lock state colours: green for locked and red for unlocked by default, which a theme can change with `state-lock-locked-color` and `state-lock-unlocked-color`. Always write “Locked” or “Unlocked” too. For lock behaviour, see [Locks, alarms, covers and valves](../home-assistant/access-and-movement.html).
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-toggle"><code>ha-state-control-toggle</code></h3>
 
-An on and off control for lights, fans, switches, sirens and input booleans. When the state is clearly on or off it is a vertical switch labelled “Toggle”. When it is not, it shows two buttons, Turn on and Turn off.
+An on and off control for lights, fans, switches, sirens and input booleans. When the state is clearly on or off it is a vertical switch labelled “Toggle”. When the state is not known, or the device reports an assumed state, it shows two buttons, Turn on and Turn off.
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-valve-position"><code>ha-state-control-valve-position</code></h3>
 
-A vertical slider for how open a valve is, named “position”.
+A vertical slider for how open a valve is, named after the valve’s current position.
 
 <h3 id="child-ha-more-info-dialog--ha-state-control-water-heater-temperature"><code>ha-state-control-water_heater-temperature</code></h3>
 
@@ -255,17 +269,60 @@ It is a dial for the target temperature of a water heater, labelled “target te
 
 <h3 id="child-ha-more-info-dialog--ha-vacuum-state"><code>ha-vacuum-state</code></h3>
 
-A small plain button on a vacuum’s row. Its label is the action it will take, such as start, pause or return, or the current state when no action fits. It is disabled when the vacuum can do nothing from that state. It belongs to the state summary row, not to the vacuum’s more-info panel. For vacuums, see [Appliances, vacuums and outdoor devices](../home-assistant/appliances-and-cleaning.html).
+A small plain button for a vacuum. Its label is the action it will take: return to base while cleaning, start cleaning when docked or idle, resume cleaning when paused, and turn on or turn off. There is no pause action. When no action fits it shows the current state. It is disabled when the state has no action or the vacuum supports no features. For vacuums, see [Appliances, vacuums and outdoor devices](../home-assistant/appliances-and-cleaning.html).
 
 <h3 id="child-ha-more-info-dialog--ha-water-heater-state"><code>ha-water_heater-state</code></h3>
 
-Read-only text on a water heater’s row: the state in bold, then the target temperature with its unit, or a low to high range. It uses `primary-text-color` and `secondary-text-color`.
+Read-only text for a water heater: the state in bold, then the target temperature with its unit, or a range written as low, a dash and high with the unit after the high value only. The text uses `primary-text-color`.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the dialog and its controls. The dialog, its controls and the bottom sheet it becomes on a small screen sit outside every dashboard card. Theme keys reach them by inheritance. These keys apply to the main element, `ha-more-info-dialog`, and to the controls inside it:
+
+- `ha-dialog-surface-background` for the dialog surface, `ha-dialog-border-radius` for the corners of the dialog (not of the bottom sheet), and `primary-text-color` and `secondary-text-color` for the title, breadcrumb and text. The Civica theme sets all four.
+- `mdc-dialog-scroll-divider-color` for the divider under the header. The Civica theme sets it, and the divider may not appear in this dialog.
+- `ha-dialog-header-title-color` for the title in a dialog header. The Civica theme does not set it.
+- `ha-dialog-scrim-backdrop-filter` for the dimming (a brightness filter of 68% by default), `mdc-dialog-scrim-color` for a colour fill behind the dialog, `dialog-box-shadow` for the shadow and `ha-dialog-show-duration` for the opening time. The Civica theme sets none of them.
+- `state-active-color`, `state-inactive-color` and `state-unavailable-color` for the general state colours, which the Civica theme sets. They do not reach the controls that have their own colour.
+- `state-light-active-color`, `state-cover-active-color`, `state-fan-active-color`, `state-lock-locked-color`, `state-lock-unlocked-color`, `state-lock-jammed-color` and `state-lock-locking-color` for the device colours of the controls. Valves and humidifiers have their own keys in the same pattern. The Civica theme sets none of them.
+- `control-switch-min-touch-size` for the minimum touch size of the vertical switch. The Civica theme does not set it.
+
+A theme cannot change:
+
+- The layout of the dialog, the header buttons, the three-dots menu, the views and who sees Settings.
+- The accessible name of the dialog. Write the entity name in the state text beside the control.
+- The colours of the controls through `control-slider-color`, `control-switch-on-color`, `control-switch-off-color` or `control-circular-slider-color`. Change the device state colours instead.
+- The thickness, height and corner radius of the sliders, and the 2 pixel width of the slider focus ring.
+- The 28 pixel stroke that shows focus on a dial.
+- The title click that makes the dialog wider, the one second pause before a dial sends its change, and the way a slider is disabled.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open the dialog for a light, a lock, a cover and a thermostat in both modes, at a wide and a narrow width, and check:
+
+- The dialog still opens as a sheet below 870 pixels wide or 500 pixels tall, and the dialog still has the header, close button and title as described.
+- The dialog still has no accessible name of its own, and the title click still has no keyboard equivalent.
+- The surface, radius and text keys listed under Override still apply.
+- The light, lock and cover colours still come from the device state keys, and the control colour keys still have no effect.
+- The sliders still work with the arrow, Page, Home and End keys, and a disabled linear slider is still focusable.
+- The dial still shows a 28 pixel stroke for focus.
+- The divider under the header still does not appear when the content scrolls.
+- The History view button still holds history and logbook for lights, locks, climate, covers and fans.
+- The vacuum button actions and the vertical switch touch size are unchanged.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - Every device has one familiar place for its controls, and the dialog fills a small screen.
 - Controls have names, roles and values for assistive technology.
-- The theme cannot change the dialog layout, the header or the menu.
+- The theme cannot change the dialog layout, the header, the menu or the dialog’s accessible name.
+- The controls take their colour from the device state colours, which the Civica theme leaves as Home Assistant’s.
+- A disabled linear slider can still take focus.
 - Settings and the menu are for administrators only.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -274,12 +331,12 @@ Keep one task in the dialog. Do not stack another dialog on top of it. Write the
 
 Success criteria that apply:
 
-- 2.1.2 No Keyboard Trap: the dialog has a close button.
-- 2.4.3 Focus Order and 2.4.7 Focus Visible: see the focus ring under “The controls inside”.
-- 2.5.7 Dragging Movements: dials have buttons, and the vertical sliders need the exact-value field described under “The controls inside”.
+- 2.1.2 No Keyboard Trap: the dialog has a close button, and Escape closes it unless there are unsaved changes.
+- 2.4.3 Focus Order and 2.4.7 Focus Visible: see the focus cue under “The controls inside”. The title breadcrumb has no focus ring.
+- 2.5.7 Dragging Movements: dials have buttons, and the vertical sliders work with the keyboard. An exact-value field, described under “The controls inside”, helps people who need to type a value.
 - 2.5.8 Target Size (Minimum): the Civica theme sets `ha-switch-min-touch-size` to 44 pixels, but the vertical control switch in this dialog has its own 40 pixel minimum (`--control-switch-min-touch-size`), which the theme does not set.
 - 1.4.1 Use of Colour and 1.4.11 Non-text Contrast: device colours are Home Assistant’s, so write the state as described under “The controls inside”.
-- 1.3.1 Info and Relationships and 4.1.2 Name, Role, Value: the sliders, switches and buttons carry names and roles.
+- 1.3.1 Info and Relationships and 4.1.2 Name, Role, Value: the sliders, switches and buttons carry names and roles. The dialog itself is not given a name, so write the entity name in the state text.
 - 3.3.4 Error Prevention: a lock’s confirmation is Home Assistant’s.
 
 <h2 id="examples">Examples</h2>

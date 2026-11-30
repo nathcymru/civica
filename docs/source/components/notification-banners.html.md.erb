@@ -5,10 +5,12 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section for the toast and the notification drawer: the theme keys that reach them, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the toast timing, size, announcement, action button colours, keyboard use and the drawer side, header colour, closing and name. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewrote the page as the Notification banner and toast specification: Home Assistant’s toast and notification drawer, the Civica banner pattern and the colours the theme sets."
   - date: "2026-11-13"
@@ -17,7 +19,7 @@ updates:
     description: "First published in the Civica design system."
   - date: "2026-11-26"
     description: "Named the notification drawer by its element, notification-drawer."
-ai_instructions: "Apply when telling people about a notice, an outcome or a short-lived message. Home Assistant has two native pieces: ha-toast, a short message at the bottom of the screen that closes by itself after 4 seconds by default and has a polite live announcement, and the notification drawer for persistent notifications. The drawer’s tag is notification-drawer (class HuiNotificationDrawer). Neither can be created from card configuration, and card-mod does not reach them. The Civica notification banner is a documentation pattern with no Home Assistant element: it carries a notice that applies to the whole page or the outcome of the previous step, with a heading, and never carries field validation. The theme sets the toast text colour (ha-color-on-neutral-loud) in both modes and its background (ha-color-neutral-10) in dark mode. Do not state whether the toast is legible in either mode, that a toast pauses on hover, or that it can be made to stay. Success wording must reflect a result Home Assistant has confirmed, not a button press. Never use a toast as the only record of an error."
+ai_instructions: "Apply when telling people about a notice, an outcome or a short-lived message. Home Assistant has two native pieces: ha-toast, a short message at the bottom of the screen that closes by itself after 4 seconds by default (a duration of 0 closes it) and has a polite live announcement, and the notification drawer for persistent notifications. The drawer’s tag is notification-drawer (class HuiNotificationDrawer) and it opens from the start edge. Neither can be created from card configuration. Both sit outside every dashboard card, so theme keys reach them by inheritance. The Civica notification banner is a documentation pattern with no Home Assistant element: it carries a notice that applies to the whole page or the outcome of the previous step, with a heading, and never carries field validation. The theme sets the toast text colour (ha-color-on-neutral-loud) in both modes and its background (ha-color-neutral-10) in dark mode. The toast action buttons take their text colour from ha-color-on-primary-normal, not the toast text colour. A toast does not pause on hover or focus. Do not state that it can be made to stay. The drawer header bar uses app-header-background-color and app-header-text-color, so it is blue with white text in the Civica theme. Success wording must reflect a result Home Assistant has confirmed, not a button press. Never use a toast as the only record of an error. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/notifications-and-delivery.html"
     title: "Notifications, acknowledgement and alerts"
@@ -53,6 +55,12 @@ component:
     - name: "Civica notification banner pattern"
       origin: "Civica"
       anchor: "child-civica-notification-banner-pattern"
+  native:
+    tag: ha-toast
+    tier: native-variable
+    keys: [ha-color-on-neutral-loud, ha-color-neutral-10, ha-border-radius-sm, ha-border-radius-square, wa-shadow-l, ha-color-on-primary-normal, app-header-background-color, app-header-text-color, primary-background-color, primary-text-color, secondary-text-color, divider-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-toast"
     - "notification-drawer"
@@ -77,21 +85,24 @@ This page covers:
 <h2 id="anatomy">Anatomy</h2>
 
 - A toast is one line of text, an optional action button and an optional close button, on a bar that is dark in light mode and light in dark mode.
-- The drawer is a panel that slides in from the side, with a title, a close button, a list of notifications with the newest first, and a “Dismiss all” button.
+- The drawer is a panel that slides in from the start edge (the left in left-to-right languages), with a title, a close button, a list of notifications with the newest first, and a “Dismiss all” button.
 - A banner is a bordered block with a title bar, a short heading and a sentence of detail.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
 <h3 id="child-ha-toast"><code>ha-toast</code></h3>
 
-A short message that closes by itself. Home Assistant shows one for things like a saved setting or a copied link. Dashboard configuration cannot create one, and `card-mod` does not reach it, because it sits outside every card.
+A short message that closes by itself. Home Assistant shows one for things like a saved setting or a copied link. Dashboard configuration cannot create one. It sits outside every dashboard card, so theme keys reach it by inheritance.
 
-- **Timing.** It closes after 4 seconds by default. A shorter time is raised to 4 seconds. A toast can carry a close button and one or two action buttons.
-- **Announcement.** The text is also placed in a hidden polite live region, so assistive technology can announce it without moving focus. The announcement can differ from the visible text.
-- **Size.** It is at least 48 pixels tall and up to 650 pixels wide. Below 450 pixels wide or 500 pixels tall it fills the width of the screen with square corners.
+- **Timing.** It closes after 4 seconds by default. A shorter time is raised to 4 seconds, and a duration of 0 closes the toast. The timer does not pause when the pointer or focus is on the toast. A toast can carry a close button and one or two action buttons.
+- **Announcement.** The text is also placed in a hidden live region with the role of a status, which is polite only while the toast is showing, so assistive technology can announce it without moving focus. The announcement can differ from the visible text. The visible text is not hidden from assistive technology either, so it can be met twice.
+- **Keyboard.** The toast takes no focus and Escape does not close it. Its action and close buttons are normal tab stops while it is showing.
+- **Size.** It is at least 48 pixels tall and up to 650 pixels wide. Above those sizes its corners are 4 pixels (`ha-border-radius-sm`, which the Civica theme does not set). Below 450 pixels wide or 500 pixels tall it fills the width of the screen with square corners (`ha-border-radius-square`).
 - **Stacking.** Several toasts stack.
 
 The text colour is `ha-color-on-neutral-loud` and the background is `ha-color-neutral-10`. The Civica theme sets the text colour to `#FFFFFF` in light mode and `#0B0C0C` in dark mode. It leaves the background at Home Assistant’s `#202020` in light mode and sets it to `#CCCCCC` in dark mode, so the bar is light with dark text. Calculated from those colours, the text and background make 16.29 to 1 in light mode and 12.20 to 1 in dark mode, in every Civica theme.
+
+The action buttons do not use the toast text colour. They take theirs from `ha-color-on-primary-normal`, which every plain and filled button shares, so a theme cannot colour a toast action on its own. Calculated from the Civica colours, a plain action is `#19578D` on `#202020` in light mode (2.16 to 1) and `#C0D7EB` on `#CCCCCC` in dark mode (1.08 to 1). A filled action is `#19578D` on `#E8F1F8` in light mode (6.59 to 1) and `#C0D7EB` on `#12324D` in dark mode (8.91 to 1).
 
 A toast gives people about four seconds to read it, so it is often missed. Use a toast only for a result that is also visible somewhere else. Put anything people must act on in a persistent notification.
 
@@ -99,15 +110,16 @@ A toast gives people about four seconds to read it, so it is often missed. Use a
 
 The element’s class is `HuiNotificationDrawer`.
 
-It is a modal side panel that Home Assistant opens when someone asks for their notifications. It is not a card and cannot be set up in YAML.
+It is a modal side panel that Home Assistant opens when someone asks for their notifications, from the start edge of the screen. It is not a card and cannot be set up in YAML. It sits outside every dashboard card.
 
 - It lists persistent notifications and configuration prompts, newest first.
-- “Dismiss all” appears only when there is more than one persistent notification.
-- With no notifications it shows an empty message.
-- Escape closes it, and so does a change of page. The close button is labelled.
+- “Dismiss all” appears only when there is more than one persistent notification. Configuration prompts are not counted.
+- With no notifications it shows an empty message, and the drawer closes by itself when the list becomes empty after having had items.
+- Escape closes it, and so does a change of page, a tap outside it, a swipe and the labelled close button.
+- It has no accessible name of its own, and its title, “Notifications”, is not a heading.
 - It is up to 500 pixels wide, and the full width of a narrow screen.
 
-It uses the theme’s page background (`#FFFFFF` in light mode, `#17191B` in dark mode), primary text colour (`#0B0C0C`, `#FFFFFF`) and divider colour (`#CECECE`, `#50565A`). `card-mod` does not reach it.
+The list uses the theme’s page background (`#FFFFFF` in light mode, `#17191B` in dark mode), primary text colour (`#0B0C0C`, `#FFFFFF`) and divider colour (`#CECECE`, `#50565A`). The header bar with the title and close button uses `app-header-background-color` and `app-header-text-color`, which the Civica theme sets to `#1D70B8` and `#FFFFFF`, so the bar is blue with white text. Each notification is a card, so the card keys the theme sets apply to it.
 
 <h3 id="child-civica-notification-banner-pattern"><code>Civica notification banner pattern</code></h3>
 
@@ -134,13 +146,49 @@ Rules for the banner:
 
 For how long a service-wide banner stays, see [Global banner](../publishing/components/global-banner.html). For urgent messages, see [Emergency banner](../publishing/components/emergency-banner.html). A maintenance notice is not urgent only because it is a notice.
 
+<h2 id="override">Override</h2>
+
+A theme is enough for the toast and the notification drawer. Both sit outside every dashboard card. Theme keys reach them by inheritance. These keys apply to the main element, `ha-toast`, and to the drawer:
+
+- `ha-color-on-neutral-loud` for the toast text and `ha-color-neutral-10` for its background. Other elements read these keys too, so a change is global. The Civica theme sets the text in both modes and the background in dark mode only.
+- `ha-border-radius-sm` for the toast corners, and `ha-border-radius-square` for the square corners on a small screen. The Civica theme sets only the second.
+- `wa-shadow-l` for the toast and drawer shadow. The Civica theme does not set it.
+- `ha-color-on-primary-normal` for the text of the toast action buttons. Every plain and filled button shares it, so a change is global. The Civica theme sets it.
+- `app-header-background-color` and `app-header-text-color` for the drawer header bar. The Civica theme sets both.
+- `primary-background-color`, `primary-text-color`, `secondary-text-color` and `divider-color` for the drawer list, its text and its dividers. The Civica theme sets all four.
+
+A theme cannot change:
+
+- How long a toast stays, whether it pauses, where it appears or the wording of its announcement. The code that shows the toast sets these.
+- The colour of a toast action separately from other buttons.
+- The width, side, item layout or the “Dismiss all” rule of the drawer.
+- The accessible name of the drawer, or the fact that its title is not a heading.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, trigger a toast and open the notification drawer in both modes, and check:
+
+- A toast still closes after 4 seconds, still does not pause, and still has a hidden status announcement.
+- The toast text and background still follow `ha-color-on-neutral-loud` and `ha-color-neutral-10`.
+- The action buttons still take `ha-color-on-primary-normal`.
+- The toast still fills the width below 450 pixels wide or 500 pixels tall.
+- The drawer still opens from the start edge, up to 500 pixels wide, and its header bar still follows the app header keys.
+- The drawer still closes with Escape and when the list becomes empty, and still has no accessible name.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - A toast confirms a result without taking over the screen.
 - A toast closes by itself, so people can miss it.
 - The toast text colour and its background both change with the mode.
 - The drawer keeps notifications until they are dismissed.
-- Neither the toast nor the drawer can be created or restyled from a dashboard.
+- Neither the toast nor the drawer can be created from a dashboard. A theme restyles them.
+- The toast action buttons use the button text colour, not the toast text colour.
 - Home Assistant has no banner element, so a banner is your own markup.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -154,10 +202,10 @@ Test notices with errors, narrow screens, long translations and updates that arr
 Success criteria that apply:
 
 - 1.3.1 Info and Relationships: a banner is a region with a heading.
-- 1.4.3 Contrast (Minimum) and 1.4.11 Non-text Contrast: check text on the toast and banner fills in each mode.
-- 2.2.1 Timing Adjustable: a toast with an action closes after 4 seconds by default.
+- 1.4.3 Contrast (Minimum) and 1.4.11 Non-text Contrast: check text on the toast and banner fills in each mode, and the toast action buttons.
+- 2.2.1 Timing Adjustable: a toast with an action closes after 4 seconds by default and does not pause.
 - 4.1.3 Status Messages: a toast has a polite live announcement, and a static banner has none.
-- 2.1.1 Keyboard and 2.1.2 No Keyboard Trap: the drawer is modal and closes with Escape.
+- 2.1.1 Keyboard and 2.1.2 No Keyboard Trap: the drawer is modal and closes with Escape. The toast cannot be closed with Escape.
 - 2.4.11 Focus Not Obscured (Minimum): a toast at the bottom can cover content.
 - 3.3.1 Error Identification: errors stay with the field, not a banner.
 

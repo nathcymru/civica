@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the bar and the switches, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the layout of a metric row, how the percentage is written, what its hover text is, which analytics switches are disabled while loading and when a row changes colour. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Metric / analytics summary specification: the percentage bar and the analytics switches, with the thresholds, the colours the theme sets and what stays Home Assistant’s."
-ai_instructions: "Apply when describing the percentage rows in Home Assistant’s system information dialog or the analytics switches in its settings. ha-metric is a heading, a percentage written as text and an ha-bar; it turns the warning colour above 50% and the error colour above 85%, and those thresholds cannot be changed. It appears only in the system information dialog, never on a dashboard, so no dashboard card can use it. ha-analytics is four rows with switches (base, usage, statistics, diagnostics) in the analytics settings; switching usage or statistics on switches base on, and switching base off switches usage and statistics off. The Civica theme sets the switch size and colours but sets no metric or bar variable. Do not paraphrase what each analytics option shares: use Home Assistant’s own wording. Do not claim the bar is announced by a screen reader or give a measured contrast ratio."
+ai_instructions: "Apply when describing the percentage rows in Home Assistant’s system information dialog or the analytics switches in its settings. ha-metric is a heading, then a line with the percentage written as text (for example 62 %, with a space) and an ha-bar beside it; it turns the warning colour above 50% and the error colour above 85%, and those thresholds cannot be changed. It appears in the system information dialog, not on a dashboard, so no dashboard card can use it. Its hover text is a title attribute that a keyboard cannot open. ha-analytics is four rows with switches (base, usage, statistics, diagnostics) in the analytics settings; switching usage or statistics on switches base on, and switching base off switches usage and statistics off. Only the base and diagnostics switches are disabled while the settings load; no row is ever disabled, so row text never changes colour. The Civica theme sets the switch size and colours but sets no metric or bar variable. Both sit outside every dashboard card: theme keys reach them by inheritance. Do not paraphrase what each analytics option shares: use Home Assistant’s own wording. Do not claim the bar is announced by a screen reader or give a measured contrast ratio. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/bar-meter.html"
     title: "Bar / meter"
@@ -31,6 +33,12 @@ component:
     - name: "ha-analytics"
       origin: "Home Assistant"
       anchor: "child-ha-analytics"
+  native:
+    tag: ha-metric
+    tier: native-variable
+    keys: [metric-bar-ok-color, metric-bar-warning-color, metric-bar-critical-color, success-color, warning-color, error-color, ha-bar-background-color, secondary-background-color, ha-bar-border-radius, ha-border-radius-sm, secondary-text-color, primary-text-color, ha-switch-width, ha-switch-size, ha-switch-thumb-size, ha-switch-min-touch-size, ha-switch-background-color, ha-switch-border-color, ha-switch-checked-background-color, ha-switch-checked-thumb-background-color, ha-switch-thumb-background-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-metric"
     - "ha-analytics"
@@ -52,7 +60,7 @@ This page covers:
 
 <h2 id="anatomy">Anatomy</h2>
 
-A metric row has a heading on the left, the percentage as text on the right, and a 12 pixel bar below the text.
+A metric row has a heading. Below it is one line with the percentage as text at the start, in a column 48 pixels wide, and a 12 pixel bar beside it.
 
 The analytics block is a list of four rows. Each has a visible headline, a line of supporting text and a switch on the right.
 
@@ -60,15 +68,15 @@ The analytics block is a list of four rows. Each has a visible headline, a line 
 
 <h3 id="child-ha-metric"><code>ha-metric</code></h3>
 
-A heading, a percentage and a bar. Its properties are `heading`, `value` (a number between 0 and 100) and an optional `tooltip`, which is the row’s hover text. The value is rounded to one decimal place and always printed as text, such as “62%”. The bar underneath is a picture with no role, so the number is the reading.
+A heading, a percentage and a bar. Its properties are `heading`, `value` (a number between 0 and 100) and an optional `tooltip`, which is the row’s hover text. The value is rounded to one decimal place and always printed as text with a space before the sign, such as “62 %”. The bar is a picture with no role, so the number is the reading. The hover text is the native `title` attribute of the line under the heading, which a keyboard cannot open.
 
-Home Assistant uses it only in the system information dialog under Settings, to show processor and memory use for the core and for the supervisor. It never appears on a dashboard, so there is no dashboard card for card-mod to style.
+Home Assistant uses it in the system information dialog under Settings, to show processor and memory use for the core and for the supervisor. It sits outside every dashboard card, and a dashboard cannot add it. Theme keys reach it by inheritance.
 
 The bar fill changes with the value:
 
 - 50% or less: the success colour.
 - Above 50%: the warning colour.
-- Above 85%: the error colour.
+- Above 85%: the error colour. The test uses the rounded value.
 
 These two thresholds are fixed. The fill variables are `--metric-bar-ok-color`, `--metric-bar-warning-color` and `--metric-bar-critical-color`, which default to the theme’s success, warning and error colours. The track is `--ha-bar-background-color` (the secondary background colour by default) and its corners are `--ha-bar-border-radius`.
 
@@ -91,7 +99,7 @@ How the switches depend on each other:
 
 - Switching usage or statistics on switches base on.
 - Switching base off switches usage and statistics off.
-- While the settings are loading, the base and diagnostics switches are disabled.
+- While the settings are loading, the base and diagnostics switches are disabled. The usage and statistics switches are not.
 - When base is off, the usage and statistics switches show a tooltip that says the base setting is needed.
 
 The component only reports the change. The settings screen saves it.
@@ -112,7 +120,39 @@ The Civica theme sets the switch size and colours:
 | `ha-switch-checked-thumb-background-color` | `#FFFFFF` | `#0B0C0C` |
 | `ha-switch-thumb-background-color` | `#0B0C0C` | `#FFFFFF` |
 
-The other Civica themes use their own checked colour. Row text uses `primary-text-color`, supporting text uses `secondary-text-color` (`#484949` in light mode, `#CBD0D3` in dark mode), and a disabled row uses `disabled-text-color`. The row layout, the headline and the tooltips cannot be changed.
+The other Civica themes use their own checked colour. Row text uses `primary-text-color` and supporting text uses `secondary-text-color` (`#484949` in light mode, `#CBD0D3` in dark mode). No row is ever disabled, so the row text does not change colour while the settings load; only the switch is disabled. The row layout, the headline and the tooltips cannot be changed. The tooltip that appears when base is off is a Home Assistant tooltip: see [Tooltip](tooltip.html).
+
+<h2 id="override">Override</h2>
+
+A theme is enough for both elements. They sit outside every dashboard card, and theme keys reach them by inheritance. These keys apply to the main element, `ha-metric`, and to the analytics rows:
+
+- `success-color`, `warning-color` and `error-color` for the bar fill, unless `metric-bar-ok-color`, `metric-bar-warning-color` or `metric-bar-critical-color` is set. The Civica theme sets the first three and none of the `metric-bar-*` keys.
+- `secondary-background-color` for the bar track unless `ha-bar-background-color` is set, and `ha-bar-border-radius` (`ha-border-radius-sm` by default) for its corners. The Civica theme sets the first and neither of the others.
+- `primary-text-color` and `secondary-text-color` for the row text. The Civica theme sets both.
+- The `ha-switch-*` keys in the table above for the analytics switches. The Civica theme sets them.
+
+A theme cannot change:
+
+- The 50 and 85% thresholds, the 12 pixel height of the bar and the way the value is written.
+- Where the value and the bar sit in the row.
+- The analytics wording, order, dependencies and hidden switch labels.
+- Whether the bar has a text alternative. It has none.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open the system information dialog and the analytics settings in both modes, and check:
+
+- The bar still turns the warning colour above 50% and the error colour above 85%.
+- The value is still written with a space before the sign, and the bar still has no role.
+- The four analytics rows are still in the order base, usage, statistics and diagnostics, and the dependencies between them still apply.
+- Only the base and diagnostics switches are still disabled while the settings load.
+- The `ha-switch-*` keys still change the switches.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
@@ -121,6 +161,7 @@ The other Civica themes use their own checked colour. Row text uses `primary-tex
 - The 50 and 85% thresholds cannot be changed.
 - The colour change is not announced, and the bar has no role.
 - Neither element can be placed on a dashboard.
+- The hover text of a metric row cannot be opened with a keyboard.
 - The analytics layout, wording and tooltips are Home Assistant’s.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -136,7 +177,7 @@ Success criteria that apply:
 - 1.4.11 Non-text Contrast: the bar and the track are pale on a white page.
 - 2.5.8 Target Size (Minimum): the theme sets a 44 pixel touch size for the switch.
 - 3.3.2 Labels or Instructions: switches have a hidden label as well as a visible headline.
-- 1.4.13 Content on Hover or Focus: the tooltip appears on hover and focus.
+- 1.4.13 Content on Hover or Focus: the analytics tooltip appears on hover and focus. The hover text of a metric row is a `title` attribute, which a keyboard cannot open.
 
 <h2 id="examples">Examples</h2>
 
