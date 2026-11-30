@@ -5,15 +5,17 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the text field, the checkbox, the divider, the grid and the alerts, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the border, placeholder and focus descriptions, the spacing between fields, how the select field is drawn, which fields show a required mark, how errors and helper text are linked and the label and wording of the optional actions button. Listed the contrast of the text field. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Form and schema form specification: the plain HTML form, Home Assistant’s schema form and its field types, with the theme colours they use and the limits of the theme."
   - date: "2026-11-26"
     description: "Added the divider and optional actions fields."
-ai_instructions: "Apply when describing or styling forms in Home Assistant setup dialogs, card editors and integration options. ha-form is drawn by Home Assistant from a list of field descriptions; a dashboard author cannot write one, and the theme only changes colours, border width and focus. Field order, labels and error wording belong to each integration. Do not claim that errors are programmatically linked to fields, that required fields show a mark, or any contrast ratio for Home Assistant's drawn borders. Use Civica text input, checkbox and other form pages for forms an author writes."
+ai_instructions: "Apply when describing or styling forms in Home Assistant setup dialogs, card editors and integration options. ha-form is drawn by Home Assistant from a list of field descriptions; a dashboard author cannot write one. Text fields (ha-form-string, ha-form-float, a number field in ha-form-integer) are ha-input: a background, a 1 pixel underline that becomes 2 pixels in primary-color on focus, rounded top corners, no outline and no border. Only the checkbox (ha-form-boolean) has a 2 pixel border and the wa-focus-ring. The placeholder follows ha-color-neutral-60, which the Civica theme does not set. Field order, labels, helper text, error wording and visibility belong to each integration. A required text field shows an asterisk after its label; a checkbox shows none. For text fields the helper or error text is the input's aria-describedby target; the alert above a field is not linked to it. Calculated contrast: text 19.59 to 1 on white and 14.86 to 1 on the dark surface; placeholder 2.88 to 1 on white. The keys on this page are the ones Home Assistant 2026.11.1 reads. Use Civica text input, checkbox and other form pages for forms an author writes."
 ai_related:
   - path: "/components/text-input.html"
     title: "Text input"
@@ -89,6 +91,12 @@ component:
         - name: "ha-form-string"
           origin: "Home Assistant"
           anchor: "child-ha-form--ha-form-string"
+  native:
+    tag: ha-form
+    tier: native-variable
+    keys: [ha-color-form-background, ha-color-form-background-hover, ha-color-form-background-disabled, ha-color-border-neutral-loud, primary-color, secondary-text-color, ha-color-text-secondary, ha-color-border-danger-normal, ha-color-fill-danger-loud-resting, ha-color-on-danger-quiet, ha-color-border-neutral-quiet, error-color, warning-color, info-color, success-color, wa-form-control-value-color, ha-color-neutral-60, ha-input-required-marker, ha-checkbox-required-marker, ha-border-width-md, ha-border-radius-sm, ha-border-radius-md, ha-checkbox-border-color, ha-checkbox-size, ha-checkbox-min-touch-size, ha-color-fill-primary-loud-resting, wa-focus-ring, wa-focus-ring-color, wa-focus-ring-offset, ha-space-2, ha-space-6, form-grid-column-count]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "form"
     - "ha-form"
@@ -124,7 +132,7 @@ This page covers:
 
 <h2 id="anatomy">Anatomy</h2>
 
-A schema form is a vertical stack of fields with 24 pixels between them. Each field has a label, its control and, where the integration supplies one, helper text. An error for a field appears as a red alert above that field. An error for the whole form, such as “could not connect”, appears as an alert at the top.
+A schema form is a vertical stack of fields, normally 24 pixels apart. A required text field, a required number field without a slider and a required multi-select with 6 or more options sit 5 pixels from the next field instead, and a required text field also keeps a 20 pixel line under it for its helper text. Each field has a label, its control and, where the integration supplies one, helper text. An error for a field appears as an alert above that field, with a 4 pixel gap below the alert. An error for the whole form, such as “could not connect”, appears as an alert at the top.
 
 Each field can also be hidden until another answer makes it relevant, so a long form can show only what applies.
 
@@ -136,29 +144,35 @@ The plain HTML form. Pressing a submit button, or Enter in a single-line field, 
 
 Home Assistant does not use a `<form>` element for `ha-form`, so it is the plain-HTML equivalent rather than the thing underneath. A dashboard author does not write one either, so the way to build a form of your own is with the Civica form pages above.
 
+`ha-form` appears in the setup and options dialogs, in card editors and inside the period selector. These are all outside the dashboard cards.
+
 <h3 id="child-ha-form"><code>ha-form</code></h3>
 
 The schema form. It draws a whole form from a list of field descriptions and reports the merged answers when any field changes. It also checks the visible fields on request and moves focus to the first one that is wrong.
 
 Each field description can set a name, a default, whether it is required, whether it is disabled and a condition for when it is visible. The condition can compare another field’s value, and conditions can be combined with and, or and not. Labels, helper text and error wording come from the integration. If an integration supplies no label, the field’s internal name is shown.
 
-The Civica theme sets these form colours for light and dark modes. The Civica Blue theme uses the same values.
+A text field, a number field and the number boxes of a duration are all `ha-input`. It draws a background, no border, and a 1 pixel line under the field. On focus the line becomes 2 pixels wide and the label takes the same colour, and the outline is removed. The top corners are rounded and the bottom corners are square. The field is 56 pixels high. A checkbox is different: it has a 2 pixel border and a focus ring.
 
-| Setting | Light | Dark |
-|---|---|---|
-| Form background | #FFFFFF | #24282B |
-| Form background on hover | #F3F2F1 | #30363A |
-| Form background when disabled | #F3F2F1 | #30363A |
-| Control border | #0B0C0C | #FFFFFF |
-| Control value text | #0B0C0C | #FFFFFF |
-| Placeholder text | #484949 | #CBD0D3 |
-| Focus | #FFDD00 | #FFDD00 |
+The Civica theme sets these colours for light and dark modes. The Civica Blue theme uses the same values.
 
-Control borders are 2 pixels wide with square corners in both modes. Field order, labels and error wording are set by each integration, not by the theme, and nothing about `ha-form` can be changed with card-mod because it never appears in a dashboard card.
+| What it colours | Key | Light | Dark |
+|---|---|---|---|
+| Field background | `ha-color-form-background` | #FFFFFF | #24282B |
+| Field background on hover and when disabled | `ha-color-form-background-hover`, `ha-color-form-background-disabled` | #F3F2F1 | #30363A |
+| Line under the field | `ha-color-border-neutral-loud` | #0B0C0C | #FFFFFF |
+| Value text | `wa-form-control-value-color` | #0B0C0C | #FFFFFF |
+| Line and label on focus | `primary-color` | #1D70B8 | #C0D7EB |
+| Label and helper text | `secondary-text-color`, `ha-color-text-secondary` | #484949 | #CBD0D3 |
+| Checkbox focus ring | `wa-focus-ring-color` | #0B0C0C | #FFDD00 |
+
+Calculated from these colours, the value text is 19.59 to 1 on white and 14.86 to 1 on the dark surface, and so is the line under the field. The focus line is 5.17 to 1 on white and 10.02 to 1 on the dark surface. The label and helper text are 9.03 to 1 and 9.55 to 1. The error line is 7.62 to 1 on white, and the error label is 5.16 to 1 on white. The placeholder text is not set by the Civica theme. It keeps Home Assistant’s `#989898`, which is 2.88 to 1 on white and 5.15 to 1 on the dark surface. A theme can change that colour with `ha-color-neutral-60`.
+
+Text fields have no focus ring. Focus shows as the thicker line and the label colour only. Field order, labels and error wording are set by each integration, not by the theme.
 
 <h3 id="child-ha-form--ha-form-boolean"><code>ha-form-boolean</code></h3>
 
-A single checkbox with its label beside it and optional helper text. It is a checkbox, not a switch, and each row is at least 56 pixels tall, which gives a comfortable target. See [Checkbox](checkboxes.html).
+A single checkbox with its label beside it and optional helper text. It is a checkbox, not a switch, and each row is at least 56 pixels tall, which gives a comfortable target. It shows no required mark. See [Checkbox](checkboxes.html).
 
 <h3 id="child-ha-form--ha-form-constant"><code>ha-form-constant</code></h3>
 
@@ -170,11 +184,11 @@ A thin horizontal line between groups of fields. It has no label, no value and n
 
 <h3 id="child-ha-form--ha-form-float"><code>ha-form-float</code></h3>
 
-A number field for values with decimals, such as 19.5. It has a label, optional helper text and an optional unit after the field. A comma typed as the decimal mark is changed to a full stop. When the field is required and empty, it shows Home Assistant’s standard “required” message.
+A number field for values with decimals, such as 19.5. It has a label, optional helper text and an optional unit after the field. A comma typed as the decimal mark is changed to a full stop. When the field is required and empty, it shows the message “Required” after the person leaves the field or the form is checked. A required field shows an asterisk after its label.
 
 <h3 id="child-ha-form--ha-form-grid"><code>ha-form-grid</code></h3>
 
-Places several fields side by side. Each column is at least 200 pixels wide by default and the columns share the width equally. Gaps are 8 pixels between columns and 24 pixels between rows. On a narrow screen the columns fall back to fewer across, so the fields keep the order they have in the list.
+Places several fields side by side. Each column is at least 200 pixels wide by default and the columns share the width equally. Gaps are 8 pixels between columns and 24 pixels between rows. On a narrow screen the columns fall back to fewer across, so the fields keep the order they have in the list. The grid does not pass errors or warnings to the fields inside it, so it does not draw a field error for them.
 
 <h3 id="child-ha-form--ha-form-expandable"><code>ha-form-expandable</code></h3>
 
@@ -182,37 +196,83 @@ An outlined panel with a heading that opens and closes to show a group of fields
 
 <h3 id="child-ha-form--ha-form-integer"><code>ha-form-integer</code></h3>
 
-A whole-number field. It has two looks. When the integration sets both a minimum and a maximum and the range is under 256, it draws a slider that shows its value. A tick box before the slider switches the value on or off when the field is optional. Otherwise it draws a number field.
+A whole-number field. It has two looks. When the integration sets both a minimum and a maximum and the range is under 256, it draws a slider that shows its value. A checkbox before the slider switches the value on or off when the field is optional, and it restores the last value. The label is plain text beside the slider, and neither the slider nor the checkbox is given a name. Otherwise it draws a number field.
 
 A slider is hard to use precisely and for some people impossible, so when a setting needs an exact value, a number field is the better design. See [Control slider](sliders.html).
 
 <h3 id="child-ha-form--ha-form-multi-select"><code>ha-form-multi_select</code></h3>
 
-Choose any number of options. With fewer than 6 options it shows one checkbox for each, all visible at once. With 6 or more it shows a drop-down list of tick boxes that stays open while you choose. Prefer fewer options, so that the visible list is used.
+Choose any number of options. With fewer than 6 options it shows one checkbox for each, all visible at once. With 6 or more it shows a field that lists the chosen labels, and a menu of checkbox items that stays open while you choose. In both looks the label is plain text, not a labelled group. Prefer fewer options, so that the visible list is used.
 
 <h3 id="child-ha-form--ha-form-optional-actions"><code>ha-form-optional_actions</code></h3>
 
-A set of optional fields that people add one at a time. Fields not yet shown are listed in a menu that opens from an “Add interaction” button with a plus icon, and each menu item uses that field’s label. An added field appears in the form above, with a [divider](#child-ha-form--ha-form-divider) before it. A field that already holds a value is shown at once. The optional fields are listed in `schema`, and `flatten` stores their answers beside the other answers instead of under the field’s name. The button wording is fixed, and there is no control to remove a field once it is added. Use it for fields few people need, and do not hide a field people must complete.
+A set of optional fields that people add one at a time. A divider also comes before the button. Fields not yet shown are listed in a menu that opens from an “Add interaction” button with a plus icon, and each menu item uses that field’s label. An added field appears in the form above, with a [divider](#child-ha-form--ha-form-divider) before it. A field that already holds a value is shown at once. The optional fields are listed in `schema`, and `flatten` stores their answers beside the other answers instead of under the field’s name. The button wording is a Home Assistant translation, “Add interaction” in English, and there is no control to remove a field once it is added. Use it for fields few people need, and do not hide a field people must complete.
 
 <h3 id="child-ha-form--ha-form-positive-time-period-dict"><code>ha-form-positive_time_period_dict</code></h3>
 
-A length of time, entered as separate parts such as hours, minutes and seconds. It has a label and can be required. It is drawn by Home Assistant’s duration field.
+A length of time, entered as separate parts such as hours, minutes and seconds. It has a label and can be required. It is drawn by Home Assistant’s duration field, see [Duration input](duration-input.html). It passes on no helper text, and offers no days, milliseconds or negative values.
 
 <h3 id="child-ha-form--ha-form-select"><code>ha-form-select</code></h3>
 
-Choose one option from a list. It uses Home Assistant’s own select, not the browser’s plain select, so its list is drawn by Home Assistant. An empty choice is treated as no answer. See [Dropdown menu and overflow menu](select.html).
+Choose one option from a list. It draws the select selector, not the browser’s plain select. With fewer than 6 options that is a group of radio options, all visible. With 6 or more it is Home Assistant’s dropdown field. An empty choice is treated as no answer. See [Dropdown menu and overflow menu](select.html).
 
 <h3 id="child-ha-form--ha-form-string"><code>ha-form-string</code></h3>
 
-A text field. It becomes an email or web address field when the integration says so, and it passes on the browser’s hint about what is being asked for, which helps autofill. A field whose name contains “password”, “secret” or “token” is drawn as a password field with a show and hide button. When a non-required field is left empty, no value is stored. A required field shows the standard “required” message. See [Text input](text-input.html).
+A text field. It becomes an email or web address field when the integration says so, and it passes on the browser’s hint about what is being asked for, which helps autofill. A field whose name contains “password”, “secret” or “token” is drawn as a password field with a show and hide button. When a non-required field is left empty, no value is stored. A required field shows an asterisk after its label and the message “Required”. See [Text input](text-input.html).
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours of a form. `ha-form` is drawn in dialogs and editors, and theme keys reach everything it draws by inheritance. These keys apply to the main element, `ha-form`, and to the fields it draws:
+
+- `ha-color-form-background`, with `ha-color-form-background-hover` and `ha-color-form-background-disabled`, for the text field background. The Civica theme sets all three.
+- `ha-color-border-neutral-loud` for the line under the field, `primary-color` for the focus line and label, `secondary-text-color` for the label and `ha-color-text-secondary` for the helper text. The Civica theme sets all four.
+- `wa-form-control-value-color` for the value text. The Civica theme sets it.
+- `ha-color-border-danger-normal` for an invalid line, `ha-color-fill-danger-loud-resting` for an invalid label and `ha-color-on-danger-quiet` for the error text. The Civica theme sets all three.
+- `ha-color-neutral-60` for the placeholder text. The Civica theme does not set it.
+- `ha-border-radius-sm` for the top corners of a text field and `ha-border-radius-md` for the expandable panel. The Civica theme sets neither, so the corners are 4 and 8 pixels.
+- `ha-input-required-marker` and `ha-checkbox-required-marker` for the required mark, which is `*` by default. The Civica theme sets neither.
+- For a checkbox: `ha-border-width-md` (2 pixels in the Civica theme), `ha-checkbox-border-color`, `ha-checkbox-size`, `ha-checkbox-min-touch-size`, `ha-color-fill-primary-loud-resting` for the checked fill, and `wa-focus-ring`, `wa-focus-ring-color` and `wa-focus-ring-offset` for the focus ring.
+- For the divider: `ha-color-border-neutral-quiet`.
+- For the alerts above fields: `error-color`, `warning-color`, `info-color` and `success-color`.
+- For the grid: `ha-space-2` and `ha-space-6` for the gaps, and `form-grid-column-count` for the number of columns.
+- For the expandable panel: `secondary-text-color` for the icon.
+
+The Civica theme also sets `wa-form-control-background-color`, `wa-form-control-border-color`, `wa-form-control-border-width`, `wa-form-control-border-radius` and `wa-form-control-placeholder-color`. These have no visible effect on a text field, whose own rules win. Only the checkbox reads the 2 pixel border width, through `ha-border-width-md`. `ha-color-focus` is not read by text fields.
+
+The select, dropdown and picker fields follow their own pages: [Dropdown menu and overflow menu](select.html), [Combobox / autocomplete](combobox-autocomplete.html) and [Duration input](duration-input.html).
+
+A theme cannot change:
+
+- The 24 pixel gap between fields, the 5 pixel gap below a required field, the 4 pixel gap below a field error and the 20 pixel helper line.
+- The 56 pixel field height and its padding, the 1 and 2 pixel line widths and the absence of a focus ring on text fields.
+- The 1 pixel divider width, the minimum column width a schema sets, and the outline of the expandable panel.
+- Field order, labels, helper text, error wording, which fields are visible and the wording of the optional actions button.
+- The roles and attributes described on this page.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a setup dialog and a card editor that use text, number, checkbox, select and optional fields, in both modes, and check:
+
+- The field background, line, focus line, error colours and checkbox ring still follow the keys above.
+- Text fields still have no border and no focus ring.
+- The placeholder still follows `ha-color-neutral-60` only.
+- The required mark is still an asterisk after the label of a text field, and a checkbox still has none.
+- The gaps between fields and the errors above fields are still as described.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - Every setup form looks and behaves the same way, so people learn it once.
 - Fields can appear only when they are relevant, which keeps forms short.
-- The theme gives all controls a strong dark border and a yellow focus colour.
+- The theme sets colours, the checkbox border and the focus ring. A text field has a line under it, not a border.
 - The theme cannot change field order, labels, helper text or error wording.
-- The error for a field is a separate alert above it. Home Assistant does not document a programmatic link between an error and its field. Test your own setup dialogs with a screen reader.
+- The error for a field is a separate alert above it and is not linked to the field. For a text field, the message that replaces its helper text is the text that the field’s `aria-describedby` points to. Test your own setup dialogs with a screen reader.
+- The placeholder text is 2.88 to 1 on white unless the theme sets `ha-color-neutral-60`.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -225,8 +285,8 @@ Success criteria that apply:
 - 3.3.1 Error Identification, 3.3.2 Labels or Instructions and 3.3.3 Error Suggestion: say what is wrong and how to fix it.
 - 3.3.7 Redundant Entry: do not ask for the same answer twice.
 - 3.3.8 Accessible Authentication: password fields have a show and hide button.
-- 2.5.8 Target Size (Minimum): checkbox rows are at least 56 pixels tall.
-- 1.4.11 Non-text Contrast: the theme sets the border colours, Check the contrast of Home Assistant’s drawn border in your own theme.
+- 2.5.8 Target Size (Minimum): a single checkbox row is at least 56 pixels tall. The checkboxes of a multi-select are 40 pixels tall, and the checkbox of an optional number field has a 40 pixel touch area.
+- 1.4.11 Non-text Contrast: the line under a text field is 19.59 to 1 on white and 14.86 to 1 on the dark surface in the Civica theme. Check the placeholder colour if your theme sets `ha-color-neutral-60`.
 
 <h2 id="examples">Examples</h2>
 

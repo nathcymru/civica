@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys the number boxes and the sign and clear controls read, what a theme cannot change and what to re-check after a Home Assistant update. Corrected which colour keys the boxes read, what happens when a required box is empty, where Home Assistant draws the field, and how the label and the group are named. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Duration input specification: the fields, options and units, how to explain them, and the limits."
-ai_instructions: "Apply to ha-duration-input, the field for a length of time such as a timer, a delay or a boost. It shows number boxes for hours, minutes and seconds (days and milliseconds are optional) marked with the short labels dd, hh, mm, ss and ms. The short labels are abbreviations, so always add helper text that spells the units out and gives a worked value such as 1 hour 30 minutes. A duration is not a clock time: do not use a time-of-day field for it. Hours may go above 23. The theme sets text, border and error colours; unit wording, the Required message and field order cannot be changed. Do not claim a screen reader announces the group name or a contrast ratio."
+ai_instructions: "Apply to ha-duration-input, the field for a length of time such as a timer, a delay or a boost. It shows number boxes for hours, minutes and seconds (days and milliseconds are optional) marked with the short labels dd, hh, mm, ss and ms. The short labels are abbreviations, so always add helper text that spells the units out and gives a worked value such as 1 hour 30 minutes. A duration is not a clock time: do not use a time-of-day field for it. Hours may go above 23. Each box is an ha-input, so it reads the text field keys: ha-color-form-background, ha-color-border-neutral-loud, primary-color, ha-color-text-secondary, ha-color-border-danger-normal and wa-form-control-value-color. divider-color and error-color are not read. Home Assistant passes the message Required, but no box draws it: an empty required box changes its underline and label to the error colours only, so say what is missing in the form. The helper text of a form field is not shown for the time period field type. Unit wording, box order, the 56 pixel height and the 60 pixel box width cannot be changed. The group is named by the label when the form passes one. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/schedules-and-time.html"
     title: "Schedules, calendars and timers"
@@ -40,6 +42,12 @@ component:
     - name: "ha-duration-input"
       origin: "Home Assistant"
       anchor: "child-ha-duration-input"
+  native:
+    tag: ha-duration-input
+    tier: native-variable
+    keys: [ha-color-form-background, ha-color-form-background-hover, ha-color-form-background-disabled, ha-color-border-neutral-loud, primary-color, secondary-text-color, ha-color-text-secondary, ha-color-text-disabled, ha-color-border-primary-normal, ha-color-border-danger-normal, ha-color-fill-danger-loud-resting, mdc-shape-small, wa-form-control-value-color, mdc-theme-text-primary-on-background, ha-font-size-s]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-duration-input"
 ---
@@ -50,7 +58,7 @@ component:
 
 The duration input lets someone enter a length of time: how long a timer runs, how long a light stays on, how long to wait before an automation continues. It is not a clock time, so it can be longer than a day.
 
-Home Assistant uses it in the duration selector, in timer settings, in automation delays and in forms that ask for a time period. A dashboard author does not place it in a card.
+Home Assistant draws it in the duration selector and in the time period field of a schema form. These are in dialogs and editors. A dashboard author does not place it in a card.
 
 This page covers:
 
@@ -60,10 +68,10 @@ This page covers:
 <h2 id="anatomy">Anatomy</h2>
 
 1. A visible label, with an asterisk when the field is required.
-2. A group of number boxes, each with a short label beside it: `dd` for days, `hh` for hours, `mm` for minutes, `ss` for seconds and `ms` for milliseconds.
+2. A group of number boxes, each with a short label as its own label: `dd` for days, `hh` for hours, `mm` for minutes, `ss` for seconds and `ms` for milliseconds.
 3. Optional helper text.
-4. A clear control, when the field is optional and has a value.
-5. An error message, which says “Required” when a required field is empty.
+4. A clear control named “clear”, when the field is optional and has a value.
+5. A plus or minus control, when negative values are allowed.
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
@@ -73,12 +81,15 @@ The options are fixed by where the field is used:
 
 - Seconds show by default. Days and milliseconds show only when turned on.
 - A negative value is allowed only when turned on, and then a plus or minus control appears.
-- The label and helper text are set by the form.
+- The label and helper text are set by the form. The time period field of a schema form passes no helper text, so none is shown there.
 - A required field starts at zero. An optional field starts empty.
 - Hours can go above 23, so “36 hours” is a valid entry.
 - A change gives the whole value, or nothing when the field is cleared.
+- Minutes and seconds stop at 59 and milliseconds at 999. Hours have no limit.
 
-The boxes take their text, border and error colours from the theme: `primary-text-color`, `secondary-text-color`, `divider-color`, `error-color`, `primary-color` and the focus keys. The Civica theme sets all of them for light and dark modes. Unit wording, the “Required” message and the order of the boxes cannot be changed. Civica gives no card-mod styling for this field.
+Each box is a text field (`ha-input`), so the colours are those of the text field in [Form and schema form](form-and-schema-form.html). The theme keys are listed under Override. Unit wording and the order of the boxes cannot be changed.
+
+When a required box is empty, Home Assistant passes the message “Required”, but the box does not draw it. After the person leaves the box, its underline and label change to the error colours, and that is all. Say what is missing in the form’s own error wording.
 
 The short labels are abbreviations, not words. The form must explain them in its helper text, and the label and the helper must say what the duration is for.
 
@@ -89,12 +100,51 @@ Hours (hh), minutes (mm) and seconds (ss). For example, 1 hour 30 minutes is 01,
 
 Do not use a clock-time field for a duration. A clock time cannot go past a day, and it means a moment, not a length. See [Locale, units and time](../home-assistant/locale-units-and-time.html) and [Schedules, calendars and timers](../home-assistant/schedules-and-time.html).
 
+<h2 id="override">Override</h2>
+
+A theme is enough for the colours. The duration field is drawn in dialogs and editors, and theme keys reach it by inheritance. These keys apply to the main element, `ha-duration-input`, and to the boxes it draws:
+
+- `ha-color-form-background`, with `ha-color-form-background-hover` and `ha-color-form-background-disabled`, for the boxes and for the sign and clear controls. The Civica theme sets all three.
+- `ha-color-border-neutral-loud` for the line under the boxes, `primary-color` for the focus line, `ha-color-text-secondary` for the separators and `secondary-text-color` for the box labels. The Civica theme sets all four.
+- `ha-color-border-primary-normal` for the 2 pixel focus outline of the sign control. The Civica theme sets it.
+- `ha-color-text-disabled` for the disabled sign control. The Civica theme sets it.
+- `ha-color-border-danger-normal` and `ha-color-fill-danger-loud-resting` for an invalid box. The Civica theme sets both.
+- `wa-form-control-value-color` for the numbers. The Civica theme sets it.
+- `mdc-shape-small`, then `ha-border-radius-sm`, for the top corners of the group. The Civica theme sets `mdc-shape-small` to 0, so the corners are square.
+- `mdc-theme-text-primary-on-background` for the group label, which Home Assistant sets to `primary-text-color` by default. The Civica theme does not set it. `ha-font-size-s` sets its size.
+
+`divider-color` and `error-color` are not read by this field. The boxes have no focus ring: focus shows as the thicker line and the label colour.
+
+Calculated from the Civica colours, the numbers are 19.59 to 1 on white and 14.86 to 1 on the dark surface. The focus line is 5.17 to 1 and 10.02 to 1. The label and separator colour is 9.03 to 1 and 9.55 to 1.
+
+A theme cannot change:
+
+- The unit abbreviations, the order of the boxes and the wording of the error.
+- The 56 pixel height of a box and its 60 pixel minimum width.
+- The 2 pixel width of the sign control outline and the width of the lines under the boxes.
+- Whether a message is drawn for an empty required box.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a form that has a duration field, in both modes, and check:
+
+- The boxes, separators and sign control still follow the keys above.
+- An empty required box still shows no “Required” message.
+- The abbreviations are still `dd`, `hh`, `mm`, `ss` and `ms`.
+- The group is still named by the label.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
 - One field covers days, hours, minutes and seconds, and allows long durations.
 - The boxes are number fields, and ask for numeric input.
 - The short labels are not obvious to everyone.
-- You cannot change the unit labels or the error text.
+- You cannot change the unit labels or the error text, and an empty required box shows no message.
 - A required field starts at zero in every box, which people may take for a real answer.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
@@ -109,11 +159,11 @@ When you write a form that uses a duration:
 
 Success criteria that apply:
 
-- 1.3.1 Info and Relationships: the boxes sit in a labelled group.
+- 1.3.1 Info and Relationships: the boxes sit in a group named by the label, when the form passes a label.
 - 3.3.2 Labels or Instructions: spell out the abbreviations.
-- 3.3.1 Error Identification: say what is missing.
+- 3.3.1 Error Identification: say what is missing in the form’s own error message, because the field draws none.
 - 3.3.7 Redundant Entry: do not ask again for a duration the person has already given.
-- 4.1.2 Name, Role, Value and 2.5.8 Target Size (Minimum): test the boxes on a phone.
+- 4.1.2 Name, Role, Value and 2.5.8 Target Size (Minimum): each box is 56 pixels high and at least 60 pixels wide, and the boxes share the width. Test them on a phone.
 
 Browsers differ in how number boxes respond to the keyboard and mouse wheel, so test in your own dashboard. See [Test the interface](../accessibility/testing.html).
 

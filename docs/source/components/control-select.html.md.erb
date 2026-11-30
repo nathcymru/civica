@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-28"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,7 +13,9 @@ updates:
     description: "Added the Control select specification: the button row and the menu, keyboard use, theme keys and a contrast warning for the selected option in dark mode."
   - date: "2026-11-28"
     description: "Added the card-mod route to a darker selected fill in dark mode."
-ai_instructions: "Apply to the Home Assistant option row (ha-control-select) and the closed menu (ha-control-select-menu) used in card features such as fan speed, alarm modes, climate modes and select-options. Selected text is fixed white by Home Assistant over the primary colour. Calculated from theme colours, that is 5.17:1 in light mode and 1.48:1 in dark mode, so never say the dark selected state passes. Arrow keys move focus only; Space or Enter selects. Selection is shown by fill only, with no tick, so write the chosen value in words. Set a label. Colours need card-mod, and a darker selected fill set with --control-select-color restores contrast in dark mode. For a native HTML list use the Select page."
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the button row and the closed menu, what a theme cannot change and what to re-check after a Home Assistant update. Replaced the darker selected fill advice with the state colour keys a theme sets, and corrected which colour fills the selected option, how an icon-only option is named, which key sets the corner radius, whether the menu button is marked as open or closed and where Home Assistant draws the controls. Listed the calculated contrast of the selected text for each fill. The keys listed are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply to the Home Assistant option row (ha-control-select) and the closed menu (ha-control-select-menu) used in card features such as fan speed, alarm modes, climate modes and select-options. Selected text is fixed white by Home Assistant over the selected fill. In a card the fill is the tile colour: state-icon-color for an active tile, state-inactive-color for an inactive one, or the card colour; climate-hvac-modes, alarm-modes and the more-info fan speed set the fill from the entity state, which a theme cannot change. In the sections view sidebar tabs the fill is primary-color. Calculated contrast of white on the Civica fills: 19.59 to 1 on state-icon-color in light mode and 1.00 to 1 in dark mode; 9.03 to 1 and 1.56 to 1 on state-inactive-color; 5.17 to 1 and 1.48 to 1 on primary-color and state-active-color. Never say the dark selected state passes. A key named control-select-color has no effect. Arrow keys move focus only; Space or Enter selects. Selection is shown by fill only, with no tick, so write the chosen value in words. Set a label. The closed menu button carries aria-haspopup and aria-expanded. The corner radius follows ha-card-features-border-radius, then ha-border-radius-lg. For a native HTML list use the Select page. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/select.html"
     title: "Dropdown menu and overflow menu"
@@ -42,6 +44,12 @@ component:
     - name: "ha-control-select-menu"
       origin: "Home Assistant"
       anchor: "child-ha-control-select-menu"
+  native:
+    tag: ha-control-select
+    tier: native-variable
+    keys: [state-icon-color, state-inactive-color, state-active-color, primary-color, disabled-color, primary-text-color, secondary-text-color, ha-card-features-border-radius, ha-border-radius-lg, ha-border-radius-md, ha-color-on-neutral-quiet, card-background-color, wa-color-surface-border, ha-box-shadow-m, ha-color-fill-neutral-normal-resting, ha-color-fill-primary-quiet-resting]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-control-select"
     - "ha-control-select-menu"
@@ -51,7 +59,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-Control select lets people choose one option from a short list. Home Assistant draws it two ways: a row of buttons with the chosen one filled, and a closed menu that shows the current value. Card features use both for fan speed, alarm modes, climate modes, timer presets and similar choices.
+Control select lets people choose one option from a short list. Home Assistant draws it two ways: a row of buttons with the chosen one filled, and a closed menu that shows the current value. Card features use them for fan speed, alarm modes and climate modes. The more-info dialogs for climate, fan, humidifier, light and water heater use the menu.
 
 For a native HTML list in a form, see [Select](select.html).
 
@@ -86,27 +94,79 @@ features:
 
 Keyboard: Tab moves to the row. The arrow keys move focus between options and wrap round at the ends. They do not choose. Space or Enter chooses the focused option. This differs from a native radio group, where the arrow keys choose. The row is exposed as a group of radio options with the label as its name, so set a label.
 
-Theme keys: `primary-color` for the filled option and the focus ring, and `disabled-color` for the background, which the Civica theme does not set. The selected text is white in Home Assistant’s own style and the theme cannot change it, and the fill colour is set on the row itself, so a theme cannot change that either. Calculated from theme colours, white on the light primary colour is 5.17:1, and white on the dark primary colour is 1.48:1. In dark mode the selected option is therefore low in contrast unless you set a darker fill with `card-mod`: set `--control-select-color` on the row to a colour that keeps at least 4.5:1 against white, such as the light-mode primary colour (5.17:1). Do not rely on the fill alone to show the choice.
+The selected option is shown by fill only, with no tick. Write the chosen value in words as well. Option labels in a horizontal row are cut after two lines. A vertical row does not cut them. Each option has an accessible name and a hover tip from its label, or from a separate name that the card feature supplies, so an icon-only option is named when that text is given. The `select-options` feature cannot draw icons only. Prefer words where there is room.
 
-The selected option is shown by fill only, with no tick. Write the chosen value in words as well. Option labels are cut after two lines. When icons only are shown, the name appears only as a hover tip, so prefer words.
-
-Colour, thickness, corner radius and padding use `--control-select-*` variables, which need the card-mod integration. Setting `--control-select-color` on the row changes the selected fill.
+When the control is disabled, the row has the `disabled` attribute and the options keep their roles.
 
 <h3 id="child-ha-control-select-menu"><code>ha-control-select-menu</code></h3>
 
-The closed menu. It is a real button holding a label and a value. The label can be hidden visually and is kept for assistive technology. When the control is disabled, only the disabled button is drawn. In a dashboard it is the `select-options` feature with `style: dropdown`, and it also appears in timer presets and some more-info dialogs.
+The closed menu. It is a real button holding a label and a value. The label can be hidden visually and is kept for assistive technology. When the control is disabled, only the disabled button is drawn.
 
-Theme keys: `primary-text-color`, `secondary-text-color` for the focus ring, and `ha-color-on-neutral-quiet` for the hover colour. Corners stay rounded because the Civica theme does not set `ha-border-radius-lg`. The Civica native select variables (`mdc-select-*`) do not apply to it. Long values are cut off with an ellipsis, so keep option names short.
+Long values are cut off with an ellipsis, so keep option names short. The menu opens as a dropdown below the button, as wide as the button at least. The first item takes focus, the arrow keys move through the items and wrap, typing jumps to an item, Tab closes the menu and Escape returns focus to the button. The chosen item has no `aria-checked`. See [Dropdown menu and overflow menu](select.html#override) for the menu surface and items.
 
-Home Assistant does not mark this button as expanded or collapsed. Test it with your screen reader.
+Home Assistant writes `aria-haspopup="menu"` and `aria-expanded` on the button. The button’s name is its label and its current value.
+
+In a dashboard it is the `select-options` feature, whose `style` is `dropdown` by default. The `climate-hvac-modes` feature uses it in its dropdown style, and so do other mode features. The more-info dialogs for climate, fan, humidifier, light and water heater draw it too.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for colours and corners. Home Assistant draws these controls in card features and in the more-info dialogs, and theme keys reach them by inheritance. In a card feature, the card feature sets the fill, the thickness, the padding and the corner radius, so the keys below are the ones that still reach. These keys apply to the main element, `ha-control-select`:
+
+- The fill of the chosen option and the 2 pixel focus ring take the tile colour. That is `state-icon-color` when the tile is active, `state-inactive-color` when it is not, or the colour set on the card. The Civica theme sets `state-icon-color` (`#0B0C0C`, `#FFFFFF`), `state-active-color` and `state-inactive-color`.
+- In the sections view sidebar tabs the fill is `primary-color`.
+- `disabled-color` for the track behind the options, drawn at 20 percent opacity, and for a disabled row. The Civica theme does not set it.
+- `primary-text-color` for the text.
+- `ha-card-features-border-radius` for the corners, and `ha-border-radius-lg` when that is not set. The Civica theme sets neither, so the corners are 12 pixels.
+
+A key named `control-select-color` has no effect, because the control sets that variable itself.
+
+Calculated from the Civica colours, the selected text is white on the fill:
+
+| Fill | Light | Dark |
+|---|---|---|
+| `state-icon-color` (active tile) | 19.59 to 1 | 1.00 to 1 |
+| `state-inactive-color` (inactive tile) | 9.03 to 1 | 1.56 to 1 |
+| `primary-color`, `state-active-color` | 5.17 to 1 | 1.48 to 1 |
+
+In dark mode the selected text is therefore not readable on an active tile. A theme can set a darker `state-icon-color`, but the tile uses that key too, so the change reaches the tile as well. The climate-hvac-modes and alarm-modes features, and the more-info fan speed, set the fill from the entity state, which a theme cannot change. Do not rely on the fill alone to show the choice.
+
+For `ha-control-select-menu`:
+
+- `primary-text-color` for the button text, `ha-color-on-neutral-quiet` for the hover background and `disabled-color` for the background. The Civica theme sets the first two.
+- In a card feature, the focus ring is the tile colour. Elsewhere, such as the more-info dialogs, it is `secondary-text-color`.
+- `ha-card-features-border-radius`, then `ha-border-radius-lg`, for the corners in a card, and `ha-border-radius-lg` in the more-info dialogs.
+- The menu surface and items follow `card-background-color`, `wa-color-surface-border`, `ha-border-radius-md`, `ha-box-shadow-m`, `ha-color-fill-neutral-normal-resting` and, for the chosen item, `primary-color` on `ha-color-fill-primary-quiet-resting`.
+
+A theme cannot change:
+
+- The white selected text, the 2 pixel focus width, the two line limit on horizontal labels and the keys.
+- The thickness and padding of the row in a card feature, which come from the feature height.
+- The opacity of the track.
+- The state colours set by the climate, alarm and fan speed controls.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open a fan speed row, a `select-options` feature in both styles and a climate card, in both modes, and check:
+
+- The selected fill still follows the tile colour keys and the sidebar tabs still follow `primary-color`.
+- The selected text is still white.
+- The corners still follow `ha-card-features-border-radius`, then `ha-border-radius-lg`.
+- The menu button still carries `aria-haspopup` and `aria-expanded`.
+- The arrow keys still move focus without choosing.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - A row shows every option at once and is quick with touch.
 - A row does not suit more than about four options or long names.
-- The selected state depends on fill, and in dark mode the white text on the light blue fill is weak.
+- The selected state depends on fill, and in dark mode the white text on the light fill is weak: 1.00 to 1 on an active tile and 1.48 to 1 on the primary colour.
 - Arrow keys do not choose, which surprises people used to radio buttons.
-- Colour and size need card-mod.
+- A theme sets the fill through the state colour keys and the corners through `ha-card-features-border-radius`. It cannot set the selected text colour, the thickness or the padding.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 
@@ -120,9 +180,9 @@ Success criteria that apply:
 
 - 4.1.2 Name, Role, Value and 3.3.2 Labels or Instructions: set a label on the row.
 - 2.1.1 Keyboard: every option can be reached and chosen.
-- 1.4.1 Use of Colour and 1.4.11 Non-text Contrast: fill alone shows the choice, and the dark-mode contrast is calculated.
-- 2.4.7 Focus Visible: a 2 pixel ring.
-- 2.5.8 Target Size (Minimum): check option width in your layout.
+- 1.4.1 Use of Colour and 1.4.11 Non-text Contrast: fill alone shows the choice, and the selected text is between 1.00 to 1 and 1.56 to 1 in dark mode, calculated from the Civica colours.
+- 2.4.7 Focus Visible: a 2 pixel ring in the tile colour.
+- 2.5.8 Target Size (Minimum): each option is as tall as the card feature, 42 pixels. Check the option width in your layout.
 
 <h2 id="examples">Examples</h2>
 
