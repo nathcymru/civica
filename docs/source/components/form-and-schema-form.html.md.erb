@@ -10,6 +10,8 @@ last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-30"
+    description: "The expandable panel in a form is now square in the Civica theme."
+  - date: "2026-11-30"
     description: "Set the field placeholder and the divider colour in the Civica theme, and updated the contrast figures to match."
   - date: "2026-11-30"
     description: "Added the override section: the theme keys for the text field, the checkbox, the divider, the grid and the alerts, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the border, placeholder and focus descriptions, the spacing between fields, how the select field is drawn, which fields show a required mark, how errors and helper text are linked and the label and wording of the optional actions button. Listed the contrast of the text field. The keys listed are the ones Home Assistant 2026.11.1 reads."
@@ -231,7 +233,7 @@ A theme is enough for the colours of a form. `ha-form` is drawn in dialogs and e
 - `wa-form-control-value-color` for the value text. The Civica theme sets it.
 - `ha-color-border-danger-normal` for an invalid line, `ha-color-fill-danger-loud-resting` for an invalid label and `ha-color-on-danger-quiet` for the error text. The Civica theme sets all three.
 - `ha-color-neutral-60` for the placeholder text. The Civica theme sets it.
-- `ha-border-radius-sm` for the top corners of a text field and `ha-border-radius-md` for the expandable panel. The Civica theme sets neither, so the corners are 4 and 8 pixels.
+- `ha-border-radius-sm` for the top corners of a text field and `ha-border-radius-md` for the expandable panel. The Civica theme does not set the first, so the top corners are 4 pixels. It sets the second to 0 pixels, so the expandable panel is square.
 - `ha-input-required-marker` and `ha-checkbox-required-marker` for the required mark, which is `*` by default. The Civica theme sets neither.
 - For a checkbox: `ha-border-width-md` (2 pixels in the Civica theme), `ha-checkbox-border-color`, `ha-checkbox-size`, `ha-checkbox-min-touch-size`, `ha-color-fill-primary-loud-resting` for the checked fill, and `wa-focus-ring`, `wa-focus-ring-color` and `wa-focus-ring-offset` for the focus ring.
 - For the divider: `ha-color-border-neutral-quiet`.

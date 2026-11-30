@@ -17,7 +17,9 @@ updates:
     description: "Added the override section: the theme keys for the closed field, the popover, the rows and the search field, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the rows, the helper text colour, which settings are theme keys and how the picker is announced. Added the search field contrast figures. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-30"
     description: "Set the search field outline, the search placeholder and the sheet corners in the Civica theme, and updated the contrast figures to match."
-ai_instructions: "Apply when a person picks from a long list or types a value with suggestions. In HTML use an input with a datalist for suggestions only. In Home Assistant the searchable selection list is the generic picker (ha-generic-picker), which wraps ha-picker-combo-box and draws its closed field with ha-picker-field. It lives in forms and dialogs, never in a dashboard card. Home Assistant draws no combobox role, no aria-expanded, no aria-controls and no aria-activedescendant: the closed field is a button, the open list is a dialog with a search field and a listbox of options, and the helper and error text are not linked to the field. Do not describe the picker as a combobox. Theme keys reach it by inheritance: the field, popover, row and search colours, the popover width and the shadow are keys; the field height, popover height and behaviour are not. The popover corner follows ha-border-radius-md, not wa-panel-border-radius. Quote the search field contrast only as calculated from theme colours: the outline is 3.06 to 1 on white and 3.25 to 1 on the dark surface, and the placeholder is 9.03 to 1 on white and 9.55 to 1 on the dark surface. Keep a visible label and helper text. The keys on this page are the ones Home Assistant 2026.11.1 reads."
+  - date: "2026-11-30"
+    description: "The picker popover and its search field now have square corners in the Civica theme, set through the medium corner size."
+ai_instructions: "Apply when a person picks from a long list or types a value with suggestions. In HTML use an input with a datalist for suggestions only. In Home Assistant the searchable selection list is the generic picker (ha-generic-picker), which wraps ha-picker-combo-box and draws its closed field with ha-picker-field. It lives in forms and dialogs, never in a dashboard card. Home Assistant draws no combobox role, no aria-expanded, no aria-controls and no aria-activedescendant: the closed field is a button, the open list is a dialog with a search field and a listbox of options, and the helper and error text are not linked to the field. Do not describe the picker as a combobox. Theme keys reach it by inheritance: the field, popover, row and search colours, the popover width and the shadow are keys; the field height, popover height and behaviour are not. The popover corner follows ha-border-radius-md, not wa-panel-border-radius. The Civica theme sets ha-border-radius-md to 0 pixels, so the popover, its search field and the sheet are square. Quote the search field contrast only as calculated from theme colours: the outline is 3.06 to 1 on white and 3.25 to 1 on the dark surface, and the placeholder is 9.03 to 1 on white and 9.55 to 1 on the dark surface. Keep a visible label and helper text. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/search-input.html"
     title: "Search input"
@@ -157,7 +159,7 @@ A theme is enough for the picker. Pickers sit in forms and dialogs, outside card
 - `card-background-color` for the surface and `wa-color-surface-border` for the border. The Civica theme sets both.
 - `ha-generic-picker-width` and `ha-generic-picker-max-width` for the width. The Civica theme sets neither.
 - `ha-box-shadow-m` for the shadow. The Civica theme does not set it.
-- `ha-border-radius-md` for the popover corners (8 pixels by default). The Civica theme does not set it, so the corners are not square. `wa-panel-border-radius`, which the Civica theme sets to 0 pixels, has no effect on the popover, because Home Assistant sets the corner on the popover itself.
+- `ha-border-radius-md` for the popover corners (8 pixels by default). The Civica theme sets it to 0 pixels, so the popover corners are square. `wa-panel-border-radius` has no effect on the popover, because Home Assistant sets the corner on the popover itself.
 - On a narrow or short screen the list is a sheet. It takes `card-background-color` and `ha-border-radius-2xl` for its top corners (20 pixels by default). The Civica theme sets `ha-border-radius-2xl` to 0 pixels, so the sheet corners are square.
 
 **Rows and filter chips**
@@ -170,7 +172,7 @@ A theme is enough for the picker. Pickers sit in forms and dialogs, outside card
 
 **Search field**
 
-- `ha-color-border-neutral-quiet` for the outline, `card-background-color` for the background, `ha-border-radius-md` for the corners and `primary-color` for the outline when it has focus.
+- `ha-color-border-neutral-quiet` for the outline, `card-background-color` for the background, `ha-border-radius-md` for the corners (square in the Civica theme) and `primary-color` for the outline when it has focus.
 - `ha-color-neutral-60` for the placeholder text. The Civica theme sets it to `#484949` in light mode and `#CBD0D3` in dark mode. `wa-form-control-placeholder-color` does not reach it.
 - Calculated from the theme colours, the outline is 3.06 to 1 on white (`#8F9498`) and 3.25 to 1 on the dark surface (`#6F777B`). The placeholder is 9.03 to 1 on white and 9.55 to 1 on the dark surface. The popover border uses `wa-color-surface-border`, which stays the quiet border (`#CECECE` and `#50565A`), so it is 1.57 to 1 on white and 2.0 to 1 on the dark surface, below 3 to 1 in both modes.
 
@@ -193,7 +195,7 @@ Theme keys are CSS variables that the element reads; no selector is added.
 This page describes Home Assistant 2026.11.1. After an update, open a picker in a form, in both modes and on a narrow screen, and check:
 
 - The field, focus line, popover, selected row and search field still follow the keys above.
-- `wa-panel-border-radius` still has no effect on the popover corners, and the placeholder still follows only `ha-color-neutral-60`.
+- The popover and its search field still have square corners, `wa-panel-border-radius` still has no effect on them, and the placeholder still follows only `ha-color-neutral-60`.
 - The width keys still change the popover width.
 - The roles listed under “What the field and list announce” have not changed, in particular that there is still no `combobox` role.
 

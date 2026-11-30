@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-29"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
@@ -15,7 +15,9 @@ updates:
     description: "Described the options all three chips share."
   - date: "2026-11-29"
     description: "Added the override section: the theme keys for the three chips, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the corner shapes and height, the chip set, the statements about where chips are used and the focus ring colour. The keys listed are the ones Home Assistant 2026.11.1 reads."
-ai_instructions: "Apply when explaining Home Assistant chips. The three kinds are ha-assist-chip, ha-filter-chip and ha-input-chip, and they share one base. A dashboard card does not create chips, and card-mod has no reliable way to reach them. Civica sets no chip-specific key. Each chip sets its own height (32 pixels) and corner radius again, so the Civica ha-button-height and ha-button-border-radius never reach a chip. Corners: the assist chip takes ha-assist-chip-container-shape (16 pixels), the filter chip takes ha-border-radius-md, and the input chip is fixed at 16 pixels. A filter chip reports its pressed state and shows a tick; an input chip does not, so say the selected state in words as well as colour. Chips in a chip set are one tab stop. The keys on this page are the ones Home Assistant 2026.11.1 reads. Do not claim square corners or contrast."
+  - date: "2026-11-30"
+    description: "The filter chip now has square corners in the Civica theme; the assist chip and the input chip stay rounded."
+ai_instructions: "Apply when explaining Home Assistant chips. The three kinds are ha-assist-chip, ha-filter-chip and ha-input-chip, and they share one base. A dashboard card does not create chips, and card-mod has no reliable way to reach them. Civica sets no chip-specific key. Each chip sets its own height (32 pixels) and corner radius again, so the Civica ha-button-height and ha-button-border-radius never reach a chip. Corners: the assist chip takes ha-assist-chip-container-shape (16 pixels), the filter chip takes ha-border-radius-md, which the Civica theme sets to 0 pixels so the filter chip is square, and the input chip is fixed at 16 pixels. A filter chip reports its pressed state and shows a tick; an input chip does not, so say the selected state in words as well as colour. Chips in a chip set are one tab stop. The keys on this page are the ones Home Assistant 2026.11.1 reads. Do not claim square corners for the assist chip or the input chip, and do not claim contrast."
 ai_related:
   - path: "/components/buttons.html"
     title: "Button"
@@ -93,7 +95,7 @@ All three kinds share these options:
 
 What Civica sets: nothing chip-specific. Chips take the label colour from `primary-text-color` and the outline from `outline-color`. In the light and dark themes the outline is `#6F777B` and `#9BA4AA`.
 
-The Civica button height and corner radius do not reach chips. Each chip sets its own height of 32 pixels, with 8 pixels of extra touch area above and below, and its own corner radius. The corner of each kind comes from a different source, so the corners stay rounded. `ha-assist-chip-container-shape` sets the assist chip (16 pixels), `ha-border-radius-md` sets the filter chip, and the input chip is fixed at 16 pixels. Civica sets none of them.
+The Civica button height and corner radius do not reach chips. Each chip sets its own height of 32 pixels, with 8 pixels of extra touch area above and below, and its own corner radius. The corner of each kind comes from a different source. `ha-assist-chip-container-shape` sets the assist chip (16 pixels, rounded), `ha-border-radius-md` sets the filter chip, and the input chip is fixed at 16 pixels (rounded). The Civica theme sets only `ha-border-radius-md`, to 0 pixels, so the filter chip is square and the other two stay rounded.
 
 The focus ring is the button focus ring from the `wa-focus-ring-*` keys: 3px wide, offset 2px, dark in light mode and yellow in dark mode. Test it on a chip in your own dashboard.
 
@@ -122,7 +124,7 @@ A theme is enough for the colours of the chips. These keys apply:
 - `primary-text-color` for the label and icon, and `outline-color` for the outline. The Civica theme sets both. `ha-chip-label-color`, `ha-chip-outline-color` and `ha-chip-outline-width` change them for every kind, and `ha-chip-container-color` for the fill. `ha-assist-chip-label-text-color` and `ha-assist-chip-outline-color` do the same for the assist chip only. The Civica theme sets none of the chip keys.
 - `ha-filter-chip-selected-container-color` and `ha-input-chip-selected-container-color` for the selected fill. Both default to 15% of the text colour, which the Civica theme can give because it sets `rgb-primary-text-color`.
 - `ha-chip-label-weight` for the label weight, otherwise `ha-font-weight-medium` for the filter chip and `ha-font-weight-normal` for the others.
-- `ha-assist-chip-container-shape` for the assist chip corners and `ha-border-radius-md` for the filter chip corners.
+- `ha-assist-chip-container-shape` for the assist chip corners and `ha-border-radius-md` for the filter chip corners. The Civica theme sets the second to 0 pixels.
 - `wa-focus-ring-color`, `wa-focus-ring-width` and `wa-focus-ring-offset` for the focus ring.
 
 A theme cannot change:

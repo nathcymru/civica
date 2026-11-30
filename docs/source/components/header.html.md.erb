@@ -5,10 +5,12 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-29"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Corrected the focus ring on the coloured bars: it is now yellow, at least 3.45 to 1 on every theme colour, on the dashboard header as well as the fixed bar and the sub-page bar."
   - date: "2026-11-29"
     description: "Added the override section for Home Assistant’s top bars: which theme keys each bar reads, what a theme alone changes, what needs the Civica interface resource and what a theme cannot change. Corrected the number of top bars, the banner, title, menu button, toolbar and scrolling statements. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
@@ -55,7 +57,7 @@ component:
   native:
     tag: ha-top-app-bar-fixed
     tier: native-variable
-    keys: [app-header-background-color, app-header-text-color, app-header-border-bottom, app-header-edit-background-color, app-header-edit-text-color, app-header-selection-bar-color, sidebar-background-color, sidebar-text-color, sidebar-icon-color, divider-color, ha-font-size-xl, ha-font-weight-normal, ha-box-shadow-s, ha-box-shadow-m, sidepane-width, wa-focus-ring-color]
+    keys: [app-header-background-color, app-header-text-color, app-header-border-bottom, app-header-edit-background-color, app-header-edit-text-color, app-header-selection-bar-color, sidebar-background-color, sidebar-text-color, sidebar-icon-color, divider-color, ha-font-size-xl, ha-font-weight-normal, ha-box-shadow-s, ha-box-shadow-m, sidepane-width, wa-focus-ring-color, civica-focus-on-bar]
     scope: none
     performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
@@ -157,9 +159,9 @@ A theme alone changes these on the bars:
 A theme alone does not change these, because they need the Civica interface resource that is installed alongside the theme:
 
 - The colour of the menu, back and action icon buttons on the fixed top bar and the sub-page bar. The resource makes them follow the bar’s text colour. On the sub-page bar it also makes the icons and links follow that colour, instead of the sidebar colours.
-- The focus ring colour on those two bars. The theme sets the ring colour (`wa-focus-ring-color`) to a dark colour in light mode and to yellow in dark mode. The resource sets the ring to the yellow focus colour inside the fixed top bar and the sub-page bar.
+- The focus ring colour on the coloured bars. The theme sets the ring colour (`wa-focus-ring-color`) to a dark colour in light mode and to yellow in dark mode, and a dark ring is too faint on the purple and black bars. The theme also sets `civica-focus-on-bar` to the yellow focus colour, and the resource applies it to the ring inside the fixed top bar, the sub-page bar and the dashboard header, including the view tabs in the dashboard header. Yellow is at least 3.45 to 1 on every Civica theme colour, in light and dark mode: 3.84 on blue, 3.97 on green, 3.45 on teal, 6.73 on purple, 3.62 on magenta, 3.83 on red and 14.55 on black.
 
-On the dashboard header and the settings tab bar the resource changes nothing, so the focus ring there is the theme value, dark in light mode and yellow in dark mode. Check it against your header colour.
+On the settings tab bar the resource changes nothing. That bar takes its colours from the sidebar keys, not the header colour, so the focus ring there is the theme value, dark in light mode and yellow in dark mode.
 
 A theme cannot change:
 
@@ -181,7 +183,7 @@ The keys on this page are the ones Home Assistant 2026.11.1 reads. After an upda
 - The menu button still shows only on a narrow screen or when the sidebar is always hidden.
 - The action group is still a toolbar with no name.
 - The bar height is still 56 pixels, and the pane is still 250 pixels wide by default.
-- The icons and the focus ring still follow the Civica colours on the fixed bar and the sub-page bar.
+- The icons and the focus ring still follow the Civica colours on the fixed bar, the sub-page bar and, for the focus ring, the dashboard header.
 
 If a key stops applying, Home Assistant may have renamed it.
 

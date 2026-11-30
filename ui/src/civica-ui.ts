@@ -80,8 +80,28 @@ function updateBrand(app: App, targets: HTMLElement[]) {
     if (host.shadowRoot && !host.shadowRoot.querySelector('[data-civica-toolbar]')) {
       const style = document.createElement('style'); style.dataset.civicaToolbar = '';
       style.textContent = host.localName === 'hass-subpage'
-        ? `.toolbar { --sidebar-icon-color: var(--app-header-text-color); --sidebar-text-color: var(--app-header-text-color); --wa-focus-ring-color: var(--ha-color-focus); } ${toolbarIcons('.toolbar')} { ${iconForeground('--app-header-text-color')} }`
-        : `.top-app-bar { --wa-focus-ring-color: var(--ha-color-focus); } ${toolbarIcons('.top-app-bar')} { ${iconForeground('--app-header-text-color')} }`;
+        ? `.toolbar { --sidebar-icon-color: var(--app-header-text-color); --sidebar-text-color: var(--app-header-text-color); --wa-focus-ring-color: var(--civica-focus-on-bar); } ${toolbarIcons('.toolbar')} { ${iconForeground('--app-header-text-color')} }`
+        : `.top-app-bar { --wa-focus-ring-color: var(--civica-focus-on-bar); } ${toolbarIcons('.top-app-bar')} { ${iconForeground('--app-header-text-color')} }`;
+      host.shadowRoot.append(style); sidebarStyles.add(style);
+    }
+  }
+  // Approved exception to the rule against injecting styles into shadow roots
+  // (owner decision, 2026-11-30, findings 15 and 16). Neither the dashboard
+  // header toolbar nor the toast action sits where a theme key can reach it:
+  // the header keeps the dark ring colour set for pale surfaces, and the plain
+  // toast action reads the brand button colour instead of the toast text
+  // colour. It reuses the style-element mechanism above and adds no new pattern.
+  for (const host of targets.filter(el => el.localName === 'hui-root')) {
+    if (host.shadowRoot && !host.shadowRoot.querySelector('[data-civica-header]')) {
+      const style = document.createElement('style'); style.dataset.civicaHeader = '';
+      style.textContent = `.toolbar { --wa-focus-ring-color: var(--civica-focus-on-bar); }`;
+      host.shadowRoot.append(style); sidebarStyles.add(style);
+    }
+  }
+  for (const host of targets.filter(el => el.localName === 'notification-manager')) {
+    if (host.shadowRoot && !host.shadowRoot.querySelector('[data-civica-toast]')) {
+      const style = document.createElement('style'); style.dataset.civicaToast = '';
+      style.textContent = `ha-toast > ha-button[slot="action"] { --wa-focus-ring-color: var(--ha-color-on-neutral-loud); } ha-toast > ha-button[slot="action"][appearance="plain"] { --wa-color-on-normal: var(--ha-color-on-neutral-loud); }`;
       host.shadowRoot.append(style); sidebarStyles.add(style);
     }
   }
@@ -91,7 +111,7 @@ function updateBrand(app: App, targets: HTMLElement[]) {
       // HA's adopted stylesheet comes after injected styles and sets the icon
       // colour from sidebar-icon-color. Scope that input instead of competing
       // with its equally specific colour declaration.
-      style.textContent = `.menu { --sidebar-icon-color: var(--sidebar-menu-button-text-color); --wa-focus-ring-color: var(--ha-color-focus); } .menu ha-icon-button { ${iconForeground('--sidebar-menu-button-text-color')} } ${badgeStyles}`;
+      style.textContent = `.menu { --sidebar-icon-color: var(--sidebar-menu-button-text-color); --wa-focus-ring-color: var(--civica-focus-on-bar); } .menu ha-icon-button { ${iconForeground('--sidebar-menu-button-text-color')} } ${badgeStyles}`;
       sidebar.shadowRoot.append(style); sidebarStyles.add(style);
     }
     updateBadges(sidebar.shadowRoot || undefined);
@@ -125,7 +145,7 @@ export function enhance() {
   if (!app?.hass || !app.shadowRoot) return;
   // Query only on startup/navigation/theme changes, with bounded retries for
   // lazy-rendered roots. Never observe state updates across the whole app.
-  const targets = findAll(app.shadowRoot, ['ha-pick-theme-row','ha-sidebar','hass-subpage','ha-top-app-bar-fixed','ha-panel-energy', ...Object.keys(LEGACY_CARD_STYLES)].join(','));
+  const targets = findAll(app.shadowRoot, ['ha-pick-theme-row','ha-sidebar','hass-subpage','ha-top-app-bar-fixed','hui-root','notification-manager','ha-panel-energy', ...Object.keys(LEGACY_CARD_STYLES)].join(','));
   for (const row of targets.filter(el => el.localName === 'ha-pick-theme-row')) {
     const root = row.shadowRoot;
     const native = root?.querySelector('ha-theme-settings');
@@ -142,7 +162,7 @@ function schedule() { remaining = 12; clearTimeout(queued); queued = setTimeout(
 const runtime = window as unknown as { __civicaUiInstalled?: boolean };
 if (!runtime.__civicaUiInstalled) {
   runtime.__civicaUiInstalled = true;
-  for (const event of ['location-changed', 'popstate', 'settheme']) window.addEventListener(event, schedule);
+  for (const event of ['location-changed', 'popstate', 'settheme', 'hass-notification']) window.addEventListener(event, schedule);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
   customElements.whenDefined('ha-pick-theme-row').then(schedule);
   customElements.whenDefined('ha-sidebar').then(schedule);
