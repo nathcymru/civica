@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-29"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -19,6 +19,8 @@ updates:
     description: "Removed entries for tab names Home Assistant does not use, and described content panels under their own heading."
   - date: "2026-11-29"
     description: "Added the override section: the theme keys for the view bar and the settings tabs, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how the active tab differs, the keyboard behaviour, the view bar tab keys and the claim that a tab is tied to its content. The keys listed are the ones Home Assistant 2026.11.1 reads."
+  - date: "2026-11-30"
+    description: "The focus ring on a view tab in the dashboard header is now yellow in both modes."
 ai_instructions: "Apply when people switch between a few named views or sections. In Home Assistant, tabs are the view bar at the top of a dashboard (ha-tab-group with ha-tab-group-tab) and the tab links on settings pages (ha-tab). They switch views or pages. They do not hold panels of content, and a dashboard card cannot hold tabs. The active tab differs from the others by a 2 pixel underline, colour and opacity, not by font weight. The dashboard view bar sets the three ha-tab-* variables again, so a theme value for them does not change it; app-header-selection-bar-color changes its indicator. Moving focus with an arrow key also selects the tab, which changes the view. Do not use tabs for a sequence of steps, for comparing two panels, or to hide an urgent device condition. Keep the selected tab when data updates. An empty panel should say why it is empty. The keys on this page are the ones Home Assistant 2026.11.1 reads. Never quote a measured contrast for the view bar."
 ai_related:
   - path: "/components/navigation.html"
@@ -52,7 +54,7 @@ component:
   native:
     tag: ha-tab-group
     tier: native-variable
-    keys: [app-header-background-color, app-header-text-color, app-header-selection-bar-color, ha-tab-indicator-color, ha-tab-active-text-color, ha-tab-track-color, ha-tab-padding-start, ha-tab-padding-end, primary-color, divider-color, secondary-text-color, ha-font-size-m, wa-focus-ring-color, wa-focus-ring-width]
+    keys: [app-header-background-color, app-header-text-color, app-header-selection-bar-color, ha-tab-indicator-color, ha-tab-active-text-color, ha-tab-track-color, ha-tab-padding-start, ha-tab-padding-end, primary-color, divider-color, secondary-text-color, ha-font-size-m, wa-focus-ring-color, wa-focus-ring-width, civica-focus-on-bar]
     scope: none
     performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
@@ -122,7 +124,7 @@ A theme is enough for the colours of the tabs. These keys apply:
 - `ha-tab-indicator-color`, `ha-tab-active-text-color` and `ha-tab-track-color` for any other tab bar built on the same element. The Civica theme sets none of them.
 - `primary-color` for the active settings tab text and its underline, and `divider-color` and `secondary-text-color` for the settings tab bar. The Civica theme sets them.
 - `ha-font-size-m` for the tab text, and `ha-tab-padding-start` and `ha-tab-padding-end` for the padding. The Civica theme sets only the text size.
-- `wa-focus-ring-color` and `wa-focus-ring-width` for the focus ring on a view tab. The ring is dark in light mode and yellow in dark mode. On a settings tab the ring is on the link, with a pale tint behind it.
+- `wa-focus-ring-color` and `wa-focus-ring-width` for the focus ring on a view tab. On the dashboard header the Civica interface resource sets the ring to yellow in both modes, which is at least 3.45 to 1 on every theme colour. Elsewhere the ring is dark in light mode and yellow in dark mode. On a settings tab the ring is on the link, with a pale tint behind it.
 
 A theme cannot change:
 

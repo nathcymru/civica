@@ -15,6 +15,8 @@ updates:
     description: "Added the card-mod route to a darker selected fill in dark mode."
   - date: "2026-11-30"
     description: "Added the override section: the theme keys for the button row and the closed menu, what a theme cannot change and what to re-check after a Home Assistant update. Replaced the darker selected fill advice with the state colour keys a theme sets, and corrected which colour fills the selected option, how an icon-only option is named, which key sets the corner radius, whether the menu button is marked as open or closed and where Home Assistant draws the controls. Listed the calculated contrast of the selected text for each fill. The keys listed are the ones Home Assistant 2026.11.1 reads."
+  - date: "2026-11-30"
+    description: "The closed menu now has square corners in the Civica theme."
 ai_instructions: "Apply to the Home Assistant option row (ha-control-select) and the closed menu (ha-control-select-menu) used in card features such as fan speed, alarm modes, climate modes and select-options. Selected text is fixed white by Home Assistant over the selected fill. In a card the fill is the tile colour: state-icon-color for an active tile, state-inactive-color for an inactive one, or the card colour; climate-hvac-modes, alarm-modes and the more-info fan speed set the fill from the entity state, which a theme cannot change. In the sections view sidebar tabs the fill is primary-color. Calculated contrast of white on the Civica fills: 19.59 to 1 on state-icon-color in light mode and 1.00 to 1 in dark mode; 9.03 to 1 and 1.56 to 1 on state-inactive-color; 5.17 to 1 and 1.48 to 1 on primary-color and state-active-color. Never say the dark selected state passes. A key named control-select-color has no effect. Arrow keys move focus only; Space or Enter selects. Selection is shown by fill only, with no tick, so write the chosen value in words. Set a label. The closed menu button carries aria-haspopup and aria-expanded. The corner radius follows ha-card-features-border-radius, then ha-border-radius-lg. For a native HTML list use the Select page. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/select.html"
@@ -135,7 +137,7 @@ For `ha-control-select-menu`:
 - `primary-text-color` for the button text, `ha-color-on-neutral-quiet` for the hover background and `disabled-color` for the background. The Civica theme sets the first two.
 - In a card feature, the focus ring is the tile colour. Elsewhere, such as the more-info dialogs, it is `secondary-text-color`.
 - `ha-card-features-border-radius`, then `ha-border-radius-lg`, for the corners in a card, and `ha-border-radius-lg` in the more-info dialogs.
-- The menu surface and items follow `card-background-color`, `wa-color-surface-border`, `ha-border-radius-md`, `ha-box-shadow-m`, `ha-color-fill-neutral-normal-resting` and, for the chosen item, `primary-color` on `ha-color-fill-primary-quiet-resting`.
+- The menu surface and items follow `card-background-color`, `wa-color-surface-border`, `ha-border-radius-md` (0 pixels in the Civica theme, so the menu is square), `ha-box-shadow-m`, `ha-color-fill-neutral-normal-resting` and, for the chosen item, `primary-color` on `ha-color-fill-primary-quiet-resting`.
 
 A theme cannot change:
 

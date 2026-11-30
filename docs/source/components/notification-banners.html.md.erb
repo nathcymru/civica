@@ -10,6 +10,8 @@ last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-30"
+    description: "A plain toast action button now takes the toast text colour, at 16.29 to 1 in light mode and 12.20 to 1 in dark mode on every theme colour; the earlier figures of 2.16 to 1 and 1.08 to 1 no longer apply. The focus ring on a toast action button takes the same colour."
+  - date: "2026-11-30"
     description: "Added the override section for the toast and the notification drawer: the theme keys that reach them, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the toast timing, size, announcement, action button colours, keyboard use and the drawer side, header colour, closing and name. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewrote the page as the Notification banner and toast specification: Home Assistant’s toast and notification drawer, the Civica banner pattern and the colours the theme sets."
@@ -19,7 +21,7 @@ updates:
     description: "First published in the Civica design system."
   - date: "2026-11-26"
     description: "Named the notification drawer by its element, notification-drawer."
-ai_instructions: "Apply when telling people about a notice, an outcome or a short-lived message. Home Assistant has two native pieces: ha-toast, a short message at the bottom of the screen that closes by itself after 4 seconds by default (a duration of 0 closes it) and has a polite live announcement, and the notification drawer for persistent notifications. The drawer’s tag is notification-drawer (class HuiNotificationDrawer) and it opens from the start edge. Neither can be created from card configuration. Both sit outside every dashboard card, so theme keys reach them by inheritance. The Civica notification banner is a documentation pattern with no Home Assistant element: it carries a notice that applies to the whole page or the outcome of the previous step, with a heading, and never carries field validation. The theme sets the toast text colour (ha-color-on-neutral-loud) in both modes and its background (ha-color-neutral-10) in dark mode. The toast action buttons take their text colour from ha-color-on-primary-normal, not the toast text colour. A toast does not pause on hover or focus. Do not state that it can be made to stay. The drawer header bar uses app-header-background-color and app-header-text-color, so it is blue with white text in the Civica theme. Success wording must reflect a result Home Assistant has confirmed, not a button press. Never use a toast as the only record of an error. The keys on this page are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when telling people about a notice, an outcome or a short-lived message. Home Assistant has two native pieces: ha-toast, a short message at the bottom of the screen that closes by itself after 4 seconds by default (a duration of 0 closes it) and has a polite live announcement, and the notification drawer for persistent notifications. The drawer’s tag is notification-drawer (class HuiNotificationDrawer) and it opens from the start edge. Neither can be created from card configuration. Both sit outside every dashboard card, so theme keys reach them by inheritance. The Civica notification banner is a documentation pattern with no Home Assistant element: it carries a notice that applies to the whole page or the outcome of the previous step, with a heading, and never carries field validation. The theme sets the toast text colour (ha-color-on-neutral-loud) in both modes and its background (ha-color-neutral-10) in dark mode. A plain toast action button takes the toast text colour through the Civica interface resource (16.29 to 1 in light mode, 12.20 to 1 in dark mode); a filled one takes ha-color-on-primary-normal. A toast does not pause on hover or focus. Do not state that it can be made to stay. The drawer header bar uses app-header-background-color and app-header-text-color, so it is blue with white text in the Civica theme. Success wording must reflect a result Home Assistant has confirmed, not a button press. Never use a toast as the only record of an error. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/notifications-and-delivery.html"
     title: "Notifications, acknowledgement and alerts"
@@ -102,7 +104,7 @@ A short message that closes by itself. Home Assistant shows one for things like 
 
 The text colour is `ha-color-on-neutral-loud` and the background is `ha-color-neutral-10`. The Civica theme sets the text colour to `#FFFFFF` in light mode and `#0B0C0C` in dark mode. It leaves the background at Home Assistant’s `#202020` in light mode and sets it to `#CCCCCC` in dark mode, so the bar is light with dark text. Calculated from those colours, the text and background make 16.29 to 1 in light mode and 12.20 to 1 in dark mode, in every Civica theme.
 
-The action buttons do not use the toast text colour. They take theirs from `ha-color-on-primary-normal`, which every plain and filled button shares, so a theme cannot colour a toast action on its own. Calculated from the Civica colours, a plain action is `#19578D` on `#202020` in light mode (2.16 to 1) and `#C0D7EB` on `#CCCCCC` in dark mode (1.08 to 1). A filled action is `#19578D` on `#E8F1F8` in light mode (6.59 to 1) and `#C0D7EB` on `#12324D` in dark mode (8.91 to 1).
+A plain action button takes the toast text colour, `ha-color-on-neutral-loud`, through the Civica interface resource, so it reads at 16.29 to 1 (`#FFFFFF` on `#202020`) in light mode and 12.20 to 1 (`#0B0C0C` on `#CCCCCC`) in dark mode, for every theme colour. Without the resource it would take `ha-color-on-primary-normal`, which every plain and filled button shares, and a theme could not colour a toast action on its own. The focus ring on an action button takes the same colour, so it is also 16.29 to 1 in light mode and 12.20 to 1 in dark mode. A filled action keeps its own button colours. It is `#19578D` on `#E8F1F8` in light mode (6.59 to 1) and `#C0D7EB` on `#12324D` in dark mode (8.91 to 1).
 
 A toast gives people about four seconds to read it, so it is often missed. Use a toast only for a result that is also visible somewhere else. Put anything people must act on in a persistent notification.
 
@@ -153,14 +155,14 @@ A theme is enough for the toast and the notification drawer. Both sit outside ev
 - `ha-color-on-neutral-loud` for the toast text and `ha-color-neutral-10` for its background. Other elements read these keys too, so a change is global. The Civica theme sets the text in both modes and the background in dark mode only.
 - `ha-border-radius-sm` for the toast corners, and `ha-border-radius-square` for the square corners on a small screen. The Civica theme sets only the second.
 - `wa-shadow-l` for the toast and drawer shadow. The Civica theme does not set it.
-- `ha-color-on-primary-normal` for the text of the toast action buttons. Every plain and filled button shares it, so a change is global. The Civica theme sets it.
+- `ha-color-on-neutral-loud` also colours the focus ring of a toast action button and the text of a plain one, through the Civica interface resource. `ha-color-on-primary-normal` colours the text of every other plain and filled button, and a filled toast action. A change to it is global. The Civica theme sets both.
 - `app-header-background-color` and `app-header-text-color` for the drawer header bar. The Civica theme sets both.
 - `primary-background-color`, `primary-text-color`, `secondary-text-color` and `divider-color` for the drawer list, its text and its dividers. The Civica theme sets all four.
 
 A theme cannot change:
 
 - How long a toast stays, whether it pauses, where it appears or the wording of its announcement. The code that shows the toast sets these.
-- The colour of a toast action separately from other buttons.
+- The colour of a toast action separately from other buttons, without the Civica interface resource.
 - The width, side, item layout or the “Dismiss all” rule of the drawer.
 - The accessible name of the drawer, or the fact that its title is not a heading.
 
@@ -174,7 +176,7 @@ This page describes Home Assistant 2026.11.1. After an update, trigger a toast a
 
 - A toast still closes after 4 seconds, still does not pause, and still has a hidden status announcement.
 - The toast text and background still follow `ha-color-on-neutral-loud` and `ha-color-neutral-10`.
-- The action buttons still take `ha-color-on-primary-normal`.
+- An action button still has a focus ring in the toast text colour, a plain one still takes the toast text colour, and a filled one still takes `ha-color-on-primary-normal`.
 - The toast still fills the width below 450 pixels wide or 500 pixels tall.
 - The drawer still opens from the start edge, up to 500 pixels wide, and its header bar still follows the app header keys.
 - The drawer still closes with Escape and when the list becomes empty, and still has no accessible name.
@@ -188,7 +190,7 @@ If a key stops applying, Home Assistant may have renamed it.
 - The toast text colour and its background both change with the mode.
 - The drawer keeps notifications until they are dismissed.
 - Neither the toast nor the drawer can be created from a dashboard. A theme restyles them.
-- The toast action buttons use the button text colour, not the toast text colour.
+- Without the Civica interface resource, the toast action buttons use the button text colour, not the toast text colour.
 - Home Assistant has no banner element, so a banner is your own markup.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>

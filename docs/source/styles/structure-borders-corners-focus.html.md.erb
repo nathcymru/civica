@@ -7,11 +7,13 @@ no_contents: true
 last_reviewed_on: 2026-11-29
 review_in: 3 months
 published_on: "2026-11-29"
-updated_on: "2026-11-29"
+updated_on: "2026-11-30"
 updates:
+  - date: "2026-11-30"
+    description: "The medium corner size is now square, which squares the picker popover, menus, tooltips and the other surfaces listed under square corners. Added the focus ring colour for the coloured bars."
   - date: "2026-11-29"
     description: "First published, with the Civica border widths, square corners, focus ring shape and the rule of no shadows."
-ai_instructions: "Apply when shaping a maintained custom card or checking a native Home Assistant element. Border widths: ha-border-width-sm 1px, ha-border-width-md 2px, ha-border-width-lg 3px; cards 1px (ha-card-border-width), form controls 2px (wa-form-control-border-width), buttons 2px (mdc-button-outline-width). Corners are square (0px) on cards, buttons, dialogs, pictures, form controls and panels; keep native circles and pills that carry meaning, such as the notification badge, which stays a pill. No shadows: ha-card-box-shadow and ha-switch-thumb-box-shadow are none. Focus ring: wa-focus-ring-width 3px, wa-focus-ring-offset 2px, wa-focus-ring-style solid, colour wa-focus-ring-color (black in light mode, yellow in dark mode); the card cue uses ha-color-focus. The extra card focus outline needs the card-mod integration. In custom card CSS use these keys with var(), never the number. Colours belong to /styles/colour-web-app.html; dividers between groups to /styles/structure-section-break.html. Do not show rule IDs or name outside sources in page text."
+ai_instructions: "Apply when shaping a maintained custom card or checking a native Home Assistant element. Border widths: ha-border-width-sm 1px, ha-border-width-md 2px, ha-border-width-lg 3px; cards 1px (ha-card-border-width), form controls 2px (wa-form-control-border-width), buttons 2px (mdc-button-outline-width). Corners are square (0px) on cards, buttons, dialogs, pictures, form controls, panels and the medium corner size (ha-border-radius-md: picker popover, menus, tooltips, filter chip, slider fill bar, tile badge, collapsed sidebar count); keep native circles and pills that carry meaning, such as the Civica attention count, which stays a pill. The assist chip and input chip stay rounded. No shadows: ha-card-box-shadow and ha-switch-thumb-box-shadow are none. Focus ring: wa-focus-ring-width 3px, wa-focus-ring-offset 2px, wa-focus-ring-style solid, colour wa-focus-ring-color (black in light mode, yellow in dark mode; yellow in both modes on the coloured bars through civica-focus-on-bar); the card cue uses ha-color-focus. The extra card focus outline needs the card-mod integration. In custom card CSS use these keys with var(), never the number. Colours belong to /styles/colour-web-app.html; dividers between groups to /styles/structure-section-break.html. Do not show rule IDs or name outside sources in page text."
 ai_related:
   - path: "/styles/structure.html"
     title: "Structure"
@@ -61,11 +63,14 @@ Corners are square. These keys are all `0px`:
 - `ha-dialog-border-radius`
 - `ha-picture-border-radius` and `ha-picture-border-radius-sm`
 - `ha-border-radius-square`
+- `ha-border-radius-md`, `ha-border-radius-2xl`
 - `mdc-shape-small`, `mdc-shape-medium` and `mdc-shape-large`
 - `wa-form-control-border-radius`
 - `wa-panel-border-radius`
 
-Keep a native circle or pill where it carries meaning, as on a switch, a gauge or the notification badge. The notification badge stays a pill.
+Setting the medium corner size to zero squares the picker popover, dropdown menus, tooltips, the filter chip, the fill bar inside a slider, the colour swatch in a label row, the expandable panel in a form, the badge on a tile icon, and the count over an icon in the collapsed sidebar. The grid layout slider track and a control button drawn on its own are square too. Card features keep the 12 pixel corners from `ha-card-features-border-radius`, and the more-info dialog and the keypad keep their own corner sizes.
+
+Keep a native circle or pill where it carries meaning, as on a switch, a gauge or the notification badge. The Civica attention count and the count beside a label in the open sidebar stay pills. The assist chip, the input chip and the tile icon stay rounded.
 
 ## No shadows
 
@@ -81,6 +86,7 @@ A keyboard user needs to see where they are. The focus ring is a solid 3px ring,
 | `wa-focus-ring-offset` | 2px |
 | `wa-focus-ring-style` | solid |
 | `wa-focus-ring-color` | Black in light mode, yellow in dark mode |
+| `civica-focus-on-bar` | Yellow on the coloured bars, in both modes |
 
 A card gets an extra cue when the card-mod integration is installed. It has a 3px dark outline, set 3px away, and a 3px ring in `ha-color-focus` (yellow).
 

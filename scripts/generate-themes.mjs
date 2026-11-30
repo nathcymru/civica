@@ -60,11 +60,14 @@ const common = {
   'ha-dialog-border-radius': '0px',
   // The adaptive dialog sets the bottom sheet's top corners from this key alone, so square it as the dialog is squared.
   'ha-border-radius-2xl': '0px',
+  // The picker popover and every other surface that reads the medium step are squared with it.
+  'ha-border-radius-md': '0px',
   'ha-picture-border-radius': '0px', 'ha-picture-border-radius-sm': '0px',
   'ha-border-radius-square': '0px',
-  // Preserve the entire native radius scale. HA's notification badge uses xl
-  // (and md when collapsed), not circle/pill. Shape is a component decision:
-  // cards, fields, buttons and dialogs are squared above, not every HA element.
+  // The rest of the native radius scale is preserved. HA's notification badge
+  // uses xl (and md when collapsed, so the collapsed count is now square), not
+  // circle/pill. Shape is a component decision: cards, fields, buttons, dialogs
+  // and the medium step are squared above, not every HA element.
   'ha-border-width-sm': '1px', 'ha-border-width-md': '2px', 'ha-border-width-lg': '3px',
   'ha-switch-size': '28px', 'ha-switch-thumb-size': '20px', 'ha-switch-width': '48px',
   'ha-switch-min-touch-size': '44px', 'ha-switch-thumb-box-shadow': 'none',
@@ -74,6 +77,8 @@ const common = {
   'ha-color-focus': FOCUS, 'wa-focus-ring-width': '3px', 'wa-focus-ring-offset': '2px',
   'wa-focus-ring-style': 'solid', 'wa-focus-ring': '3px solid var(--wa-focus-ring-color)',
   'civica-focus-text': INK, 'civica-focus-background': FOCUS,
+  // Focus ring on the coloured bars (dashboard header, sub-page bar, top app bar, sidebar menu bar): 3:1 or more on every palette's bar.
+  'civica-focus-on-bar': FOCUS,
   'civica-danger-fill': SEMANTIC.danger, 'civica-on-danger': WHITE,
   'civica-success-fill': SEMANTIC.success, 'civica-on-success': WHITE,
   'civica-warning-fill': FOCUS, 'civica-on-warning': INK,

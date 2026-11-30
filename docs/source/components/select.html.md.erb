@@ -10,6 +10,8 @@ last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
   - date: "2026-11-30"
+    description: "Menu corners are now square in the Civica theme, and the page says so."
+  - date: "2026-11-30"
     description: "Added the override section: the theme keys for the select field, the dropdown menu, the overflow menu and the checkbox row, what a theme cannot change and what to re-check after a Home Assistant update. Corrected where Home Assistant draws ha-select and ha-dropdown, how the field is named and announced, how the chosen item is marked, the checkbox glyphs, the menu border and selected tint keys, the hover colour and the checkbox colour. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Rewrote the page as the Dropdown menu and overflow menu specification. It now covers Home Assistant’s select, dropdown, overflow menu and list rows as well as the native select."
@@ -17,7 +19,7 @@ updates:
     description: "Named the selectable row by its element, ha-list-item-button."
   - date: "2026-11-18"
     description: "When to use, the preselection guidance and the example heading “Choose a saved theme colour” now refer to the 7 theme colours; the 10 palettes were retired."
-ai_instructions: "Apply when someone chooses one item from a list, or opens a menu of actions. The native select is the default for a long, familiar list; use radios for a few choices. ha-select and ha-dropdown are Home Assistant’s own: ha-select is drawn in forms and dialogs and in the select rows of the entities card, where a change calls the select service at once. ha-icon-overflow-menu shows one three-dot button on narrow screens and visible icon buttons on wide ones. Menus are built with ha-dropdown and its items, and a clickable row is ha-list-item-button. Name the three-dot button for what it opens, put risky items last and say delete in words. Never put the main action in an overflow menu. In a form you write, a select must not issue a device command. The menu follows the theme: surface card-background-color, border wa-color-surface-border, corners ha-border-radius-md, hover ha-color-fill-neutral-normal-resting, selected row primary-color on ha-color-fill-primary-quiet-resting. The chosen item is marked by weight, colour and background only, with no aria-checked. Checkbox items draw checkbox glyphs, not ticks. aria-haspopup and aria-expanded land on the ha-select field host, not on its button. Theme keys reach these elements by inheritance. Do not give a ready-made card-mod selector. The keys on this page are the ones Home Assistant 2026.11.1 reads."
+ai_instructions: "Apply when someone chooses one item from a list, or opens a menu of actions. The native select is the default for a long, familiar list; use radios for a few choices. ha-select and ha-dropdown are Home Assistant’s own: ha-select is drawn in forms and dialogs and in the select rows of the entities card, where a change calls the select service at once. ha-icon-overflow-menu shows one three-dot button on narrow screens and visible icon buttons on wide ones. Menus are built with ha-dropdown and its items, and a clickable row is ha-list-item-button. Name the three-dot button for what it opens, put risky items last and say delete in words. Never put the main action in an overflow menu. In a form you write, a select must not issue a device command. The menu follows the theme: surface card-background-color, border wa-color-surface-border, corners ha-border-radius-md (square in the Civica theme), hover ha-color-fill-neutral-normal-resting, selected row primary-color on ha-color-fill-primary-quiet-resting. The chosen item is marked by weight, colour and background only, with no aria-checked. Checkbox items draw checkbox glyphs, not ticks. aria-haspopup and aria-expanded land on the ha-select field host, not on its button. Theme keys reach these elements by inheritance. Do not give a ready-made card-mod selector. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/radios.html"
     title: "Radio button"
@@ -171,7 +173,7 @@ A theme is enough for the menu and the select field. Home Assistant opens the me
 
 - `card-background-color` for the menu surface and `primary-text-color` for its text. The Civica theme sets both.
 - `wa-color-surface-border` for the 1 pixel border. The Civica theme sets it.
-- `ha-border-radius-md` for the corners (8 pixels by default) and `ha-box-shadow-m` for the shadow. The Civica theme sets neither.
+- `ha-border-radius-md` for the corners (8 pixels by default) and `ha-box-shadow-m` for the shadow. The Civica theme sets the first to 0 pixels, so the menu corners are square, and does not set the second.
 - `ha-dropdown-font-size`, which falls back to `ha-font-size-m`, for the text size.
 - `ha-color-fill-neutral-normal-resting` for the hover background of a row. The Civica theme sets it, and other neutral surfaces share it.
 - The focus ring of a row follows the `wa-focus-ring-*` keys, which the Civica theme sets to 3 pixels.

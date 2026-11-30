@@ -49,9 +49,10 @@ test('7 native themes each offer separate light and dark modes without restricte
     assert.ok(!JSON.stringify(theme).includes('GDS Transport'));
     assert.equal(theme['ha-border-radius-circle'], undefined, 'preserve native radio/avatar circle');
     assert.equal(theme['ha-border-radius-pill'], undefined, 'preserve native switch affordance');
-    for (const size of ['sm', 'md', 'lg', 'xl', '3xl', '4xl', '5xl', '6xl']) {
+    for (const size of ['sm', 'lg', 'xl', '3xl', '4xl', '5xl', '6xl']) {
       assert.equal(theme[`ha-border-radius-${size}`], undefined, `preserve native ${size} radius, including sidebar notification badges`);
     }
+    assert.equal(theme['ha-border-radius-md'], '0px', 'the picker popover and the other surfaces that read the medium step are square');
     assert.equal(theme['ha-border-radius-2xl'], '0px', 'the adaptive dialog sets the bottom sheet corners from 2xl alone');
     assert.equal(theme['ha-button-border-radius'], '0px');
     assert.equal(theme['ha-dialog-width-lg'], undefined, 'do not constrain every native dialog to a narrow fixed width');
@@ -151,6 +152,11 @@ test('text, native inputs, header, selected navigation and all action states pas
     minimum(v['ha-switch-checked-thumb-background-color'], v['ha-switch-checked-background-color'], 3, `${label} switch thumb`);
     minimum(v['wa-color-brand-border-normal'], v['card-background-color'], 3, `${label} native button outline`);
     minimum(v['ha-color-focus'], v['app-header-background-color'], 3, `${label} scoped header focus`);
+    minimum(v['civica-focus-on-bar'], v['app-header-background-color'], 3, `${label} focus ring on the coloured bars`);
+    minimum(v['civica-focus-on-bar'], v['sidebar-menu-button-background-color'], 3, `${label} focus ring on the sidebar menu bar`);
+    // The companion module gives a plain toast action the toast text colour.
+    minimum(v['ha-color-on-neutral-loud'], v['ha-color-neutral-10'] ?? '#202020', 4.5, `${label} toast action text`);
+    minimum(v['ha-color-on-neutral-loud'], v['ha-color-neutral-10'] ?? '#202020', 3, `${label} toast action focus ring`);
     minimum(v['civica-focus-text'], v['ha-color-focus'], 3, `${label} custom two-colour focus`);
     // Chart series use the GOV.UK chart palette unchanged, so some fall below
     // 3:1 on the card (owner decision, 2026-11-18). Labels, patterns and the
