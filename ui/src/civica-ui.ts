@@ -86,11 +86,20 @@ function updateBrand(app: App, targets: HTMLElement[]) {
     }
   }
   // Approved exception to the rule against injecting styles into shadow roots
-  // (owner decision, 2026-11-30, findings 15 and 16). Neither the dashboard
+  // (owner decision, 2026-11-30, findings 11, 15 and 16). The gauge track reads
+  // the page background colour inside the gauge element, so without this it
+  // is invisible on a white card. Neither the dashboard
   // header toolbar nor the toast action sits where a theme key can reach it:
   // the header keeps the dark ring colour set for pale surfaces, and the plain
   // toast action reads the brand button colour instead of the toast text
   // colour. It reuses the style-element mechanism above and adds no new pattern.
+  for (const host of targets.filter(el => el.localName === 'ha-gauge')) {
+    if (host.shadowRoot && !host.shadowRoot.querySelector('[data-civica-gauge]')) {
+      const style = document.createElement('style'); style.dataset.civicaGauge = '';
+      style.textContent = `:host { --primary-background-color: var(--civica-gauge-track); }`;
+      host.shadowRoot.append(style); sidebarStyles.add(style);
+    }
+  }
   for (const host of targets.filter(el => el.localName === 'hui-root')) {
     if (host.shadowRoot && !host.shadowRoot.querySelector('[data-civica-header]')) {
       const style = document.createElement('style'); style.dataset.civicaHeader = '';
@@ -145,7 +154,7 @@ export function enhance() {
   if (!app?.hass || !app.shadowRoot) return;
   // Query only on startup/navigation/theme changes, with bounded retries for
   // lazy-rendered roots. Never observe state updates across the whole app.
-  const targets = findAll(app.shadowRoot, ['ha-pick-theme-row','ha-sidebar','hass-subpage','ha-top-app-bar-fixed','hui-root','notification-manager','ha-panel-energy', ...Object.keys(LEGACY_CARD_STYLES)].join(','));
+  const targets = findAll(app.shadowRoot, ['ha-pick-theme-row','ha-sidebar','hass-subpage','ha-top-app-bar-fixed','hui-root','notification-manager','ha-panel-energy','ha-gauge', ...Object.keys(LEGACY_CARD_STYLES)].join(','));
   for (const row of targets.filter(el => el.localName === 'ha-pick-theme-row')) {
     const root = row.shadowRoot;
     const native = root?.querySelector('ha-theme-settings');
@@ -166,6 +175,7 @@ if (!runtime.__civicaUiInstalled) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
   customElements.whenDefined('ha-pick-theme-row').then(schedule);
   customElements.whenDefined('ha-sidebar').then(schedule);
+  customElements.whenDefined('ha-gauge').then(schedule);
   // HA applies cross-device theme changes to the document's inline variables.
   // Observe only that attribute; coalesce without repeating startup retries.
   let themeTick: ReturnType<typeof setTimeout> | undefined;
