@@ -11,7 +11,7 @@ updated_on: "2026-11-29"
 updates:
   - date: "2026-11-29"
     description: "First published, with the Civica border widths, square corners, focus ring shape and the rule of no shadows."
-ai_instructions: "Apply when shaping a maintained custom card or checking a native Home Assistant element. Border widths: ha-border-width-sm 1px, ha-border-width-md 2px, ha-border-width-lg 3px; cards 1px (ha-card-border-width), form controls 2px (wa-form-control-border-width), buttons 2px (mdc-button-outline-width). Corners are square (0px) on cards, buttons, dialogs, pictures, form controls and panels; keep native circles and pills that carry meaning, such as the notification badge (civica-notification-badge-border-radius 10em). No shadows: ha-card-box-shadow and ha-switch-thumb-box-shadow are none. Focus ring: wa-focus-ring-width 3px, wa-focus-ring-offset 2px, wa-focus-ring-style solid, colour wa-focus-ring-color (black in light mode, yellow in dark mode); the card cue uses ha-color-focus. The extra card focus outline needs the card-mod integration. In custom card CSS use these keys with var(), never the number. Colours belong to /styles/colour-web-app.html; dividers between groups to /styles/structure-section-break.html. Do not show rule IDs or name outside sources in page text."
+ai_instructions: "Apply when shaping a maintained custom card or checking a native Home Assistant element. Border widths: ha-border-width-sm 1px, ha-border-width-md 2px, ha-border-width-lg 3px; cards 1px (ha-card-border-width), form controls 2px (wa-form-control-border-width), buttons 2px (mdc-button-outline-width). Corners are square (0px) on cards, buttons, dialogs, pictures, form controls and panels; keep native circles and pills that carry meaning, such as the notification badge, which stays a pill. No shadows: ha-card-box-shadow and ha-switch-thumb-box-shadow are none. Focus ring: wa-focus-ring-width 3px, wa-focus-ring-offset 2px, wa-focus-ring-style solid, colour wa-focus-ring-color (black in light mode, yellow in dark mode); the card cue uses ha-color-focus. The extra card focus outline needs the card-mod integration. In custom card CSS use these keys with var(), never the number. Colours belong to /styles/colour-web-app.html; dividers between groups to /styles/structure-section-break.html. Do not show rule IDs or name outside sources in page text."
 ai_related:
   - path: "/styles/structure.html"
     title: "Structure"
@@ -65,7 +65,7 @@ Corners are square. These keys are all `0px`:
 - `wa-form-control-border-radius`
 - `wa-panel-border-radius`
 
-Keep a native circle or pill where it carries meaning, as on a switch, a gauge or the notification badge. The badge uses `civica-notification-badge-border-radius`, set to `10em`.
+Keep a native circle or pill where it carries meaning, as on a switch, a gauge or the notification badge. The notification badge stays a pill.
 
 ## No shadows
 
