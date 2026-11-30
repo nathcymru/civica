@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the Empty State card and the spinner, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how the icon is exposed, the spinner colours and reduced motion, the text colour of the starting card, the title weight and the card-mod advice. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Empty state and startup views specification: the Empty State card, the starting screen and the empty-state pattern used in Home Assistant’s own pages."
-ai_instructions: "Apply when a view, list or search has nothing to show, or while Home Assistant is starting. The Empty State card (type empty-state) takes an icon, a title, a sentence of content and buttons; its title is a top-level heading. The starting card (type starting) has no options and is shown by Home Assistant itself, not added by authors. Home Assistant’s own pages use a similar element (ha-empty-state) whose heading is a second-level heading; on a dashboard use the card. An empty state must say why it is empty and what to do next, and must look different from an error and from loading. Do not claim the text is announced, or that the card offers a reload button. Do not claim a contrast ratio."
+ai_instructions: "Apply when a view, list or search has nothing to show, or while Home Assistant is starting. The Empty State card (type empty-state) takes an icon, a title, a sentence of content and buttons; its title is a top-level heading with a fixed weight of 500, and its icon is hidden from assistive technology. The starting card (type starting) has no options and a dashboard cannot place it; write an Empty State card message instead. Its spinner takes its colours from ha-spinner-indicator-color (primary-color by default) and ha-spinner-divider-color (divider-color by default), and stops moving when reduced motion is on. Home Assistant has an element for its own pages (ha-empty-state) whose heading is a second-level heading; on a dashboard use the card. An empty state must say why it is empty and what to do next, and must look different from an error and from loading. Do not claim the starting text is announced, or that the card offers a reload button. Do not claim a contrast ratio. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/dashboard-composition.html"
     title: "Dashboard composition and card features"
@@ -44,6 +46,12 @@ component:
     - name: "Home Assistant Empty State Pattern"
       origin: "Home Assistant"
       anchor: "child-home-assistant-empty-state-pattern"
+  native:
+    tag: hui-empty-state-card
+    tier: native-variable
+    keys: [secondary-text-color, primary-text-color, card-background-color, ha-card-background, ha-card-border-radius, ha-card-border-width, ha-card-border-color, ha-card-box-shadow, ha-font-size-xl, ha-empty-state-icon-size, ha-spinner-indicator-color, ha-spinner-divider-color, ha-spinner-size, primary-color, divider-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "hui-empty-state-card"
     - "hui-starting-card"
@@ -67,7 +75,7 @@ This page covers:
 
 The Empty State card is centred in one card. From the top: an icon, a title, a sentence of content and a row of buttons. The content is at most 640 pixels wide and the buttons wrap on a narrow screen.
 
-The starting view is a spinner above a single sentence: “Home Assistant is starting, please wait…”.
+The starting view is a spinner above a single sentence: “Home Assistant is starting, please wait…”. It has no card around it.
 
 <figure class="c-project-figure">
   <img src="<%= docs_path('/images/component-empty-state-anatomy.svg') %>" width="960" height="560" alt="" loading="lazy" decoding="async">
@@ -76,7 +84,7 @@ The starting view is a spinner above a single sentence: “Home Assistant is sta
 
 <h2 id="variants">Variants, variables and extensibility</h2>
 
-The Civica theme sets `secondary-text-color` (`#484949` in light mode, `#CBD0D3` in dark mode) for the icon and content, `primary-text-color` for the title, and `card-background-color` (`#FFFFFF`, `#24282B`). The card has square corners, a 1 pixel border in `ha-card-border-color` (`#CECECE`, `#50565A`) and no shadow, as every Civica card does. Icon size and container width are not themeable.
+The Civica theme sets `secondary-text-color` (`#484949` in light mode, `#CBD0D3` in dark mode) for the icon and content, `primary-text-color` for the title, and `card-background-color` (`#FFFFFF`, `#24282B`). The card has square corners, a 1 pixel border in `ha-card-border-color` (`#CECECE`, `#50565A`) and no shadow, as every Civica card does. The title size follows `ha-font-size-xl`, which the theme does not set. The title weight is fixed at 500, not the theme’s medium weight (400 in the Civica theme). The icon size comes from the shared spacing token `ha-space-16`, which the theme does not set, and the container width is fixed. There is no key for either.
 
 <h3 id="child-hui-empty-state-card"><code>hui-empty-state-card</code></h3>
 
@@ -95,29 +103,63 @@ buttons:
 Options:
 
 - `title` is the heading and `content` is the sentence below it.
-- `icon` names an icon, such as `mdi:lightbulb-outline`. `icon_color` sets its colour, by name or value. The icon is not hidden from assistive technology by the card, so do not rely on it to say anything.
+- `icon` names an icon, such as `mdi:lightbulb-outline`. `icon_color` sets its colour, by name or value. Home Assistant hides the icon from assistive technology, so it cannot say anything. Put the meaning in the title and content.
 - `buttons` is a list. Each has `text`, an optional `icon`, `appearance` and `variant`, and a `tap_action` that says what happens.
 - `content_only: true` removes the card background, shadow and border, so the state sits in the view.
 
-The title is drawn as a top-level heading. On a dashboard that adds a second top-level heading to the page, so use it once per view and make sure the wording works as the page’s main message (1.3.1 and 2.4.6). For the look of the card’s inner layout, use the card-mod integration; the inner container needs a selector through the card’s shadow root, for which Civica gives no ready-made snippet.
+The title is drawn as a top-level heading. On a dashboard that adds a second top-level heading to the page, so use it once per view and make sure the wording works as the page’s main message (1.3.1 and 2.4.6). The container width, spacing and title weight are fixed in the card.
 
 <h3 id="child-hui-starting-card"><code>hui-starting-card</code></h3>
 
-You do not add this card. Home Assistant shows it while it is not yet running. It has no options. After a short delay of half a second, a spinner fades in above the sentence.
+This card has no options, and a dashboard cannot place it. To tell people something is not ready on your own view, write a message in an Empty State card. After a short delay of half a second, a spinner fades in above the sentence.
 
-The card has no reload button, and it does not announce its text as a status message. It fills the height of the screen below the header. The text uses `primary-text-color`. The spinner and layout cannot be themed. The spinner moves, so the person cannot pause it (2.2.2 Pause, Stop, Hide). If startup is slow, Home Assistant’s own messages tell people more; they are separate from this card.
+The card has no reload button, and it does not announce its text as a status message. It fills the height of the screen below the header. The card sets no text colour of its own.
+
+The spinner takes its colour from `ha-spinner-indicator-color`, which is `primary-color` by default, and its track from `ha-spinner-divider-color`, which is `divider-color` by default. `ha-spinner-size` sets its size, 48 pixels by default. The Civica theme sets none of these three keys. The layout cannot be changed. The spinner has the role of a progress bar with the label “Loading”, though the card has no live region. When reduced motion is on, the spinner stops moving. The half-second fade-in has no reduced-motion rule. If startup is slow, Home Assistant’s own messages tell people more; they are separate from this card.
 
 <h3 id="child-home-assistant-empty-state-pattern"><code>Home Assistant Empty State Pattern</code></h3>
 
-There is no element of this name. Home Assistant’s own pages, such as History, Logbook and the MQTT panel, use `ha-empty-state`: a centred icon, a heading, an optional description and optional actions. Its icon size can be changed in Home Assistant with `--ha-empty-state-icon-size`, which the Civica theme does not set. Its heading is a second-level heading, not a top-level one like the card’s.
+There is no element of this name. Home Assistant has an element for its own pages, `ha-empty-state`: a centred icon, a heading, an optional description and optional actions, up to 500 pixels wide. The icon is 64 pixels by default, and `--ha-empty-state-icon-size` changes it. The Civica theme does not set that key. Its heading is a second-level heading, not a top-level one like the card’s.
 
 You cannot place it on a dashboard. On a dashboard, use the Empty State card.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the Empty State card and the spinner. These keys apply to the main element, `hui-empty-state-card`:
+
+- `ha-card-background` (or `card-background-color`), `ha-card-border-radius`, `ha-card-border-width`, `ha-card-border-color` and `ha-card-box-shadow` for the surface. The Civica theme sets them.
+- `primary-text-color` for the title and `secondary-text-color` for the icon and content. The Civica theme sets both.
+- `ha-font-size-xl` for the title size. The Civica theme does not set it.
+- `ha-empty-state-icon-size` for the icon of `ha-empty-state`. The Civica theme does not set it.
+- `ha-spinner-indicator-color` (`primary-color` by default), `ha-spinner-divider-color` (`divider-color` by default) and `ha-spinner-size` for the spinner of the starting view. The Civica theme sets none of the three, and sets `primary-color` and `divider-color`.
+
+A theme cannot change:
+
+- The title weight (500), the icon size of the card, the container width (640 pixels) and the spacing, because the card fixes them and no key sets them.
+- The text, delay, layout or retry of the starting view.
+- Whether the icon is hidden from assistive technology.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, add an Empty State card to a dashboard in both modes, and check:
+
+- The title is still a top-level heading with a fixed weight, and the icon is still hidden from assistive technology.
+- The surface keys still apply, and `content_only` still removes the background, shadow and border.
+- The starting view still has the spinner, the same sentence and no live region, and the spinner still stops under reduced motion.
+- The `ha-spinner-*` keys still change the spinner.
+- `ha-empty-state` still uses a second-level heading.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - The Empty State card is native, themed and has real buttons with visible text.
 - The card’s title is a top-level heading, which can add a second one to a page.
-- The icon is not hidden from assistive technology by the card.
+- The icon is hidden from assistive technology, so the words carry the meaning.
 - The starting view cannot be changed and has no way to retry.
 - The starting sentence is not announced by the card’s own markup.
 
@@ -131,7 +173,7 @@ Success criteria that apply:
 
 - 1.3.1 Info and Relationships and 2.4.6 Headings and Labels: choose a heading that fits the page.
 - 4.1.3 Status Messages: the starting view’s text is not announced by the card, so do not rely on it for a status.
-- 2.2.2 Pause, Stop, Hide: the spinner moves.
+- 2.2.2 Pause, Stop, Hide: the spinner stops moving when reduced motion is on.
 - 1.4.1 Use of Colour: the message is in words.
 - 3.3.2 Labels or Instructions: say the next step.
 

@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-25"
-updated_on: "2026-11-25"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the sheet, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the corner radius inside the adaptive dialog, the scrim, how the sheet is named, autofocus, what prevent-scrim-close also does, how a sheet closes and where Home Assistant uses one. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-25"
     description: "Added the Action bar / bottom sheet specification: the Home Assistant bottom sheet, how it closes and which theme keys apply."
-ai_instructions: "Apply when a short task opens as a panel from the bottom of the screen. The bottom sheet is ha-bottom-sheet. There is no separate action bar element: actions go in the footer slot. Always provide a visible Close button, because swipe down is pointer only. Keep one task per sheet. Use a dialog for confirmations. Do not claim card-mod reaches the sheet. The Civica theme sets no ha-bottom-sheet keys."
+ai_instructions: "Apply when a short task opens as a panel from the bottom of the screen. The bottom sheet is ha-bottom-sheet. There is no separate action bar element: actions go in the footer slot. Always provide a visible Close button, because swipe down is pointer only. Keep one task per sheet. Use a dialog for confirmations. Home Assistant opens the sheet through ha-adaptive-dialog (the more-info dialog and the Filters panel), where the top corner radius is the 20 pixel ha-border-radius-2xl and ha-dialog-border-radius does not reach it; the surface still follows ha-dialog-surface-background. There is no default scrim colour: dimming is a brightness filter of 68%. aria-labelledby names the sheet only when the id is in the same tree as the inner dialog, and an autofocus element in the sheet is likely not focused. The sheets opened through ha-adaptive-dialog sit outside every dashboard card: theme keys reach them by inheritance. The Civica theme sets no ha-bottom-sheet keys. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/dialogs.html"
     title: "Dialog / modal"
@@ -31,6 +33,12 @@ component:
     - name: "ha-bottom-sheet"
       origin: "Home Assistant"
       anchor: "child-ha-bottom-sheet"
+  native:
+    tag: ha-bottom-sheet
+    tier: native-variable
+    keys: [ha-dialog-surface-background, ha-border-radius-2xl, divider-color, ha-bottom-sheet-handle-color, ha-bottom-sheet-scrim-color, mdc-dialog-scrim-color, ha-dialog-scrim-backdrop-filter, ha-bottom-sheet-scrim-backdrop-filter, ha-bottom-sheet-max-width]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-bottom-sheet"
 ---
@@ -39,7 +47,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-A bottom sheet is a panel that rises from the bottom edge of the screen over the dashboard. It holds one short task, such as choosing a filter or a date range, and a row of actions at its foot. Home Assistant uses it on narrow screens, where a centred dialog would crowd the page.
+A bottom sheet is a panel that rises from the bottom edge of the screen over the dashboard. It holds one short task, such as choosing a filter, and a row of actions at its foot. Home Assistant uses it on narrow screens, where a centred dialog would crowd the page.
 
 Home Assistant has no separate action bar element. The row of actions is the sheet’s `footer` slot, so this page owns both. A confirmation of a consequential action belongs in a [dialog](dialogs.html).
 
@@ -57,7 +65,7 @@ From top to bottom:
 3. The body, in the default slot, which scrolls if it is long.
 4. The `footer` slot for the actions, aligned to the end of the row.
 
-Behind the sheet, a scrim dims the page.
+Behind the sheet, a scrim dims the page. The handle is 40 pixels wide and 4 pixels high.
 
 <figure class="c-project-figure">
   <img src="<%= docs_path('/images/component-bottom-sheet-anatomy.svg') %>" width="960" height="560" alt="" loading="lazy" decoding="async">
@@ -71,30 +79,67 @@ Behind the sheet, a scrim dims the page.
 Attributes:
 
 - `open` shows the sheet.
-- `aria-labelledby` and `aria-describedby` name and describe it. Always set the first.
+- `aria-labelledby` and `aria-describedby` name and describe it. Home Assistant passes them to the dialog inside the sheet, so an id elsewhere on the page does not name the sheet. The sheet is given no label of its own.
 - `flexcontent` lets the body fill the height.
-- `prevent-scrim-close` stops Escape and a tap on the scrim from closing the sheet, and hides the handle.
+- `prevent-scrim-close` stops Escape and a tap on the scrim from closing the sheet, hides the handle and turns off the swipe.
 
 Events: `opened`, `after-show` and `closed`.
 
-Ways it closes: Escape, a tap on the scrim, any element marked `data-drawer="close"` or `data-dialog="close"`, and a swipe down. The first element marked `autofocus` takes focus when it opens.
+Ways it closes: Escape, a tap on the scrim, any element marked `data-drawer="close"` or `data-dialog="close"`, and a swipe down. The swipe works by speed or by a drag of more than half the height of the body. While someone is dragging a slider inside the sheet, the sheet does not close. An element marked `autofocus` in the sheet is likely not focused, so do not rely on it to move focus.
 
 Theme variables from Home Assistant: `--ha-bottom-sheet-height`, `--ha-bottom-sheet-max-height`, `--ha-bottom-sheet-max-width`, `--ha-bottom-sheet-border-radius`, `--ha-bottom-sheet-surface-background`, `--ha-bottom-sheet-scrim-color` and `--ha-bottom-sheet-handle-color`. The Civica theme sets none of these. It sets the dialog values the sheet falls back to:
 
-- `ha-dialog-border-radius` is square (0px), so the sheet has square top corners.
-- `ha-dialog-surface-background` is white in light mode and a dark grey in dark mode.
+- `ha-dialog-surface-background` is white in light mode and a dark grey in dark mode. It reaches the sheet inside the adaptive dialog.
 - `divider-color` sets the handle colour when no handle key is set.
 
-The scrim colour is Home Assistant’s default, because the Civica theme sets no scrim colour.
+**Corner radius.** Home Assistant opens the sheet through `ha-adaptive-dialog`, which chooses a sheet on narrow screens. The adaptive dialog sets the sheet’s top corner radius to `ha-border-radius-2xl`, which is 20 pixels by default. The Civica theme does not set that key, so the corners of a sheet are 20 pixels. `ha-dialog-border-radius`, which is square (0px) in the Civica theme, does not reach the sheet. The adaptive dialog also sets the sheet’s surface, padding and content padding itself, so `ha-bottom-sheet-border-radius`, `-surface-background`, `-padding` and `-content-padding` do not change them there.
 
-The card-mod integration works on cards, not on this layer, so do not rely on it to style the sheet.
+**Scrim.** There is no default scrim colour. The dimming is a brightness filter of 68% (`ha-dialog-scrim-backdrop-filter`). A colour fill behind the sheet appears only if `ha-bottom-sheet-scrim-color` or `mdc-dialog-scrim-color` is set. The Civica theme sets neither.
 
-You cannot change the swipe behaviour or add a permanent action bar with a theme. A related variant, `ha-snap-bottom-sheet`, rests at set heights, and `ha-adaptive-dialog` chooses a sheet on narrow screens.
+**Where the sheet appears.** The more-info dialog uses it on a narrow screen, and so does the Filters panel of a data table. These sheets sit outside every dashboard card. Theme keys reach them by inheritance.
+
+You cannot change the swipe behaviour or add a permanent action bar with a theme. A related variant, `ha-snap-bottom-sheet`, is not modal and rests at three heights: collapsed, half and full. It has no Escape handler and closes only through its own control or a dismissing drag. Home Assistant uses it for the overview of the Map card on a phone, where it is part of the card.
+
+<h2 id="override">Override</h2>
+
+A theme is enough for the sheet. These keys apply to the main element, `ha-bottom-sheet`:
+
+- `ha-dialog-surface-background` for the surface. The Civica theme sets it, and it reaches the sheet inside the adaptive dialog.
+- `ha-border-radius-2xl` for the top corners inside the adaptive dialog. The Civica theme does not set it, so the corners are 20 pixels.
+- `ha-bottom-sheet-handle-color`, or `divider-color` when it is not set, for the handle. The Civica theme sets `divider-color`.
+- `ha-dialog-scrim-backdrop-filter` for the dimming, a brightness filter of 68% by default. `ha-bottom-sheet-scrim-backdrop-filter` and `dialog-backdrop-filter` also apply. The Civica theme sets none of them.
+- `ha-bottom-sheet-scrim-color` or `mdc-dialog-scrim-color` for a colour fill behind the sheet. The Civica theme sets neither, so there is no fill.
+- `ha-bottom-sheet-max-width` for the widest the sheet can be. The Civica theme does not set it.
+
+A theme cannot change:
+
+- The radius of the sheet’s top corners with `ha-dialog-border-radius`, or with `ha-bottom-sheet-border-radius`, inside the adaptive dialog.
+- The height of the sheet in the more-info dialog, which that dialog sets itself.
+- The swipe, the presence of the handle, a permanent action bar or the alignment of the footer.
+- The accessible name of the sheet.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, open the more-info dialog for a light on a narrow screen, in both modes, and check:
+
+- The corners are still 20 pixels and `ha-border-radius-2xl` still changes them.
+- The surface still follows `ha-dialog-surface-background`.
+- The dimming is still a brightness filter with no colour fill.
+- The sheet still closes with Escape, a tap on the scrim, a close element and a swipe, and a slider being dragged still stops it closing.
+- `aria-labelledby` and `autofocus` still behave as described.
+- The sheet is still opened through the adaptive dialog.
+
+If a key stops applying, Home Assistant may have renamed it.
 
 <h2 id="limits">Advantages and limitations</h2>
 
 - It keeps the dashboard in view behind the scrim.
-- Home Assistant honours reduced motion: it shortens the animation to 1ms.
+- The sheet corners are 20 pixels in the Civica theme, because the dialog radius does not reach them.
+- Home Assistant honours reduced motion: it shortens the animation to 1ms. The normal animation takes 300ms.
 - A swipe or a tap on the scrim is a quick way to close, and neither works for everyone.
 - The sheet closes on Escape, so unsaved input is lost unless you set `prevent-scrim-close`.
 
@@ -108,8 +153,8 @@ Success criteria that apply:
 
 - 2.1.1 Keyboard: Escape closes, and every action can be reached with Tab.
 - 2.5.1 Pointer Gestures and 2.5.7 Dragging Movements: a swipe has a single-pointer alternative, the Close button.
-- 2.4.3 Focus Order and 2.4.11 Focus Not Obscured (Minimum): focus moves into the sheet and is not hidden by it.
-- 4.1.2 Name, Role, Value and 1.3.1: the sheet has a name, set with `aria-labelledby`.
+- 2.4.3 Focus Order and 2.4.11 Focus Not Obscured (Minimum): check where focus lands when the sheet opens, because `autofocus` is likely not used, and that the sheet does not hide it.
+- 4.1.2 Name, Role, Value and 1.3.1: an id outside the sheet does not name it, and a theme cannot give the sheet a name.
 - 1.4.10 Reflow and 1.4.12 Text Spacing: the body scrolls.
 - 2.3.3 Animation from Interactions (AAA): reduced motion is honoured.
 - 3.2.2 On Input and 2.5.8 Target Size (Minimum).
@@ -118,7 +163,7 @@ One task, one way out and no time pressure keep the load low.
 
 <h2 id="examples">Examples</h2>
 
-Home Assistant opens the sheet itself, when a screen such as a date range picker or a filter pane needs one. A dashboard author cannot add a bottom sheet to a card or open one from YAML. What you can control is the theme: the dialog radius, surface and handle colour described above.
+Home Assistant opens the sheet itself, for example in the more-info dialog on a narrow screen or in a filter pane. A dashboard author cannot add a bottom sheet to a card or open one from YAML. What you can control is the theme: the surface, the 20 pixel corner key, the handle colour and the dimming described above.
 
 This simulated date range sheet shows the order of the parts: title, body, then the footer actions with Close first and Apply last.
 

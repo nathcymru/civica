@@ -5,13 +5,15 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-26"
+updated_on: "2026-11-30"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
+  - date: "2026-11-30"
+    description: "Added the override section: the theme keys for the tooltip and the help icon, what a theme cannot change and what to re-check after a Home Assistant update. Corrected how the tooltip text is announced, which keys have an effect, the background key, what a press on the control does and where Home Assistant uses tooltips. The keys listed are the ones Home Assistant 2026.11.1 reads."
   - date: "2026-11-26"
     description: "Added the Tooltip specification: the tooltip and the help icon tooltip, their settings, what the Civica theme leaves as Home Assistant draws it and what to write as visible text instead."
-ai_instructions: "Apply when a control seems to need a hover hint. ha-tooltip is a building block inside Home Assistant screens, not something a dashboard author can add. ha-help-tooltip opens only by hovering a non-focusable icon, so keyboard and screen reader users cannot reach it: never put essential help there, and write visible hint text instead. Never put an instruction people need in a tooltip. The Civica theme sets no tooltip variables, so tooltips keep Home Assistant's rounded corners and default colours. Quote contrast only as calculated from theme colours."
+ai_instructions: "Apply when a control seems to need a hover hint. ha-tooltip is a building block inside Home Assistant screens, not something a dashboard author can add. ha-help-tooltip opens only by hovering a non-focusable icon, so keyboard and screen reader users cannot reach it: never put essential help there, and write visible hint text instead. Never put an instruction people need in a tooltip. The tooltip text is added to the control’s aria-labelledby, so it becomes part of the control’s name, not a description. The Civica theme sets no tooltip variables, so tooltips keep Home Assistant’s rounded corners and a background that follows ha-color-surface-default. Theme keys reach the tooltip by inheritance. The ha-tooltip-padding, ha-tooltip-font-family and ha-tooltip-font-weight keys have no effect. Quote contrast only as calculated from theme colours. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/hint-text.html"
     title: "Help / hint text"
@@ -21,7 +23,7 @@ ai_related:
     relationship: "Owns the rule that an icon needs a name of its own."
   - path: "/components/select.html"
     title: "Dropdown menu and overflow menu"
-    relationship: "Owns overflow menus, whose icon buttons use tooltips."
+    relationship: "Owns overflow menus."
   - path: "/components/history-graph-card.html"
     title: "History graph card"
     relationship: "Owns the hover readout on a history chart."
@@ -40,6 +42,12 @@ component:
     - name: "ha-help-tooltip"
       origin: "Home Assistant"
       anchor: "child-ha-help-tooltip"
+  native:
+    tag: ha-tooltip
+    tier: native-variable
+    keys: [ha-color-surface-default, primary-text-color, ha-font-size-m, ha-border-radius-md, ha-box-shadow-m, ha-tooltip-background-color, ha-tooltip-text-color, ha-tooltip-font-size, ha-tooltip-border-radius, ha-tooltip-arrow-size, ha-tooltip-box-shadow, ha-tooltip-animation-duration, ha-help-tooltip-size, ha-help-tooltip-color, disabled-text-color]
+    scope: none
+    performance: "Theme keys are CSS variables that the element reads; no selector is added."
   tags:
     - "ha-tooltip"
     - "ha-help-tooltip"
@@ -49,7 +57,7 @@ component:
 
 <h2 id="purpose">Purpose</h2>
 
-A tooltip is a small box of text that appears next to a control when someone points at it or moves keyboard focus to it. Home Assistant uses tooltips to name icon buttons, such as the buttons in an overflow menu, and to explain items in settings screens.
+A tooltip is a small box of text that appears next to a control when someone points at it or moves keyboard focus to it. Home Assistant uses tooltips on sidebar rows, on the time of a notification and on the analytics switches.
 
 You cannot add a tooltip to a dashboard card. There is no card or Markdown tag for it. This page tells you what Home Assistant does, so you know what to expect from its screens and what to write yourself. For visible help, see [Help / hint text](hint-text.html).
 
@@ -87,11 +95,11 @@ A Home Assistant building block, used across its screens. Dashboard authors cann
 
 The text goes in the default slot. Interactive content in a tooltip should be avoided.
 
-Pressing Escape closes an open tooltip. A tooltip stays open while the pointer moves from the control onto the tooltip. Its text is announced as a description of the control, so keep it short and do not repeat the visible label.
+Pressing Escape closes an open tooltip. A tooltip stays open while the pointer moves from the control onto the tooltip. Pressing the control closes the tooltip, and it does not open again until the pointer leaves or focus moves away. The tooltip adds itself to the control’s `aria-labelledby`, so its text becomes part of the control’s name, not a description of it. The control must be in the same part of the page as the tooltip for this to work. Keep the text short and do not repeat the visible label.
 
-**What the Civica theme sets.** Nothing specific to tooltips. The tooltip background follows the card surface colour, which is white in light mode and the dark surface in dark mode, and the text follows `primary-text-color`. Calculated from those theme colours, the text is about 19.6 to 1 on white and about 14.9 to 1 on the dark surface. The text is 16 pixels at the theme’s normal weight.
+**What the Civica theme sets.** Nothing specific to tooltips. The tooltip background follows `ha-color-surface-default`, which is white in light mode and the dark surface in dark mode in the Civica theme, and the text follows `primary-text-color`. Calculated from those theme colours, the text is about 19.6 to 1 on white and about 14.9 to 1 on the dark surface. The text size follows `ha-font-size-m`, which is 16 pixels in the Civica theme.
 
-**What stays as Home Assistant draws it.** Corners are 8 pixels, not square, because the theme does not set the corner size. The tooltip has no border and no arrow by default, and its edge is a soft shadow that the theme does not set, so it can blend into a card of the same colour. These variables change it, in a theme or with card-mod: `--ha-tooltip-background-color`, `--ha-tooltip-text-color`, `--ha-tooltip-font-size`, `--ha-tooltip-padding`, `--ha-tooltip-border-radius`, `--ha-tooltip-arrow-size` and `--ha-tooltip-box-shadow`. Changes through card-mod need testing on a real dashboard.
+**What stays as Home Assistant draws it.** Corners are 8 pixels, not square, because the theme does not set the corner size. The tooltip has no border and no arrow by default, and its edge is a soft shadow that the theme does not set, so it can blend into a card of the same colour. These variables change it in a theme: `--ha-tooltip-background-color`, `--ha-tooltip-text-color`, `--ha-tooltip-font-size`, `--ha-tooltip-border-radius`, `--ha-tooltip-arrow-size` and `--ha-tooltip-box-shadow`. `--ha-tooltip-padding`, `--ha-tooltip-font-family` and `--ha-tooltip-font-weight` have no effect in this version, so a theme cannot change the padding, font family or weight.
 
 <h3 id="child-ha-help-tooltip"><code>ha-help-tooltip</code></h3>
 
@@ -99,9 +107,42 @@ A small help icon with a tooltip, used in some settings screens. It takes a `lab
 
 The help icon cannot take keyboard focus, and its drawing is hidden from screen readers. The text opens only when someone hovers over it with a pointer. Keyboard and screen reader users cannot reach it. Do not put anything people need to know in a help tooltip. Write it as visible text instead, as in the example below.
 
+<h2 id="override">Override</h2>
+
+A theme is enough for tooltips. Home Assistant opens the tooltip box in its own layer above the page, and theme keys reach it by inheritance. These keys apply to the main element, `ha-tooltip`:
+
+- `ha-color-surface-default` for the background and `primary-text-color` for the text. The Civica theme sets both.
+- `ha-font-size-m` for the text size and `ha-border-radius-md` for the corners (8 pixels by default). The Civica theme sets the first and not the second.
+- `ha-box-shadow-m` for the shadow. The Civica theme does not set it.
+- `ha-tooltip-background-color`, `ha-tooltip-text-color`, `ha-tooltip-font-size`, `ha-tooltip-border-radius`, `ha-tooltip-arrow-size` (0 pixels by default) and `ha-tooltip-box-shadow` to change one of these on its own. The Civica theme sets none of them.
+- `ha-tooltip-animation-duration` for the opening animation, which is 0 by default. The Civica theme does not set it.
+- `ha-help-tooltip-size` (14 pixels) and `ha-help-tooltip-color` (`disabled-text-color`) for the help icon.
+
+A theme cannot change:
+
+- The padding, font family and font weight of the tooltip. The keys for them have no effect.
+- The delay, placement and trigger. The screen that uses the tooltip sets them.
+- Whether the text is part of the control’s name.
+- Whether the help icon can take keyboard focus.
+
+<h2 id="performance">Performance</h2>
+
+Theme keys are CSS variables that the element reads; no selector is added.
+
+<h2 id="after-an-update">After an update</h2>
+
+This page describes Home Assistant 2026.11.1. After an update, hover over a sidebar row and move focus to a switch in the analytics settings, in both modes, and check:
+
+- The six `ha-tooltip-*` keys still change the tooltip, and the padding, font family and weight keys still have no effect.
+- The tooltip text is still added to the control’s `aria-labelledby`.
+- The delays are still 350 and 150 milliseconds, and Escape still closes the tooltip.
+- The help icon still cannot take keyboard focus.
+
+If a key stops applying, Home Assistant may have renamed it.
+
 <h2 id="limits">Advantages and limitations</h2>
 
-- A tooltip keeps a screen tidy and names an icon button where there is no room for a word.
+- A tooltip keeps a screen tidy. Its text becomes part of the control’s name.
 - Escape closes it, and the pointer can move onto it without it closing.
 - A hover tip cannot be relied on for essential information. A help icon cannot be reached by keyboard at all.
 - The Civica theme does not restyle tooltips, so they keep rounded corners.
@@ -116,7 +157,7 @@ For help that is not essential, link to a longer explanation from visible text. 
 Success criteria that apply:
 
 - 1.1.1 Non-text Content and 4.1.2 Name, Role, Value: an icon button needs a name. See [Icon and state icon](icon-and-state-icon.html).
-- 1.3.1 Info and Relationships: the tooltip text is announced as a description of the control, not as its name.
+- 1.3.1 Info and Relationships: the tooltip text becomes part of the control’s name, so keep it short and do not repeat the visible label.
 - 1.4.13 Content on Hover or Focus: it can be dismissed with Escape and the pointer can move onto it. Check how long it stays on your own screens.
 - 2.1.1 Keyboard: the help icon cannot be reached.
 - 1.4.3 and 1.4.11 Contrast: the tooltip edge is a faint shadow. Check it on your own dashboard.
