@@ -1,7 +1,7 @@
 // Forecast cards laid out in the order of the Met Office forecast page:
 // next hour, forecast days, hourly forecast, then the selected day's detail cards.
 import {
-  AirQualityFeed, CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
+  AirQualityFeed, CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, MET_OFFICE_MARK, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
 import { CivicaWeatherAlertsCard } from './alerts-card.ts';
@@ -168,6 +168,7 @@ function fromSeries(r: any, unit: string | undefined): any {
   };
 }
 
+const HEADER_VARS: Array<[string, string]> = [['--civica-header-logo-display', 'block'], ['--civica-header-mark', `url("${MET_OFFICE_MARK}")`], ['--civica-header-logo', `url("${MET_OFFICE_LOGO}")`], ['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c'], ['--app-header-border-bottom', '4px solid #0d0d0c']];
 type View = 'daily' | 'detailed' | 'map' | 'long' | 'video';
 type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
 const FILTERS: Array<{ key: Filter; label: string }> = [
@@ -244,8 +245,22 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     for (const k of ['days', 'hours'] as const) if (c[k] !== undefined && !(Number.isInteger(c[k]) && c[k]! >= 1 && c[k]! <= 48)) throw new Error(`"${k}" must be a whole number from 1 to 48`);
   }
   getCardSize() { return 12; }
-  connectedCallback() { this.schedule(); }
-  disconnectedCallback() { this.hourly.disconnect(); this.daily.disconnect(); }
+  private headerHost: HTMLElement | null = null;
+  connectedCallback() { this.schedule(); if (this.pageMode) this.brandHeader(true); }
+  disconnectedCallback() { this.hourly.disconnect(); this.daily.disconnect(); this.brandHeader(false); }
+  // The dashboard header sits outside the card. Custom properties set on its host element inherit into it,
+  // so the page can carry the Met Office header colours without touching any shadow root.
+  private brandHeader(on: boolean) {
+    if (!on) { for (const k of HEADER_VARS) this.headerHost?.style.removeProperty(k[0]); this.headerHost = null; return; }
+    let node: Node | null = this;
+    while (node) {
+      const root: Node = (node as Element).getRootNode?.() ?? node;
+      const host = (root as ShadowRoot).host as HTMLElement | undefined;
+      if (host?.localName === 'hui-root') { this.headerHost = host; break; }
+      node = host ?? null;
+    }
+    for (const [k, v] of HEADER_VARS) this.headerHost?.style.setProperty(k, v);
+  }
   // Later days that the daily forecast does not reach, built from the three-hourly steps when at least five of the eight steps are present.
   private extraDays(daily: any[], steps: any[], h: Hass): any[] {
     const last = daily.length ? dayKey(daily[daily.length - 1].datetime, h) : '';
@@ -304,7 +319,8 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const allHours = fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk);
     const dayHours = (this.pageMode ? allHours : allHours.slice(0, c.hours ?? 24));
     const dayVis = (fineRows.length ? fineRows : steps).filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
-    const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
+    const inHeader = this.pageMode && Boolean(this.headerHost);
+    const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top">${inHeader ? '' : `<img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">`}${c.title ? `<h2>${inHeader ? '<span class="vh">Met Office </span>' : ''}${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
     // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
     const sunDown = h.states['sun.sun']?.state === 'below_horizon';
     const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);

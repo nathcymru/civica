@@ -1,9 +1,9 @@
 // Shared helpers and styles for the Civica weather cards.
 import PATHS from './icon-paths.json' with { type: 'json' };
-import { MET_OFFICE_LOGO } from './logo.ts';
+import { MET_OFFICE_LOGO, MET_OFFICE_MARK } from './logo.ts';
 import { FLOOD_ICONS, MO_ICONS, SYMBOLS } from './assets.generated.ts';
 
-export { MET_OFFICE_LOGO };
+export { MET_OFFICE_LOGO, MET_OFFICE_MARK };
 
 /** Official Met Office weather symbol for a significant weather code, as an image with its written name as alt text. */
 export const symbolImg = (code: number | undefined, name: string, size = 44): string =>
