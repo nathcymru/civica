@@ -5,6 +5,7 @@ import {
 } from './shared.ts';
 import type { Hass } from './shared.ts';
 import { CivicaWeatherAlertsCard } from './alerts-card.ts';
+import { unifyWarnings } from './warnings.ts';
 import { CivicaSunMoonCard } from './sun-moon-card.ts';
 
 const DEFAULT_ENTITY = 'weather.metoffice_direct';
@@ -12,7 +13,7 @@ type Section = 'now' | 'days' | 'hourly' | 'details';
 const ALL: Section[] = ['now', 'days', 'hourly', 'details'];
 interface ForecastConfig {
   type: string; entity?: string; title?: string; wind_unit?: WindUnit; show_logo?: boolean; sections?: Section[];
-  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; view?: 'daily' | 'detailed' | 'map' | 'long' | 'video'; variant?: 'civica' | 'met-office';
+  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; view?: 'daily' | 'detailed' | 'map' | 'long' | 'video' | 'warnings'; variant?: 'civica' | 'met-office';
 }
 
 const STYLES = `
@@ -170,8 +171,10 @@ function fromSeries(r: any, unit: string | undefined): any {
   };
 }
 
+// The Warnings tab is hidden by the companion module unless this is set, so it shows only while a warning is in force or due.
+const WARNINGS_TAB_VAR = '--civica-warnings-tab-display';
 const HEADER_VARS: Array<[string, string]> = [['--civica-header-logo-display', 'block'], ['--civica-header-mark', `url("${MET_OFFICE_MARK}")`], ['--civica-header-logo', `url("${MET_OFFICE_LOGO}")`], ['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c'], ['--app-header-border-bottom', '4px solid #0d0d0c']];
-type View = 'daily' | 'detailed' | 'map' | 'long' | 'video';
+type View = 'daily' | 'detailed' | 'map' | 'long' | 'video' | 'warnings';
 type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
 const FILTERS: Array<{ key: Filter; label: string }> = [
   { key: 'wind', label: 'Wind' }, { key: 'temperature', label: 'Temperature' }, { key: 'rain', label: 'Rain and snow' },
@@ -262,6 +265,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   private past: { at: number; rows: any[] } | null = null;
   private pastOpen = false;
   private alertsEl?: HTMLElement;
+  private warningsEl?: HTMLElement;
   private sunEl?: HTMLElement;
   private mapEl?: HTMLElement;
   static getStubConfig() { return { type: 'custom:civica-weather-forecast-card', entity: DEFAULT_ENTITY }; }
@@ -278,7 +282,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   // The dashboard header sits outside the card. Custom properties set on its host element inherit into it,
   // so the page can carry the Met Office header colours without touching any shadow root.
   private brandHeader(on: boolean) {
-    if (!on) { for (const k of HEADER_VARS) this.headerHost?.style.removeProperty(k[0]); this.headerHost = null; return; }
+    if (!on) { for (const k of HEADER_VARS) this.headerHost?.style.removeProperty(k[0]); this.headerHost?.style.removeProperty(WARNINGS_TAB_VAR); this.headerHost = null; return; }
     let node: Node | null = this;
     while (node) {
       const root: Node = (node as Element).getRootNode?.() ?? node;
@@ -346,6 +350,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const allHours = fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk);
     const dayHours = (this.pageMode ? allHours : allHours.slice(0, c.hours ?? 24));
     const dayVis = (fineRows.length ? fineRows : steps).filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
+    if (this.pageMode) this.headerHost?.style.setProperty(WARNINGS_TAB_VAR, unifyWarnings(h).alerts.length > 0 ? 'inline-flex' : 'none');
     const inHeader = this.pageMode && Boolean(this.headerHost);
     const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top">${inHeader ? '' : `<img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">`}${c.title ? `<h2>${inHeader ? '<span class="vh">Met Office </span>' : ''}${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
     // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
@@ -390,6 +395,8 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
       grid = `<div class="a-hourly">${this.longHtml(outlook, want, unit, h)}</div>`;
     } else if (this.view === 'video') {
       grid = `<div class="a-hourly">${this.videoHtml()}</div>`;
+    } else if (this.view === 'warnings') {
+      grid = '<div class="a-hourly" data-slot="warnings"></div>';
     } else {
       grid = '<div class="a-hourly" data-slot="map"></div>';
     }
@@ -406,6 +413,10 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (slot('alerts')) {
       this.alertsEl ??= this.child('civica-weather-alerts-card', { type: 'custom:civica-weather-alerts-card', variant: 'met-office', bare: true, title: 'Warnings' });
       slot('alerts')!.append(this.alertsEl); (this.alertsEl as any).hass = h;
+    }
+    if (slot('warnings')) {
+      this.warningsEl ??= this.child('civica-weather-warnings-card', { type: 'custom:civica-weather-warnings-card', variant: 'met-office', bare: true, title: 'Warnings' });
+      slot('warnings')!.append(this.warningsEl); (this.warningsEl as any).hass = h;
     }
     if (slot('sun')) {
       this.sunEl ??= this.child('civica-sun-moon-card', { type: 'custom:civica-sun-moon-card', variant: 'met-office', bare: true, title: 'Sun and moon', ...(c.moon_entity ? { moon_entity: c.moon_entity } : {}), ...(c.sun_entity ? { sun_entity: c.sun_entity } : {}) });

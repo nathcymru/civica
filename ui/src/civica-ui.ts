@@ -108,9 +108,11 @@ function updateBrand(app: App, targets: HTMLElement[]) {
     if (host.shadowRoot && !host.shadowRoot.querySelector('[data-civica-header]')) {
       const style = document.createElement('style'); style.dataset.civicaHeader = '';
       // A page can ask for a logo before the first tab by setting --civica-header-logo and
-      // --civica-header-logo-display on this host; without them nothing is drawn.
+      // --civica-header-logo-display on this host; without them nothing is drawn. The weather dashboard's
+      // Warnings tab stays hidden until the page sets --civica-warnings-tab-display.
       style.textContent = `.toolbar { --wa-focus-ring-color: var(--civica-focus-on-bar); }
         .toolbar ha-menu-button { order: -1; }
+        ha-tab-group-tab[data-path="weather-warnings"] { display: var(--civica-warnings-tab-display, none); }
         .toolbar::before { content: ''; display: var(--civica-header-logo-display, none); flex: none; align-self: center; width: 150px; max-width: 40vw; height: 20px; margin: 0 8px 0 16px; background: var(--civica-header-logo) no-repeat left center / contain; }
         @media (max-width: 640px) { .toolbar::before { width: 32px; height: 22px; margin: 0 4px 0 8px; background-image: var(--civica-header-mark, var(--civica-header-logo)); } }`;
       host.shadowRoot.append(style); sidebarStyles.add(style);
