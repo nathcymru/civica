@@ -1,7 +1,7 @@
 // Forecast cards laid out in the order of the Met Office forecast page:
 // next hour, forecast days, hourly forecast, then the selected day's detail cards.
 import {
-  AirQualityFeed, CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
+  AirQualityFeed, CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, MET_OFFICE_MARK, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
 import { CivicaWeatherAlertsCard } from './alerts-card.ts';
@@ -168,7 +168,7 @@ function fromSeries(r: any, unit: string | undefined): any {
   };
 }
 
-const HEADER_VARS: Array<[string, string]> = [['--civica-header-logo-display', 'block'], ['--civica-header-logo', `url("${MET_OFFICE_LOGO}")`], ['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c'], ['--app-header-border-bottom', '4px solid #0d0d0c']];
+const HEADER_VARS: Array<[string, string]> = [['--civica-header-logo-display', 'block'], ['--civica-header-mark', `url("${MET_OFFICE_MARK}")`], ['--civica-header-logo', `url("${MET_OFFICE_LOGO}")`], ['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c'], ['--app-header-border-bottom', '4px solid #0d0d0c']];
 type View = 'daily' | 'detailed' | 'map' | 'long' | 'video';
 type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
 const FILTERS: Array<{ key: Filter; label: string }> = [
