@@ -36,7 +36,15 @@ export interface UnifiedAlert {
 }
 export interface UnifiedWarnings {
   alerts: UnifiedAlert[]; metFailed: boolean; nrwFailed: boolean; stale: string[];
+  /** What a person needs to be told when a source cannot be checked: what is wrong and how to put it right. */
+  problems: Problem[];
 }
+export interface Problem { key: string; title: string; detail: string }
+
+/** True when the status sensor says the provider turned the API key down, rather than being briefly unreachable. */
+const keyRejected = (status: any): boolean => /authori[sz]ation|api key|\b40[13]\b|forbidden|unauthori[sz]ed|denied/i.test(String(status?.attributes?.last_error ?? ''));
+const FIX_KEY = 'Open Settings, then Repairs, and enter a working API key.';
+const FIX_WAIT = 'This often clears by itself. If it carries on, open Settings, then Repairs.';
 
 const lang = (h: Hass) => h.locale?.language || h.language || 'en-GB';
 const tz = (h: Hass) => h.config?.time_zone;
@@ -71,13 +79,18 @@ export function unifyWarnings(h: Hass, c: WarningEntities & { show_metoffice?: b
   const out: UnifiedAlert[] = [];
   const stale: string[] = [];
   let metFailed = false; let nrwFailed = false;
+  const problems: Problem[] = [];
 
   if (c.show_metoffice !== false) {
     const s = h.states[c.metoffice_entity ?? DEFAULT_ENTITIES.metoffice_entity];
     const status = h.states[c.metoffice_status ?? DEFAULT_ENTITIES.metoffice_status];
-    if (isUnavailable(s) || (status && status.state !== 'available' && !Array.isArray(s?.attributes?.warnings))) metFailed = true;
-    else {
-      const note = staleNote(s, h); if (note) stale.push(`Met Office warnings ${note}`);
+    if (isUnavailable(s) || (status && status.state !== 'available' && !Array.isArray(s?.attributes?.warnings))) {
+      metFailed = true;
+      problems.push(keyRejected(status)
+        ? { key: 'met', title: 'Weather warnings cannot be checked', detail: `The Met Office did not accept the API key. ${FIX_KEY}` }
+        : { key: 'met', title: 'Weather warnings cannot be checked', detail: `The Met Office is not responding. ${FIX_WAIT}` });
+    } else {
+      const note = staleNote(s, h); if (note) { stale.push(`Met Office warnings ${note}`); problems.push({ key: 'met-stale', title: 'Weather warnings may be out of date', detail: `Last received at ${note.replace('last received at ', '')}. ${FIX_WAIT}` }); }
       for (const w of Array.isArray(s.attributes.warnings) ? s.attributes.warnings : []) {
         const level = w.level as Level;
         if (ORDER[level] === undefined || !(Date.parse(w.valid_to) > now)) continue;
@@ -93,9 +106,13 @@ export function unifyWarnings(h: Hass, c: WarningEntities & { show_metoffice?: b
   if (c.show_nrw !== false) {
     const s = h.states[c.nrw_entity ?? DEFAULT_ENTITIES.nrw_entity];
     const status = h.states[c.nrw_status ?? DEFAULT_ENTITIES.nrw_status];
-    if (isUnavailable(s) || s.attributes.warnings === null || s.attributes.warnings === undefined || (status && status.state !== 'available' && !Array.isArray(s.attributes.warnings))) nrwFailed = true;
-    else {
-      const note = staleNote(s, h); if (note) stale.push(`Flood warnings ${note}`);
+    if (isUnavailable(s) || s.attributes.warnings === null || s.attributes.warnings === undefined || (status && status.state !== 'available' && !Array.isArray(s.attributes.warnings))) {
+      nrwFailed = true;
+      problems.push(keyRejected(status)
+        ? { key: 'nrw', title: 'Flood warnings cannot be checked', detail: `Natural Resources Wales did not accept the API key. ${FIX_KEY}` }
+        : { key: 'nrw', title: 'Flood warnings cannot be checked', detail: `Natural Resources Wales is not responding. ${FIX_WAIT}` });
+    } else {
+      const note = staleNote(s, h); if (note) { stale.push(`Flood warnings ${note}`); problems.push({ key: 'nrw-stale', title: 'Flood warnings may be out of date', detail: `Last received at ${note.replace('last received at ', '')}. ${FIX_WAIT}` }); }
       for (const r of Array.isArray(s.attributes.warnings) ? s.attributes.warnings : []) {
         const level = NRW_LEVEL[r.severity_code];
         if (!level) continue;
@@ -108,7 +125,7 @@ export function unifyWarnings(h: Hass, c: WarningEntities & { show_metoffice?: b
     }
   }
   out.sort((a, b) => a.rank - b.rank || a.start - b.start || a.key.localeCompare(b.key));
-  return { alerts: out, metFailed, nrwFailed, stale };
+  return { alerts: out, metFailed, nrwFailed, stale, problems };
 }
 
 /** The outlines of the warning areas, read through the two integrations' response-only actions. */

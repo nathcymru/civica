@@ -76,20 +76,15 @@ export class CivicaWeatherWarningsCard extends CivicaCard<WarningsConfig> {
 
   draw() {
     const c = this.config; const h = this._hass!;
-    const { alerts, metFailed, nrwFailed, stale } = unifyWarnings(h, c);
+    const { alerts, metFailed, nrwFailed } = unifyWarnings(h, c);
     this.areas.connect(h, alerts);
     if (!alerts.some((a) => a.key === this.pick)) this.pick = alerts[0]?.key ?? '';
     const chosen = alerts.find((a) => a.key === this.pick);
-    const notes = [
-      ...(metFailed ? ['Met Office warnings could not be checked. Look at the Met Office website for the latest warnings.'] : []),
-      ...(nrwFailed ? ['Flood warnings could not be checked. Look at the Natural Resources Wales website for the latest flood warnings.'] : []),
-      ...stale.map((x) => `${x} and may be out of date.`),
-    ].map((t) => `<p class="note">${esc(t)}</p>`).join('');
-    const title = `<h2 class="title">${esc(c.title ?? 'Warnings')} (${alerts.length})</h2>`;
-    if (!alerts.length) { this.paint(`<div class="body">${title}<p class="none">None</p>${notes}</div>`, STYLES); return; }
+    const title = `<h2 class="title">${esc(c.title ?? 'Warnings')}${!alerts.length && (metFailed || nrwFailed) ? '' : ` (${alerts.length})`}</h2>`;
+    if (!alerts.length) { this.paint(`<div class="body">${title}<p class="none">${metFailed || nrwFailed ? 'Not available' : 'None'}</p></div>`, STYLES); return; }
     this.paint(`<div class="body wrap">${title}<div class="split">
       <ul class="master" aria-label="Warnings">${alerts.map((a) => `<li>${bannerHtml(a, undefined, { pressed: a.key === this.pick })}</li>`).join('')}</ul>
-      <article class="detail" aria-live="polite">${chosen ? this.detail(chosen, h) : ''}</article></div>${notes}</div>`, STYLES);
+      <article class="detail" aria-live="polite">${chosen ? this.detail(chosen, h) : ''}</article></div></div>`, STYLES);
     this.root.querySelectorAll<HTMLButtonElement>('button.alert').forEach((b) => b.addEventListener('click', () => {
       this.pick = b.dataset.key ?? '';
       const url = new URL(location.href); url.searchParams.set('alert', this.pick); history.replaceState(null, '', url);

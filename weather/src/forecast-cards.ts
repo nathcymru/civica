@@ -4,7 +4,7 @@ import {
   AirQualityFeed, CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, MET_OFFICE_MARK, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
-import { CivicaWeatherAlertsCard } from './alerts-card.ts';
+import { CivicaWeatherAlertsCard, PROBLEM_STYLES, problemsHtml } from './alerts-card.ts';
 import { unifyWarnings } from './warnings.ts';
 import { CivicaSunMoonCard } from './sun-moon-card.ts';
 
@@ -365,7 +365,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
     if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours.slice(0, c.hours ?? 24), dayItem, want, unit, h));
     if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis));
-    this.paint(`${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES, `--ground:${back.colour}`);
+    this.paint(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES + PROBLEM_STYLES, `--ground:${back.colour}`);
     this.bind();
   }
 
@@ -400,7 +400,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     } else {
       grid = '<div class="a-hourly" data-slot="map"></div>';
     }
-    this.paint(`${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ''}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES, `--ground:${back.colour}`);
+    this.paint(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ''}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES + PROBLEM_STYLES, `--ground:${back.colour}`);
     this.mount(h, s);
     this.bind();
     void steps; void unit;

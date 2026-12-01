@@ -1,6 +1,6 @@
 // Met Office weather warnings and Natural Resources Wales flood warnings in one list of headline banners.
 import { CivicaCard, Variant, WARNING_COLOURS, esc, floodIcon, icon } from './shared.ts';
-import { LEVEL_ICON, Level, UnifiedAlert, unifyWarnings } from './warnings.ts';
+import { LEVEL_ICON, Level, Problem, UnifiedAlert, unifyWarnings } from './warnings.ts';
 
 interface AlertsConfig {
   type: string; title?: string; variant?: Variant; bare?: boolean;
@@ -9,6 +9,16 @@ interface AlertsConfig {
   /** The dashboard path of the Warnings view; each banner opens it with that warning chosen. */
   warnings_path?: string;
 }
+/** The error banner shown above all other page content when a warnings source cannot be checked. */
+export const PROBLEM_STYLES = `.problem { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; margin: 0; background: var(--civica-danger-fill, #ca3535); color: var(--civica-on-danger, #ffffff); border-bottom: 4px solid #ffffff; }
+.problem p { margin: 0; font-size: var(--civica-font-size-body, 19px); line-height: 1.3; overflow-wrap: anywhere; }
+.problem .problem-title { font-weight: 700; }
+.problem a { color: inherit; font-weight: 700; }`;
+export function problemsHtml(problems: Problem[]): string {
+  if (!problems.length) return '';
+  return `<div class="problem" role="alert">${problems.map((p) => `<p class="problem-title">${esc(p.title)}</p><p>${esc(p.detail)}</p>`).join('')}<p><a href="/config/repairs">Open Repairs</a></p></div>`;
+}
+
 export const DEFAULT_WARNINGS_PATH = '/dashboard-weather/weather-warnings';
 
 /** The look shared by every banner, on the Daily forecast page and in the Warnings view. */
@@ -41,10 +51,6 @@ export function bannerHtml(a: UnifiedAlert, href?: string, pick?: { pressed: boo
   return href ? `<a class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ''}" href="${esc(href)}" data-key="${esc(a.key)}">${ic}${body}</a>` : `<section class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ''}">${ic}${body}</section>`;
 }
 
-function noteHtml(text: string): string {
-  return `<section class="alert alert--neutral" role="note"><span class="alert-icon">${icon('information-outline', 28)}</span><div class="alert-body"><p>${esc(text)}</p></div></section>`;
-}
-
 export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
   protected defaultVariant: Variant = 'civica';
   static getStubConfig() { return { type: 'custom:civica-weather-alerts-card' }; }
@@ -57,17 +63,13 @@ export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
   getCardSize() { return 3; }
   draw() {
     const c = this.config; const h = this._hass!;
-    const { alerts, metFailed, nrwFailed, stale } = unifyWarnings(h, c);
+    const { alerts, metFailed, nrwFailed, problems } = unifyWarnings(h, c);
     const path = c.warnings_path ?? DEFAULT_WARNINGS_PATH;
-    const notes = [
-      ...(metFailed ? ['Met Office warnings could not be checked. Look at the Met Office website for the latest warnings.'] : []),
-      ...(nrwFailed ? ['Flood warnings could not be checked. Look at the Natural Resources Wales website for the latest flood warnings.'] : []),
-      ...stale.map((x) => `${x} and may be out of date.`),
-    ];
+    const unchecked = alerts.length === 0 && (metFailed || nrwFailed);
     const list = alerts.length
       ? `<ul class="list">${alerts.map((a) => `<li>${bannerHtml(a, `${path}?alert=${encodeURIComponent(a.key)}`)}</li>`).join('')}</ul>`
-      : '<p class="none">None</p>';
-    this.paint(`<div class="body"><div class="group"><h3>${esc(c.title ?? 'Warnings')} (${alerts.length})</h3>${list}${notes.map(noteHtml).join('')}</div></div>`, STYLES);
+      : `<p class="none">${unchecked ? 'Not available' : 'None'}</p>`;
+    this.paint(`${c.bare ? '' : problemsHtml(problems)}<div class="body"><div class="group"><h3>${esc(c.title ?? 'Warnings')}${unchecked ? '' : ` (${alerts.length})`}</h3>${list}</div></div>`, STYLES + PROBLEM_STYLES);
     // A banner opens the Warnings view inside the dashboard rather than reloading the page.
     this.root.querySelectorAll<HTMLAnchorElement>('a.alert').forEach((a) => a.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
