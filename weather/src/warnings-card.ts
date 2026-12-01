@@ -1,6 +1,6 @@
 // The Warnings view: every warning in force or due on the left, the one you choose in full on the right.
 import { CivicaCard, Variant, esc, floodIcon, fmtDateTime, icon } from './shared.ts';
-import { bannerHtml } from './alerts-card.ts';
+import { BANNER_STYLES, bannerHtml } from './alerts-card.ts';
 import { AreasFeed, IMPACTS, LEVEL_ICON, LIKELIHOODS, NRW_URL, UnifiedAlert, asList, mapSvg, matrixHtml, unifyWarnings } from './warnings.ts';
 
 interface WarningsConfig {
@@ -23,16 +23,8 @@ const STYLES = `
 .none { margin: 0; font-size: var(--civica-font-size-body, 19px); }
 .master { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 button.alert { font: inherit; text-align: left; cursor: pointer; width: 100%; padding: 0; }
-.alert { --tone: var(--info-color); display: grid; grid-template-columns: auto minmax(0, 1fr); background: var(--panel); color: var(--fg); border: 1px solid var(--tone); border-left-width: 1px; }
-.alert[aria-pressed="true"] { background: var(--panel-strong); box-shadow: inset 0 0 0 3px var(--tone); }
-.alert-icon { display: flex; align-items: center; justify-content: center; padding: 8px 10px; background: var(--tone); color: var(--on-tone); }
-.alert-icon--plain { background: rgba(13, 13, 12, 0.5); }
-.alert-body { padding: 8px 12px; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
-.alert-title { margin: 0; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.alert-title .what { font-weight: 400; }
-.alert-body p { margin: 0; overflow-wrap: anywhere; }
-.flood-icon { display: block; max-width: none; }
-.alert--yellow { --tone: #ffe923; --on-tone: #0d0d0c; } .alert--amber { --tone: #ff9900; --on-tone: #0d0d0c; } .alert--red { --tone: #ca0a37; --on-tone: #ffffff; }
+${BANNER_STYLES}
+.alert[aria-pressed="true"] { outline: 3px solid #ffffff; outline-offset: 2px; }
 .detail { background: var(--panel); display: flex; flex-direction: column; gap: 16px; padding: 16px; min-width: 0; }
 .detail h3, .detail h4, .detail p, .detail ul { margin: 0; }
 .badge { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 4px 12px 4px 8px; font-weight: 700; background: var(--tone); color: var(--on-tone); }
@@ -63,7 +55,6 @@ button.alert { font: inherit; text-align: left; cursor: pointer; width: 100%; pa
 .foot { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
 .foot p { margin: 0; }
 .note { margin: 0; }
-ha-card[data-variant="civica"] .alert { background: var(--card-background-color); color: var(--primary-text-color); }
 ha-card[data-variant="civica"] .detail { background: var(--card-background-color); }
 `;
 
