@@ -168,7 +168,7 @@ function fromSeries(r: any, unit: string | undefined): any {
   };
 }
 
-const HEADER_VARS: Array<[string, string]> = [['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c'], ['--app-header-border-bottom', '4px solid #0d0d0c']];
+const HEADER_VARS: Array<[string, string]> = [['--civica-header-logo-display', 'block'], ['--civica-header-logo', `url("${MET_OFFICE_LOGO}")`], ['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c'], ['--app-header-border-bottom', '4px solid #0d0d0c']];
 type View = 'daily' | 'detailed' | 'map' | 'long' | 'video';
 type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
 const FILTERS: Array<{ key: Filter; label: string }> = [
@@ -319,7 +319,8 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const allHours = fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk);
     const dayHours = (this.pageMode ? allHours : allHours.slice(0, c.hours ?? 24));
     const dayVis = (fineRows.length ? fineRows : steps).filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
-    const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
+    const inHeader = this.pageMode && Boolean(this.headerHost);
+    const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top">${inHeader ? '' : `<img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">`}${c.title ? `<h2>${inHeader ? '<span class="vh">Met Office </span>' : ''}${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
     // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
     const sunDown = h.states['sun.sun']?.state === 'below_horizon';
     const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);

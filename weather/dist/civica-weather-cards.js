@@ -533,7 +533,7 @@ function fromSeries(r, unit) {
     metoffice_weather_code: num(r.significantWeatherCode)
   };
 }
-var HEADER_VARS = [["--app-header-background-color", "#0d0d0c"], ["--app-header-text-color", "#ffffff"], ["--app-header-selection-bar-color", "#c4e90c"], ["--app-header-border-bottom", "4px solid #0d0d0c"]];
+var HEADER_VARS = [["--civica-header-logo-display", "block"], ["--civica-header-logo", `url("${MET_OFFICE_LOGO}")`], ["--app-header-background-color", "#0d0d0c"], ["--app-header-text-color", "#ffffff"], ["--app-header-selection-bar-color", "#c4e90c"], ["--app-header-border-bottom", "4px solid #0d0d0c"]];
 var FILTERS = [
   { key: "wind", label: "Wind" },
   { key: "temperature", label: "Temperature" },
@@ -727,7 +727,8 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     const allHours = fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk);
     const dayHours = this.pageMode ? allHours : allHours.slice(0, c.hours ?? 24);
     const dayVis = (fineRows.length ? fineRows : steps).filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x) => x !== null);
-    const logo = c.show_logo ?? this.presetLogo ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ""}</div>` : c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : "";
+    const inHeader = this.pageMode && Boolean(this.headerHost);
+    const logo = c.show_logo ?? this.presetLogo ? `<div class="top">${inHeader ? "" : `<img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">`}${c.title ? `<h2>${inHeader ? '<span class="vh">Met Office </span>' : ""}${esc(c.title)}</h2>` : ""}</div>` : c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : "";
     const sunDown = h.states["sun.sun"]?.state === "below_horizon";
     const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);
     const back = backdrop(bgCode ?? void 0, this.selected === 0 && sunDown);
