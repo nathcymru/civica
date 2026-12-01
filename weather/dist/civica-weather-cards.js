@@ -564,8 +564,8 @@ function daylightHours(day, lat) {
 }
 function derivedCode(o, daylight) {
   if (!o.rain && !o.sun) return void 0;
-  if (o.rain && o.rain.mid >= 5) return 15;
-  if (o.rain && o.rain.mid >= 1) return 12;
+  if (o.rain && o.rain.mid >= 8) return 15;
+  if (o.rain && o.rain.mid >= 2) return 12;
   if (!o.sun || daylight <= 0) return 7;
   const share = o.sun.mid / daylight;
   return share >= 0.6 ? 1 : share >= 0.25 ? 3 : 7;
