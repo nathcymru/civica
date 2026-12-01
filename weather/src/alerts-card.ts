@@ -1,0 +1,154 @@
+// Met Office weather warnings and Natural Resources Wales flood warnings, shown as icon-led alerts.
+import { CivicaCard, Variant, WARNING_COLOURS, esc, fmtDateTime, fmtTime, icon, isUnavailable } from './shared.ts';
+
+type Level = 'red' | 'amber' | 'yellow';
+interface AlertsConfig {
+  type: string; title?: string; variant?: Variant;
+  metoffice_entity?: string; metoffice_status?: string; nrw_entity?: string; nrw_status?: string;
+  show_metoffice?: boolean; show_nrw?: boolean;
+}
+const D = {
+  metoffice_entity: 'sensor.metoffice_direct_warning_level',
+  metoffice_status: 'sensor.metoffice_direct_warnings_api_status',
+  nrw_entity: 'sensor.nrw_flood_direct_warnings',
+  nrw_status: 'sensor.nrw_flood_direct_api_status',
+};
+const ORDER: Record<Level, number> = { red: 0, amber: 1, yellow: 2 };
+// One icon per level, so the level is clear without colour: octagon for red, triangle for amber, circle for yellow.
+const LEVEL_ICON: Record<Level, string> = { red: 'alert-octagon', amber: 'alert', yellow: 'alert-circle-outline' };
+const LEVEL_WORD: Record<Level, string> = { red: 'Red', amber: 'Amber', yellow: 'Yellow' };
+// The NRW severity codes, mapped one to one onto the same three published levels.
+const NRW_LEVEL: Record<number, Level> = { 1: 'red', 2: 'amber', 3: 'yellow' };
+
+const HAZARD_ICONS: Array<[RegExp, string]> = [
+  [/wind/i, 'weather-windy'], [/thunder|lightning/i, 'weather-lightning'], [/snow|ice/i, 'weather-snowy-heavy'], [/fog/i, 'weather-fog'],
+  [/rain/i, 'weather-pouring'], [/heat/i, 'thermometer'], [/flood/i, 'waves'],
+];
+const hazardIcon = (types: unknown): string => {
+  const text = Array.isArray(types) ? types.join(' ') : String(types ?? '');
+  return HAZARD_ICONS.find(([re]) => re.test(text))?.[1] ?? '';
+};
+
+const STYLES = `
+.group { display: flex; flex-direction: column; gap: 10px; }
+.group > h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+.alert { --tone: var(--info-color); display: grid; grid-template-columns: auto minmax(0, 1fr); background: color-mix(in srgb, var(--tone) 12%, var(--card-background-color)); color: var(--primary-text-color); border: 1px solid var(--tone); }
+.alert--neutral { --tone: var(--secondary-text-color); }
+.alert-icon { display: flex; align-items: flex-start; justify-content: center; padding: 12px; background: var(--tone); color: var(--on-tone, var(--card-background-color)); }
+.alert-body { padding: 12px 15px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.alert-title { margin: 0; font-size: var(--civica-font-size-body, 19px); font-weight: 700; line-height: 1.3; }
+.alert-body p { margin: 0; overflow-wrap: anywhere; }
+.alert-body details { margin: 0; }
+.alert-body summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; }
+.alert-body .full { white-space: pre-line; margin: 0 0 8px; }
+.hazard { display: inline-flex; align-items: center; gap: 6px; }
+${(Object.keys(WARNING_COLOURS) as Level[]).map((l) => `.alert--${l} { --tone: ${WARNING_COLOURS[l].fill}; --on-tone: ${WARNING_COLOURS[l].on}; }`).join('\n')}
+ha-card[data-variant="met-office"] .alert { background: color-mix(in srgb, var(--tone) 12%, #ffffff); color: #0d0d0c; }
+ha-card[data-variant="met-office"] .alert--neutral { --tone: #4a4a4a; --on-tone: #ffffff; }
+ha-card[data-variant="met-office"] .alert:not(.alert--neutral):not(.alert--red):not(.alert--amber):not(.alert--yellow) { --tone: #0f79be; --on-tone: #ffffff; }
+.alert--neutral { --on-tone: var(--card-background-color); }
+`;
+
+interface Shown { level?: Level; title: string; lines: string[]; full?: string; hazard?: string; neutral?: boolean }
+
+function alertHtml(a: Shown): string {
+  const tone = a.level ? `alert--${a.level}` : a.neutral ? 'alert--neutral' : '';
+  const ic = a.level ? LEVEL_ICON[a.level] : a.neutral ? 'alert-circle-outline' : 'information-outline';
+  return `<section class="alert ${tone}" role="group" aria-label="${esc(a.title)}">
+    <span class="alert-icon">${icon(ic, 28)}</span>
+    <div class="alert-body">
+      <h4 class="alert-title">${a.hazard ? `<span class="hazard">${icon(a.hazard, 20)}</span> ` : ''}${esc(a.title)}</h4>
+      ${a.lines.map((l) => `<p>${esc(l)}</p>`).join('')}
+      ${a.full ? `<details><summary>Read the full message</summary><p class="full">${esc(a.full)}</p></details>` : ''}
+    </div>
+  </section>`;
+}
+
+function staleNote(entity: any, h: any): string | null {
+  const fetched = Date.parse(entity?.attributes?.fetched_at ?? '');
+  const limit = Number(entity?.attributes?.stale_after_seconds);
+  if (!Number.isFinite(fetched) || !Number.isFinite(limit)) return null;
+  return Date.now() - fetched > limit * 1000 ? `This information was last received at ${fmtTime(new Date(fetched), h)} and may be out of date.` : null;
+}
+
+export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
+  static getStubConfig() { return { type: 'custom:civica-weather-alerts-card' }; }
+  validate(c: Partial<AlertsConfig>) {
+    for (const k of ['metoffice_entity', 'metoffice_status', 'nrw_entity', 'nrw_status'] as const) {
+      if (c[k] !== undefined && !/^sensor\.[a-z0-9_]+$/.test(c[k]!)) throw new Error(`"${k}" must be a sensor entity ID`);
+    }
+  }
+  getCardSize() { return 4; }
+  draw() {
+    const c = this.config;
+    const parts: string[] = [];
+    if (c.show_metoffice !== false) parts.push(this.metOffice());
+    if (c.show_nrw !== false) parts.push(this.nrw());
+    this.paint(`<div class="body"><div class="head"><h2 class="title">${esc(c.title ?? 'Weather and flood warnings')}</h2></div>${parts.join('')}</div>`, STYLES);
+  }
+
+  private metOffice(): string {
+    const h = this._hass!; const c = this.config;
+    const s = h.states[c.metoffice_entity ?? D.metoffice_entity];
+    const status = h.states[c.metoffice_status ?? D.metoffice_status];
+    const heading = '<h3>Met Office weather warnings</h3>';
+    // A failed or missing feed is never shown as an all-clear.
+    if (isUnavailable(s) || (status && status.state !== 'available' && !Array.isArray(s?.attributes?.warnings))) {
+      return `<div class="group">${heading}${alertHtml({ title: 'Warning information is not available', lines: ['The current Met Office warnings could not be checked. Look at the Met Office website for the latest warnings.'], neutral: true })}</div>`;
+    }
+    const now = Date.now();
+    const list = (Array.isArray(s.attributes.warnings) ? s.attributes.warnings : [])
+      .filter((w: any) => ORDER[w.level as Level] !== undefined && Date.parse(w.valid_to) > now)
+      .sort((a: any, b: any) => ORDER[a.level as Level] - ORDER[b.level as Level] || Date.parse(a.valid_from) - Date.parse(b.valid_from));
+    const stale = staleNote(s, h);
+    const cards = list.length
+      ? list.map((w: any) => {
+        const level = w.level as Level; const types = Array.isArray(w.weather_types) ? w.weather_types.join(', ') : '';
+        const upcoming = Date.parse(w.valid_from) > now;
+        const lines = [
+          ...(w.headline && !/warning of/i.test(String(w.headline)) ? [String(w.headline)] : []),
+          `${upcoming ? 'Starts' : 'In force from'} ${fmtDateTime(w.valid_from, h)} until ${fmtDateTime(w.valid_to, h)}.`,
+          ...(Array.isArray(w.areas) && w.areas.length ? [`Areas: ${w.areas.join(', ')}.`] : []),
+        ];
+        const full = [w.what_to_expect, w.what_to_do].filter(Boolean).join('\n\n');
+        return alertHtml({ level, title: `${LEVEL_WORD[level]} warning${types ? ` of ${types.toLowerCase()}` : ''}${upcoming ? ' (upcoming)' : ''}`, lines, full: full || undefined, hazard: hazardIcon(w.weather_types) });
+      }).join('')
+      : alertHtml({ title: 'No Met Office warnings for your area', lines: [`Nothing was in force or due when this was last checked${s.attributes.fetched_at ? ` at ${fmtTime(s.attributes.fetched_at, h)}` : ''}.`] });
+    return `<div class="group">${heading}${cards}${stale ? alertHtml({ title: 'Information may be out of date', lines: [stale], neutral: true }) : ''}</div>`;
+  }
+
+  private nrw(): string {
+    const h = this._hass!; const c = this.config;
+    const s = h.states[c.nrw_entity ?? D.nrw_entity];
+    const status = h.states[c.nrw_status ?? D.nrw_status];
+    const heading = '<h3>Natural Resources Wales flood warnings</h3>';
+    if (isUnavailable(s) || s.attributes.warnings === null || s.attributes.warnings === undefined || (status && status.state !== 'available' && !Array.isArray(s.attributes.warnings))) {
+      return `<div class="group">${heading}${alertHtml({ title: 'Flood warning information is not available', lines: ['Flood warnings could not be checked. Look at the Natural Resources Wales website for the latest warnings.'], neutral: true })}</div>`;
+    }
+    const welsh = (h.locale?.language ?? h.language ?? '').startsWith('cy');
+    const rows: any[] = Array.isArray(s.attributes.warnings) ? s.attributes.warnings : [];
+    const cleared: any[] = Array.isArray(s.attributes.cleared_warnings) ? s.attributes.cleared_warnings : [];
+    const stale = staleNote(s, h);
+    const scopeKnown = s.attributes.scope?.coverage_status;
+    const cards = rows.length
+      ? [...rows].sort((a, b) => a.severity_code - b.severity_code).map((r) => {
+        const level = NRW_LEVEL[r.severity_code];
+        const raised = r.raised ? `Issued ${fmtDateTime(r.raised, h)}.` : '';
+        return alertHtml({
+          level, title: `${r.severity ? String(r.severity).replace(/^./, (m: string) => m.toUpperCase()) : 'Flood warning'}: ${r.area_name ?? 'Area not named'}`,
+          lines: [...(r.region ? [`Region: ${r.region}.`] : []), ...(r.tidal ? ['This is a tidal flood warning.'] : []), ...(raised ? [raised] : [])],
+          full: (welsh && r.message_welsh) || r.message_english || undefined, hazard: r.tidal ? 'waves' : 'home-flood',
+        });
+      }).join('')
+      : alertHtml({
+        title: 'No flood warnings in force',
+        lines: scopeKnown === 'no_matching_areas'
+          ? ['No flood warning or alert area covers your home right now. This does not show that flooding is unlikely.']
+          : ['No flood warnings or alerts were in force for your area when this was last checked.'],
+      });
+    const lifted = cleared.length
+      ? `<details><summary>Warnings lifted recently (${cleared.length})</summary>${cleared.map((r) => alertHtml({ neutral: true, title: `${r.area_name ?? 'Area not named'}: no longer in force`, lines: [r.severity_changed ? `Lifted ${fmtDateTime(r.severity_changed, h)}.` : ''].filter(Boolean) })).join('')}</details>`
+      : '';
+    return `<div class="group">${heading}${cards}${lifted}${stale ? alertHtml({ title: 'Information may be out of date', lines: [stale], neutral: true }) : ''}</div>`;
+  }
+}
