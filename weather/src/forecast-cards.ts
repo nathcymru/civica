@@ -15,11 +15,12 @@ interface ForecastConfig {
 
 const STYLES = `
 ha-card { container-type: inline-size; }
-.top { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: rgba(13, 13, 12, 0.85); padding: 12px 15px; }
+.top { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: #0d0d0c; padding: 12px 15px; }
 .top .logo { height: 24px; max-width: 100%; }
 .top h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
 .page { display: flex; flex-direction: column; gap: 4px; padding: 0; }
 .pad { padding: 16px 15px; display: flex; flex-direction: column; gap: 12px; }
+.hero { background-size: cover; background-position: center top; background-repeat: no-repeat; min-height: 260px; }
 .caps { margin: 0 0 -2px; font-size: 16px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.25; }
 .now-temp { font-size: 56px; font-weight: 700; line-height: 1.05; margin: 0; }
 .now-cond { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; }
@@ -89,6 +90,21 @@ const uvBand = (n: number) => UV_BANDS.find((b) => n <= b.max)!;
 // Visibility words as the Met Office writes them.
 const visWord = (km: number) => (km < 1 ? 'Very poor' : km < 4 ? 'Poor' : km < 10 ? 'Moderate' : km < 20 ? 'Good' : km < 40 ? 'Very good' : 'Excellent');
 
+// Met Office page backgrounds, measured from the published page: colour by day or night and weather type.
+// Day codes 1, 3, 5, 6 and 10 sit on the day blue and 7, 8, 12, 15 and 24 on cloud grey, as the page serves them.
+// Other day codes use cloud grey; night always uses the night blue.
+const BG = { day: '#147bbe', night: '#365e79', cloud: '#575757' } as const;
+const DAY_BLUE_CODES = new Set([1, 3, 5, 6, 10]);
+// Weather codes that have a hero image on the Met Office site, by time of day.
+const HERO_DAY = new Set([1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 17, 18, 20, 21, 23, 24, 26, 27, 29, 30]);
+const HERO_NIGHT = new Set([0, 2, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15, 16, 18, 19, 21, 22, 24, 25, 27, 28, 30]);
+function backdrop(code: number | undefined, night: boolean): { colour: string; hero: string } {
+  const colour = night ? BG.night : code !== undefined && DAY_BLUE_CODES.has(code) ? BG.day : BG.cloud;
+  const has = code !== undefined && (night ? HERO_NIGHT : HERO_DAY).has(code);
+  const hero = has ? `https://weather.metoffice.gov.uk/forecast/static/animations/forecasts/${night ? 'night' : 'day'}/${code}/landscape.avif` : '';
+  return { colour, hero };
+}
+
 const deg = (v: unknown) => { const n = num(v); return n === null ? '–' : `${Math.round(n)}°`; };
 const pct = (v: unknown) => { const n = num(v); return n === null ? '–' : `${Math.round(n)}%`; };
 const windArrow = (bearing: unknown) => {
@@ -131,17 +147,21 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const dk = dayItem ? dayKey(dayItem.datetime, h) : '';
     const dayHours = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk).slice(0, c.hours ?? 24) : hourlyAll.slice(0, c.hours ?? 24);
     const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
+    // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
+    const sunDown = h.states['sun.sun']?.state === 'below_horizon';
+    const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);
+    const back = backdrop(bgCode ?? undefined, this.selected === 0 && sunDown);
     const parts: string[] = [];
-    if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit));
+    if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back));
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
     if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours, dayItem, want, unit, h));
     if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s));
     const fetched = s.attributes.fetched_at ?? s.last_updated;
-    this.paint(`${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES);
+    this.paint(`${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES, `--ground:${back.colour}`);
     this.bind();
   }
 
-  private nowHtml(s: any, next: any, want: WindUnit, unit: string | undefined): string {
+  private nowHtml(s: any, next: any, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }): string {
     // The first hourly step is the forecast for the next hour; fall back to the current reading.
     const f = next ?? {};
     const a = s.attributes;
@@ -149,7 +169,8 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const sym = symbolFor(code, f.condition ?? s.state);
     const gust = f.wind_gust_speed ?? a.wind_gust_speed; const bearing = f.wind_bearing ?? a.wind_bearing; const rain = f.precipitation_probability ?? a.precipitation_probability;
     const from = windFrom(bearing);
-    return `<section class="pad" aria-labelledby="h-now">
+    const heroStyle = back.hero ? ` style="background-image:linear-gradient(to bottom, rgba(0,0,0,0) 80%, ${back.colour}), url('${back.hero}')"` : '';
+    return `<section class="pad hero" aria-labelledby="h-now"${heroStyle}>
       <h3 class="caps" id="h-now">Next hour</h3>
       <div class="now-row">${symbolImg(sym.code, sym.name, 64)}<p class="now-temp"><span class="vh">Temperature </span>${esc(`${num(f.temperature ?? a.temperature) === null ? '–' : Math.round(num(f.temperature ?? a.temperature)!)}°C`)}</p></div>
       <p class="now-cond">${esc(sym.name)}</p>

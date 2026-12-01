@@ -35,9 +35,10 @@ const STYLES = `
 .alert-body .full { white-space: pre-line; margin: 0 0 8px; }
 .hazard { display: inline-flex; align-items: center; gap: 6px; }
 ${(Object.keys(WARNING_COLOURS) as Level[]).map((l) => `.alert--${l} { --tone: ${WARNING_COLOURS[l].fill}; --on-tone: ${WARNING_COLOURS[l].on}; }`).join('\n')}
-ha-card[data-variant="met-office"] .alert { background: color-mix(in srgb, var(--tone) 12%, #ffffff); color: #0d0d0c; }
-ha-card[data-variant="met-office"] .alert--neutral { --tone: #4a4a4a; --on-tone: #ffffff; }
-ha-card[data-variant="met-office"] .alert:not(.alert--neutral):not(.alert--red):not(.alert--amber):not(.alert--yellow) { --tone: #0f79be; --on-tone: #ffffff; }
+ha-card[data-variant="met-office"] .alert { background: var(--panel); color: #ffffff; border: 1px solid var(--tone); }
+ha-card[data-variant="met-office"] .alert--neutral { --tone: rgba(13, 13, 12, 0.5); --on-tone: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+ha-card[data-variant="met-office"] .alert:not(.alert--neutral):not(.alert--red):not(.alert--amber):not(.alert--yellow) { --tone: rgba(13, 13, 12, 0.5); --on-tone: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+ha-card[data-variant="met-office"] .alert-body a, ha-card[data-variant="met-office"] .alert-body summary { color: #ffffff; }
 .alert--neutral { --on-tone: var(--card-background-color); }
 `;
 

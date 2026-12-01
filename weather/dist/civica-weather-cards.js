@@ -245,8 +245,8 @@ var CivicaCard = class extends HTMLElement {
       this.draw();
     });
   }
-  paint(inner, extraStyles = "") {
-    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}">${inner}</ha-card>`;
+  paint(inner, extraStyles = "", cardStyle = "") {
+    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${cardStyle ? ` style="${cardStyle}"` : ""}>${inner}</ha-card>`;
   }
 };
 var ForecastFeed = class {
@@ -289,11 +289,12 @@ var DEFAULT_ENTITY = "weather.metoffice_direct";
 var ALL = ["now", "days", "hourly", "details"];
 var STYLES = `
 ha-card { container-type: inline-size; }
-.top { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: rgba(13, 13, 12, 0.85); padding: 12px 15px; }
+.top { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: #0d0d0c; padding: 12px 15px; }
 .top .logo { height: 24px; max-width: 100%; }
 .top h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
 .page { display: flex; flex-direction: column; gap: 4px; padding: 0; }
 .pad { padding: 16px 15px; display: flex; flex-direction: column; gap: 12px; }
+.hero { background-size: cover; background-position: center top; background-repeat: no-repeat; min-height: 260px; }
 .caps { margin: 0 0 -2px; font-size: 16px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.25; }
 .now-temp { font-size: 56px; font-weight: 700; line-height: 1.05; margin: 0; }
 .now-cond { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; }
@@ -360,6 +361,16 @@ var UV_BANDS = [
 ];
 var uvBand = (n) => UV_BANDS.find((b) => n <= b.max);
 var visWord = (km) => km < 1 ? "Very poor" : km < 4 ? "Poor" : km < 10 ? "Moderate" : km < 20 ? "Good" : km < 40 ? "Very good" : "Excellent";
+var BG = { day: "#147bbe", night: "#365e79", cloud: "#575757" };
+var DAY_BLUE_CODES = /* @__PURE__ */ new Set([1, 3, 5, 6, 10]);
+var HERO_DAY = /* @__PURE__ */ new Set([1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 17, 18, 20, 21, 23, 24, 26, 27, 29, 30]);
+var HERO_NIGHT = /* @__PURE__ */ new Set([0, 2, 4, 5, 6, 7, 8, 9, 11, 12, 13, 15, 16, 18, 19, 21, 22, 24, 25, 27, 28, 30]);
+function backdrop(code, night) {
+  const colour = night ? BG.night : code !== void 0 && DAY_BLUE_CODES.has(code) ? BG.day : BG.cloud;
+  const has = code !== void 0 && (night ? HERO_NIGHT : HERO_DAY).has(code);
+  const hero = has ? `https://weather.metoffice.gov.uk/forecast/static/animations/forecasts/${night ? "night" : "day"}/${code}/landscape.avif` : "";
+  return { colour, hero };
+}
 var deg = (v) => {
   const n = num(v);
   return n === null ? "\u2013" : `${Math.round(n)}\xB0`;
@@ -424,16 +435,19 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     const dk = dayItem ? dayKey(dayItem.datetime, h) : "";
     const dayHours = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk).slice(0, c.hours ?? 24) : hourlyAll.slice(0, c.hours ?? 24);
     const logo = c.show_logo ?? this.presetLogo ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ""}</div>` : c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : "";
+    const sunDown = h.states["sun.sun"]?.state === "below_horizon";
+    const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);
+    const back = backdrop(bgCode ?? void 0, this.selected === 0 && sunDown);
     const parts = [];
-    if (sections.includes("now")) parts.push(this.nowHtml(s, hourlyAll[0], want, unit));
+    if (sections.includes("now")) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back));
     if (sections.includes("days")) parts.push(this.daysHtml(days, h));
     if (sections.includes("hourly")) parts.push(this.hourlyHtml(dayHours, dayItem, want, unit, h));
     if (sections.includes("details")) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s));
     const fetched = s.attributes.fetched_at ?? s.last_updated;
-    this.paint(`${logo}<div class="page">${parts.join("")}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES);
+    this.paint(`${logo}<div class="page">${parts.join("")}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES, `--ground:${back.colour}`);
     this.bind();
   }
-  nowHtml(s, next, want, unit) {
+  nowHtml(s, next, want, unit, back) {
     const f = next ?? {};
     const a = s.attributes;
     const code = f.metoffice_weather_code ?? a.metoffice_weather_code;
@@ -442,7 +456,8 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     const bearing = f.wind_bearing ?? a.wind_bearing;
     const rain = f.precipitation_probability ?? a.precipitation_probability;
     const from = windFrom(bearing);
-    return `<section class="pad" aria-labelledby="h-now">
+    const heroStyle = back.hero ? ` style="background-image:linear-gradient(to bottom, rgba(0,0,0,0) 80%, ${back.colour}), url('${back.hero}')"` : "";
+    return `<section class="pad hero" aria-labelledby="h-now"${heroStyle}>
       <h3 class="caps" id="h-now">Next hour</h3>
       <div class="now-row">${symbolImg(sym.code, sym.name, 64)}<p class="now-temp"><span class="vh">Temperature </span>${esc(`${num(f.temperature ?? a.temperature) === null ? "\u2013" : Math.round(num(f.temperature ?? a.temperature))}\xB0C`)}</p></div>
       <p class="now-cond">${esc(sym.name)}</p>
@@ -599,9 +614,10 @@ var STYLES2 = `
 .alert-body .full { white-space: pre-line; margin: 0 0 8px; }
 .hazard { display: inline-flex; align-items: center; gap: 6px; }
 ${Object.keys(WARNING_COLOURS).map((l) => `.alert--${l} { --tone: ${WARNING_COLOURS[l].fill}; --on-tone: ${WARNING_COLOURS[l].on}; }`).join("\n")}
-ha-card[data-variant="met-office"] .alert { background: color-mix(in srgb, var(--tone) 12%, #ffffff); color: #0d0d0c; }
-ha-card[data-variant="met-office"] .alert--neutral { --tone: #4a4a4a; --on-tone: #ffffff; }
-ha-card[data-variant="met-office"] .alert:not(.alert--neutral):not(.alert--red):not(.alert--amber):not(.alert--yellow) { --tone: #0f79be; --on-tone: #ffffff; }
+ha-card[data-variant="met-office"] .alert { background: var(--panel); color: #ffffff; border: 1px solid var(--tone); }
+ha-card[data-variant="met-office"] .alert--neutral { --tone: rgba(13, 13, 12, 0.5); --on-tone: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+ha-card[data-variant="met-office"] .alert:not(.alert--neutral):not(.alert--red):not(.alert--amber):not(.alert--yellow) { --tone: rgba(13, 13, 12, 0.5); --on-tone: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+ha-card[data-variant="met-office"] .alert-body a, ha-card[data-variant="met-office"] .alert-body summary { color: #ffffff; }
 .alert--neutral { --on-tone: var(--card-background-color); }
 `;
 function alertHtml(a) {

@@ -219,8 +219,8 @@ export abstract class CivicaCard<C extends { type: string; variant?: Variant }> 
     if (!this.config || !this._hass || this.raf) return;
     this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); });
   }
-  protected paint(inner: string, extraStyles = ''): void {
-    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}">${inner}</ha-card>`;
+  protected paint(inner: string, extraStyles = '', cardStyle = ''): void {
+    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${cardStyle ? ` style="${cardStyle}"` : ''}>${inner}</ha-card>`;
   }
 }
 
