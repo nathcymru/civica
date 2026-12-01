@@ -747,7 +747,7 @@ var CivicaSunMoonCard = class extends CivicaCard {
       const up = sun.state === "above_horizon";
       const events = SUN_EVENTS.map((e) => ({ ...e, at: sun.attributes[e.attr] })).filter((e) => e.at).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
       return `<p class="state"><span>${up ? "The sun is up" : "The sun is down"}</span></p>
-          <ul class="times">${events.map((e) => `<li><span class="ic">${e.icon ? moIcon(e.icon, 18) : ""}</span><span>${esc(e.name)}</span><span class="when">${esc(fmtDateTime(e.at, h))}</span></li>`).join("")}</ul>`;
+          <ul class="times">${events.map((e) => `<li><span class="ic">${e.icon ? moIcon(e.icon, 18) : ""}</span><span>${esc(e.name)}</span><span class="when">${esc(dayKey(e.at, h) === dayKey((/* @__PURE__ */ new Date()).toISOString(), h) ? fmtTime(e.at, h) : fmtDateTime(e.at, h))}</span></li>`).join("")}</ul>`;
     })();
     const moonHtml = !c.moon_entity ? "" : isUnavailable(moon) || !PHASES[moon.state] ? `<section><h3>Moon</h3><p>Moon phase is not available.</p></section>` : `<section><h3>Moon</h3><p class="state">${icon(PHASES[moon.state].icon, 32)}<span>${esc(PHASES[moon.state].name)}</span></p></section>`;
     this.paint(`<div class="body"><div class="head"><h2 class="title">${esc(c.title ?? "Sun and moon")}</h2></div>

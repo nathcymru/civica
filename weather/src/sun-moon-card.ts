@@ -1,5 +1,5 @@
 // Sun and moon times, read only from Home Assistant's own sun and moon entities.
-import { CivicaCard, Variant, esc, fmtDateTime, fmtTime, icon, isUnavailable, moIcon } from './shared.ts';
+import { CivicaCard, Variant, dayKey, esc, fmtDateTime, fmtTime, icon, isUnavailable, moIcon } from './shared.ts';
 
 interface SunMoonConfig { type: string; title?: string; variant?: Variant; sun_entity?: string; moon_entity?: string }
 
@@ -43,7 +43,7 @@ export class CivicaSunMoonCard extends CivicaCard<SunMoonConfig> {
         const events = SUN_EVENTS.map((e) => ({ ...e, at: sun.attributes[e.attr] as string | undefined })).filter((e) => e.at)
           .sort((a, b) => Date.parse(a.at!) - Date.parse(b.at!));
         return `<p class="state"><span>${up ? 'The sun is up' : 'The sun is down'}</span></p>
-          <ul class="times">${events.map((e) => `<li><span class="ic">${e.icon ? moIcon(e.icon, 18) : ''}</span><span>${esc(e.name)}</span><span class="when">${esc(fmtDateTime(e.at, h))}</span></li>`).join('')}</ul>`;
+          <ul class="times">${events.map((e) => `<li><span class="ic">${e.icon ? moIcon(e.icon, 18) : ''}</span><span>${esc(e.name)}</span><span class="when">${esc(dayKey(e.at!, h) === dayKey(new Date().toISOString(), h) ? fmtTime(e.at, h) : fmtDateTime(e.at, h))}</span></li>`).join('')}</ul>`;
       })();
     const moonHtml = !c.moon_entity ? '' : isUnavailable(moon) || !PHASES[moon!.state]
       ? `<section><h3>Moon</h3><p>Moon phase is not available.</p></section>`
