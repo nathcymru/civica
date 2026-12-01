@@ -1,7 +1,7 @@
 // Forecast cards laid out in the order of the Met Office forecast page:
 // next hour, forecast days, hourly forecast, then the selected day's detail cards.
 import {
-  CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
+  AirQualityFeed, CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
 import { CivicaWeatherAlertsCard } from './alerts-card.ts';
@@ -42,6 +42,8 @@ ha-card { container-type: inline-size; }
 .tab .temps strong { font-size: 19px; margin-right: 6px; }
 .tab .temps span { opacity: 0.8; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel-strong); padding: 10px 15px; }
+.aq-now { margin: 0 0 8px; font-size: 19px; } .aq-list, .aq-days { margin: 0 0 8px; padding: 0; list-style: none; } .aq-days { display: flex; flex-wrap: wrap; gap: 8px; } .aq-days li { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px; background: var(--panel-strong); }
+.aq-index { display: inline-block; min-width: 1.8em; padding: 0 6px; text-align: center; font-weight: 700; background: var(--panel-strong); border: 2px solid currentColor; }
 .panel-head h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
 .nav { display: flex; gap: 4px; }
 .nav button { min-width: 44px; min-height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--fg); cursor: pointer; font-size: 22px; line-height: 1; }
@@ -224,6 +226,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   private daily = new ForecastFeed(() => this.schedule());
   private series = new SeriesFeed(() => this.schedule());
   private longRange = new LongRangeFeed(() => this.schedule());
+  private air = new AirQualityFeed(() => this.schedule());
   private fine = new SeriesFeed(() => this.schedule());
   private selected = 0;
   private view: View = 'daily';
@@ -287,7 +290,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (this.pageMode) this.fine.connect(h, 'hourly');
     const steps = this.series.rows.map((r) => fromSeries(r, unit));
     const fineRows = this.fine.rows.map((r) => fromSeries(r, unit));
-    if (this.pageMode) this.longRange.connect(h);
+    if (this.pageMode) { this.longRange.connect(h); this.air.connect(h); }
     const base = [...this.daily.items, ...this.extraDays(this.daily.items, steps, h)];
     const lastKey = base.length ? dayKey(base[base.length - 1].datetime, h) : '';
     const outlook = this.pageMode && lastKey ? outlookDays(this.longRange.series, addDay(lastKey, 1)) : [];
@@ -335,7 +338,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
         <div class="a-days">${this.daysHtml(days, h)}</div>
         <div class="a-hourly">${this.hourlyHtml(dayHours, dayItem, want, unit, h)}</div>
         <div class="a-details">${this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis)}${c.show_sun_moon === false ? '' : '<div class="slot-sun" data-slot="sun"></div>'}
-          ${this.pastHtml(want, h)}</div>`;
+          ${this.airHtml()}${this.pastHtml(want, h)}</div>`;
     } else if (this.view === 'detailed') {
       grid = `<div class="a-days">${this.daysHtml(days, h)}</div><div class="a-hourly">${this.detailedHtml(dayHours, dayItem, want, unit, h)}</div>`;
     } else if (this.view === 'long') {
@@ -394,6 +397,16 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     return `<section aria-labelledby="h-long"><div class="panel-head"><h3 id="h-long">Long range forecast</h3></div>
       <div class="pad" style="background:var(--panel)"><p class="empty">Typical conditions for each day this far ahead. Each range covers the middle half of the forecast outcomes, so the further ahead, the wider it is.</p></div>
       <div class="cards lr-cards">${cards}</div></section>`;
+  }
+
+  private airHtml(): string {
+    const a = this.air.data;
+    if (!a?.current && !a?.forecast) return '';
+    const cur = a.current;
+    const now = cur ? `<p class="aq-now"><span class="aq-index">${cur.index}</span> <strong>${esc(cur.band)}</strong> air pollution now</p>
+      <ul class="aq-list">${cur.pollutants.map((p) => `<li>${esc(p.name)}: ${p.value}${esc(p.unit)} (${esc(p.band)}), measured at ${esc(p.station)}</li>`).join('')}</ul>` : '';
+    const fc = a.forecast ? `<p class="empty">Forecast for ${esc(a.forecast.place)}</p><ul class="aq-days">${a.forecast.days.map((d) => `<li><span>${esc(d.day)}</span> <span class="aq-index">${d.index}</span> <span>${esc(d.band)}</span></li>`).join('')}</ul>` : '';
+    return `<section aria-labelledby="h-air"><div class="panel-head"><h3 id="h-air">Air quality</h3></div><div class="pad" style="background:var(--panel)">${now}${fc}<p class="updated">The index runs from 1 (low) to 10 (very high).</p></div></section>`;
   }
 
   private videoHtml(): string {
