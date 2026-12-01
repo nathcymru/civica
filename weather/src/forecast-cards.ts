@@ -33,10 +33,11 @@ ha-card { container-type: inline-size; }
 .symbol { display: block; flex: none; max-width: 100%; height: auto; }
 .arrow { display: inline-block; filter: invert(1); }
 .tabs, .hours-scroll, .tab { position: relative; }
-.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 4px; overflow-x: auto; margin: 0; padding: 0; list-style: none; }
 .tabs li { min-width: 0; }
 .tab { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 10px; background: var(--panel); border: 0; border-top: 4px solid transparent; border-radius: 0; color: var(--fg); cursor: pointer; text-align: center; }
 .tab[aria-pressed="true"] { border-top-color: var(--pick); background: var(--panel-strong); }
+.tab .symbol { width: 44px; height: 44px; object-fit: contain; }
 .tab .day { font-size: 19px; font-weight: 700; line-height: 1.25; }
 .tab .temps { font-size: var(--civica-font-size-small, 16px); line-height: 1.3; }
 .tab .temps strong { font-size: 19px; margin-right: 6px; }
@@ -53,8 +54,8 @@ table.hours { border-collapse: collapse; width: max-content; min-width: 100%; }
 table.hours th, table.hours td { padding: 6px 4px; text-align: center; vertical-align: middle; font-weight: 400; font-size: 16px; line-height: 1.3; min-width: 72px; }
 table.hours thead th { font-size: 16px; font-weight: 600; padding-top: 12px; }
 table.hours td .sub { display: block; font-size: 14px; }
-table.hours td.rain { color: #ffffff; }
-table.hours td.rain.high { color: var(--rain); }
+table.hours td .cell.wet { color: var(--rain); }
+table.hours td .symbol { margin: 0 auto; }
 table.hours td .cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 table.hours td.big { font-size: 19px; font-weight: 700; }
 .updated { margin: 0; font-size: var(--civica-font-size-small, 16px); }
@@ -148,7 +149,8 @@ const windArrow = (bearing: unknown) => {
   // The icon points the way the wind blows to; the bearing is where it comes from.
   return n === null ? '' : `<span class="arrow" style="transform:rotate(${Math.round(n)}deg)">${moIcon('wind-opaque-arrow', 14)}</span>`;
 };
-const rainIcon = (p: number | null) => moIcon(p !== null && p >= 40 ? 'raindrops-blue' : 'raindrops', 16);
+const wet = (p: number | null) => p !== null && p >= 30;
+const rainIcon = (p: number | null) => moIcon(wet(p) ? 'raindrops-blue' : 'raindrops', 16);
 const range = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x !== null); return v.length ? { hi: Math.max(...v), lo: Math.min(...v) } : null; };
 
 
@@ -194,7 +196,28 @@ const addDay = (key: string, n: number) => { const d = new Date(`${key}T00:00:00
  * A daily total or mean is stamped at the end of its day, so day D is read at midnight starting D + 1.
  * The daytime high is the 12 hour maximum ending 18:00 and the night low is the 12 hour minimum ending 06:00 on D + 1.
  */
-function outlookDays(series: LongRangeFeed['series'], firstDay: string): OutlookDay[] {
+/** Hours between sunrise and sunset on a date at a latitude (degrees). */
+function daylightHours(day: string, lat: number): number {
+  const d = new Date(`${day}T00:00:00Z`);
+  const n = Math.floor((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 0)) / 86400000);
+  const decl = (-23.44 * Math.PI / 180) * Math.cos((2 * Math.PI / 365) * (n + 10));
+  const x = -Math.tan(lat * Math.PI / 180) * Math.tan(decl);
+  return x >= 1 ? 0 : x <= -1 ? 24 : (24 / Math.PI) * Math.acos(x);
+}
+/**
+ * Weather type for a day the probabilistic forecast gives no weather type for.
+ * Rain follows the median 24 hour total; otherwise the median sunshine against the length of the day
+ * chooses between sunny, sunny intervals and cloudy.
+ */
+function derivedCode(o: { rain?: Range3; sun?: Range3 }, daylight: number): number | undefined {
+  if (!o.rain && !o.sun) return undefined;
+  if (o.rain && o.rain.mid >= 8) return 15;
+  if (o.rain && o.rain.mid >= 2) return 12;
+  if (!o.sun || daylight <= 0) return 7;
+  const share = o.sun.mid / daylight;
+  return share >= 0.6 ? 1 : share >= 0.4 ? 3 : 7;
+}
+function outlookDays(series: LongRangeFeed['series'], firstDay: string, lat = 54): OutlookDay[] {
   const row = (key: string, stamp: string) => series[key]?.rows.find((r) => r.time.startsWith(stamp));
   const range = (r: { values: Record<string, number> } | undefined, k = 1): Range3 | undefined => {
     const v = r?.values; if (!v || v['25'] === undefined || v['75'] === undefined) return undefined;
@@ -207,13 +230,17 @@ function outlookDays(series: LongRangeFeed['series'], firstDay: string): Outlook
     const high = range(row('airTemperature1p5mMaximumPt12h', `${day}T18`));
     const low = range(row('airTemperature1p5mMinimumPt12h', `${next}T06`));
     if (!high && !low) continue;
-    const code = row('weatherCodeMode3hourPt24h', `${next}T00`)?.values['50'];
+    // The weather type is a three hourly value; the daytime ones (06:00 to 18:00) give the day's type.
+    const typed = (series.weatherCodeMode3hourPt24h?.rows ?? []).filter((r) => r.time.startsWith(day) && r.time.slice(11, 13) >= '06' && r.time.slice(11, 13) <= '18' && r.values['50'] !== undefined).map((r) => Math.round(r.values['50']));
+    const counts = new Map<number, number>(); typed.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1));
+    const modal = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+    const rain = range(row('lweThicknessOfPrecipitationAmountSumPt24h', `${next}T00`), series.lweThicknessOfPrecipitationAmountSumPt24h?.unit === 'm' ? 1000 : 1);
+    const sun = range(row('durationOfSunshineSumPt24h', `${next}T00`), 1 / 3600);
     out.push({
       date: day, datetime: `${day}T12:00:00Z`, high, low,
       wind: range(row('windSpeed10mMeanPt24h', `${next}T00`)), gust: range(row('windSpeedOfGust10mMaximumPt24h', `${next}T00`)),
-      rain: range(row('lweThicknessOfPrecipitationAmountSumPt24h', `${next}T00`), series.lweThicknessOfPrecipitationAmountSumPt24h?.unit === 'm' ? 1000 : 1),
-      sun: range(row('durationOfSunshineSumPt24h', `${next}T00`), 1 / 3600), uv: range(row('ultravioletIndexMaximumPt24h', `${next}T00`)),
-      code: code === undefined ? undefined : Math.round(code),
+      rain, sun, uv: range(row('ultravioletIndexMaximumPt24h', `${next}T00`)),
+      code: modal ?? derivedCode({ rain, sun }, daylightHours(day, lat)),
     });
   }
   return out;
@@ -308,7 +335,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (this.pageMode) { this.longRange.connect(h); this.air.connect(h); }
     const base = [...this.daily.items, ...this.extraDays(this.daily.items, steps, h)];
     const lastKey = base.length ? dayKey(base[base.length - 1].datetime, h) : '';
-    const outlook = this.pageMode && lastKey ? outlookDays(this.longRange.series, addDay(lastKey, 1)) : [];
+    const outlook = this.pageMode && lastKey ? outlookDays(this.longRange.series, addDay(lastKey, 1), num((h as any).config?.latitude) ?? 54) : [];
     const days = [...base, ...outlook.slice(0, 3).map((o) => ({ datetime: o.datetime, extra: true, outlook: true, metoffice_weather_code: o.code, temperature: o.high?.mid ?? null, templow: o.low?.mid ?? null }))].slice(0, c.days ?? 10);
     if (this.selected >= days.length) this.selected = 0;
     const now = Date.now();
@@ -329,7 +356,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const updated = `<p class="updated">Updated at ${esc(fmtTime(fetched, h))}</p>`;
     if (this.pageMode) { this.drawPage(s, h, want, unit, back, logo, days, hourlyAll, dayItem, dayHours, dayVis, steps, updated, outlook); return; }
     const parts: string[] = [];
-    if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back));
+    if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back, this.selected > 0 && dayItem ? { item: dayItem, hours: dayHours, h } : undefined));
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
     if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours.slice(0, c.hours ?? 24), dayItem, want, unit, h));
     if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis));
@@ -351,7 +378,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const heroless = { colour: back.colour, hero: '' };
     let grid = '';
     if (this.view === 'daily') {
-      grid = `<div class="a-now">${this.nowHtml(s, hourlyAll[0], want, unit, heroless)}</div>
+      grid = `<div class="a-now">${this.nowHtml(s, hourlyAll[0], want, unit, heroless, this.selected > 0 && dayItem ? { item: dayItem, hours: dayHours, h } : undefined)}</div>
         ${c.show_alerts === false ? '' : '<div class="a-alerts" data-slot="alerts"></div>'}
         <div class="a-days">${this.daysHtml(days, h)}</div>
         <div class="a-hourly">${this.hourlyHtml(dayHours, dayItem, want, unit, h)}</div>
@@ -481,7 +508,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     }
     if (this.filters.has('rain')) {
       body.push(head('Rain and snow'));
-      body.push(tr('Chance', rows.map((r) => `<span class="cell">${rainIcon(num(r.precipitation_probability))}${esc(pct(r.precipitation_probability))}</span>`)));
+      body.push(tr('Chance', rows.map((r) => `<span class="cell${wet(num(r.precipitation_probability)) ? ' wet' : ''}">${rainIcon(num(r.precipitation_probability))}${esc(pct(r.precipitation_probability))}</span>`)));
     }
     if (this.filters.has('humidity')) { body.push(head('Humidity')); body.push(tr('Relative humidity', rows.map((r) => esc(pct(r.humidity))))); }
     if (this.filters.has('uv')) { body.push(head('UV')); body.push(tr('UV index', rows.map((r) => { const n = num(r.uv_index); return n === null ? '–' : `<span class="cell">${Math.round(n)}<span class="sub">${esc(uvBand(Math.round(n)).word)}</span></span>`; }))); }
@@ -494,8 +521,33 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
         <thead><tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></section>`;
   }
 
-  private nowHtml(s: any, next: any, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }): string {
+  // For a later day the heading gives that day's weather: the daytime symbol and highest temperature,
+  // the feels-like at the warmest hour, the rain chance at its peak hour and the strongest gust.
+  private dayHeroHtml(day: { item: any; hours: any[]; h: Hass }, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }): string {
+    const { item, hours, h } = day;
+    const sym = symbolFor(item.metoffice_weather_code, item.condition);
+    const high = num(item.temperature);
+    const warmest = hours.reduce((m: any, r: any) => (num(r.temperature) ?? -99) > (num(m?.temperature) ?? -99) ? r : m, null);
+    const rainPeak = hours.reduce((m: any, r: any) => (num(r.precipitation_probability) ?? -1) > (num(m?.precipitation_probability) ?? -1) ? r : m, null);
+    const gust = hours.map((r: any) => num(r.wind_gust_speed)).filter((x: number | null): x is number => x !== null);
+    const gustBearing = hours.find((r: any) => num(r.wind_gust_speed) === (gust.length ? Math.max(...gust) : null))?.wind_bearing;
+    const from = windFrom(gustBearing);
+    const weekday = new Intl.DateTimeFormat((h as any)?.locale?.language ?? 'en-GB', { weekday: 'long', timeZone: h?.config?.time_zone }).format(new Date(item.datetime));
+    const chips: string[] = [];
+    if (warmest && num(warmest.apparent_temperature) !== null) chips.push(`<li>${moIcon('thermometer', 14)}Feels like ${esc(deg(warmest.apparent_temperature))}</li>`);
+    if (rainPeak && num(rainPeak.precipitation_probability) !== null) chips.push(`<li>${moIcon('raindrops', 14)}Rain ${esc(pct(rainPeak.precipitation_probability))}${(num(rainPeak.precipitation_probability) ?? 0) > 0 ? ` at ${esc(fmtHour(rainPeak.datetime, h))}` : ''}</li>`);
+    if (gust.length) chips.push(`<li>${windArrow(gustBearing)}Max gust ${esc(fmtWind(Math.max(...gust), unit, want))}${from ? ` from the ${esc(from)}` : ''}</li>`);
+    const heroStyle = back.hero ? ` style="background-image:linear-gradient(to bottom, rgba(0,0,0,0) 80%, ${back.colour}), url('${back.hero}')"` : '';
+    return `<section class="pad hero" aria-labelledby="h-now"${heroStyle}>
+      <h3 class="caps" id="h-now">${esc(weekday)}</h3>
+      <div class="now-row">${symbolImg(sym.code, sym.name, 64)}<p class="now-temp"><span class="vh">Highest temperature </span>${high === null ? '–' : `${Math.round(high)}°C`}</p></div>
+      <p class="now-cond">${esc(sym.name)}</p>
+      ${chips.length ? `<ul class="chips">${chips.join('')}</ul>` : ''}</section>`;
+  }
+
+  private nowHtml(s: any, next: any, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }, day?: { item: any; hours: any[]; h: Hass }): string {
     // The first hourly step is the forecast for the next hour; fall back to the current reading.
+    if (day) return this.dayHeroHtml(day, want, unit, back);
     const f = next ?? {};
     const a = s.attributes;
     const code = f.metoffice_weather_code ?? a.metoffice_weather_code;
@@ -539,7 +591,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
             ${tr('Weather', rows.map((_, i) => symbolImg(sym[i].code, sym[i].name, 44)))}
             ${tr('Temperature', rows.map((r) => esc(deg(r.temperature))), 'big')}
             ${tr('Feels like', rows.map((r) => `<span class="cell"><span class="sub">Feels like</span>${esc(deg(r.apparent_temperature))}</span>`))}
-            ${tr('Chance of rain', rows.map((r) => { const p = num(r.precipitation_probability); return `<span class="cell">${rainIcon(p)}${esc(pct(r.precipitation_probability))}</span>`; }).map((x, i) => x), 'rain')}
+            ${tr('Chance of rain', rows.map((r) => { const p = num(r.precipitation_probability); return `<span class="cell${wet(p) ? ' wet' : ''}">${rainIcon(p)}${esc(pct(r.precipitation_probability))}</span>`; }))}
             ${tr('Wind speed and direction', rows.map((r) => `<span class="cell">${windArrow(r.wind_bearing)}${esc(fmtWind(r.wind_speed, unit, want))}</span>`))}
             ${tr('Wind gust', rows.map((r) => `<span class="cell">${moIcon('generic-wind', 16)}${esc(fmtWind(r.wind_gust_speed, unit, want))}</span>`))}
           </tbody></table></div></section>`;
