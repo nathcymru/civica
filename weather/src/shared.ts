@@ -103,6 +103,12 @@ export function fmtPressure(v: unknown, unit: string | undefined): string {
 }
 
 const POINTS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const POINTS16 = ['north', 'north northeast', 'northeast', 'east northeast', 'east', 'east southeast', 'southeast', 'south southeast', 'south', 'south southwest', 'southwest', 'west southwest', 'west', 'west northwest', 'northwest', 'north northwest'];
+/** The sixteen-point compass wording used on the Met Office detailed forecast. */
+export function windFrom16(deg: unknown): string {
+  const n = num(deg);
+  return n === null ? '' : POINTS16[Math.round((((n % 360) + 360) % 360) / 22.5) % 16];
+}
 /** The compass point the wind blows from. */
 export function windFrom(deg: unknown): string {
   const n = num(deg);
@@ -166,6 +172,8 @@ ha-card { --ground: var(--card-background-color); --panel: var(--secondary-backg
   font-family: var(--ha-font-family-body, Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif); font-size: var(--civica-font-size-body, 19px); line-height: 1.4; font-variant-numeric: tabular-nums; }
 /* Met Office palette, measured from the published forecast page. These sit outside the Civica theme by design. */
 ha-card[data-variant="met-office"] { --ground: #365e79; --panel: rgba(13, 13, 12, 0.4); --panel-strong: rgba(13, 13, 12, 0.5); --fg: #ffffff; --fg-muted: #ffffff; --edge: transparent; --pick: #c4e90c; --on-pick: #0d0d0c; --rain: #44c4f3; }
+ha-card[data-bare] { background: transparent; border: 0; overflow: visible; }
+ha-card[data-bare] .body { padding: 0; }
 .body { padding: 15px; display: flex; flex-direction: column; gap: 15px; }
 @media (min-width: 641px) { .body { padding: 20px; } }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 15px; }
@@ -194,7 +202,7 @@ dl.metrics dd small { font-weight: 400; font-size: var(--civica-font-size-small,
 `;
 
 /** Home Assistant calls these when the user changes a theme; nothing to do beyond a repaint. */
-export abstract class CivicaCard<C extends { type: string; variant?: Variant }> extends HTMLElement {
+export abstract class CivicaCard<C extends { type: string; variant?: Variant; bare?: boolean }> extends HTMLElement {
   protected _hass?: Hass;
   protected config!: C;
   protected root: ShadowRoot;
@@ -203,7 +211,7 @@ export abstract class CivicaCard<C extends { type: string; variant?: Variant }> 
   abstract validate(config: Partial<C>): void;
   abstract draw(): void;
   getCardSize(): number { return 4; }
-  getGridOptions() { return { columns: 12, min_columns: 6, rows: 'auto' }; }
+  getGridOptions(): { columns: number | 'full'; min_columns?: number; rows: number | 'auto' } { return { columns: 12, min_columns: 6, rows: 'auto' }; }
   setConfig(config: Partial<C>): void {
     if (!config || !config.type) throw new Error('"type" is required');
     if (config.variant !== undefined && config.variant !== 'civica' && config.variant !== 'met-office') throw new Error('"variant" must be "civica" or "met-office"');
@@ -214,13 +222,14 @@ export abstract class CivicaCard<C extends { type: string; variant?: Variant }> 
   set hass(h: Hass) { this._hass = h; this.schedule(); }
   protected get variant(): Variant { return this.config?.variant ?? this.defaultVariant; }
   protected defaultVariant: Variant = 'met-office';
+  protected pageMode = false;
   /** Repaint at most once per frame, however many state changes arrive. */
   protected schedule(): void {
     if (!this.config || !this._hass || this.raf) return;
     this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); });
   }
   protected paint(inner: string, extraStyles = '', cardStyle = ''): void {
-    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${cardStyle ? ` style="${cardStyle}"` : ''}>${inner}</ha-card>`;
+    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${this.config?.bare ? ' data-bare' : ''}${this.pageMode ? ' data-page' : ''}${cardStyle ? ` style="${cardStyle}"` : ''}>${inner}</ha-card>`;
   }
 }
 

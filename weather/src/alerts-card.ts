@@ -3,7 +3,7 @@ import { CivicaCard, Variant, WARNING_COLOURS, esc, fmtDateTime, fmtTime, icon, 
 
 type Level = 'red' | 'amber' | 'yellow';
 interface AlertsConfig {
-  type: string; title?: string; variant?: Variant;
+  type: string; title?: string; variant?: Variant; bare?: boolean;
   metoffice_entity?: string; metoffice_status?: string; nrw_entity?: string; nrw_status?: string;
   show_metoffice?: boolean; show_nrw?: boolean;
 }
