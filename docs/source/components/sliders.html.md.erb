@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-12"
-updated_on: "2026-11-30"
+updated_on: "2026-12-01"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -19,6 +19,8 @@ updates:
     description: "Updated the current project name and repository links to Civica."
   - date: "2026-11-12"
     description: "Added five complete slider examples and the native integration boundary."
+  - date: "2026-12-01"
+    description: "Every slider is now square in the Civica theme: the body of the large slider in cards and in the more-info dialog, and the card feature corners."
 ai_instructions: "Apply when a person adjusts a known, bounded value such as brightness or volume. Pair a slider with a visible value, the unit and the bounds, and offer exact entry and step buttons when the task needs precision. Keep the draft apart from the last reported device value. Use a native input type=range in HTML and add no second role=slider. Home Assistant has three sliders: ha-slider, ha-control-slider and the editor-only ha-grid-layout-slider. They are not replaced by Civica markup. ha-slider takes the thumb and fill from primary-color and the Civica focus ring colours, and does not read the ring offset. ha-control-slider takes its fill and 2 pixel ring from the tile or state colour, not from primary-color or the Civica focus ring. ha-grid-layout-slider uses a 2 pixel primary-color ring. The keys slider-color and slider-track-color have no effect on ha-slider. None of the three takes a typed value. Never claim a slider position is a reading when the device is unavailable. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/continuous-controls.html"
@@ -180,7 +182,7 @@ A theme reaches the colours that the keys below name. Theme keys reach the slide
 - `disabled-color` or `ha-slider-track-color` for the unfilled track, and `ha-slider-track-size` for its thickness. The Civica theme sets none of these.
 - `card-background-color` for the markers, `secondary-background-color` and `primary-text-color` for the tooltip, and `ha-font-size-s` for its text size.
 - `wa-focus-ring` and `wa-focus-ring-color` for the focus ring of `ha-slider`, which does not read the offset.
-- For `ha-control-slider` in cards: `state-icon-color`, `state-active-color` and `state-inactive-color` through the tile colour, `ha-card-features-border-radius` and then `ha-border-radius-lg` for the corners (12 pixels, because the Civica theme sets neither), `ha-border-radius-md` for the corners of the fill bar inside the slider and of the track of `ha-grid-layout-slider` (the Civica theme sets it to 0 pixels, so they are square), `clear-background-color` and `primary-text-color` for the tooltip, and `ha-font-size-m` for its text. In the more-info dialog the corners follow `ha-border-radius-6xl`.
+- For `ha-control-slider` in cards: `state-icon-color`, `state-active-color` and `state-inactive-color` through the tile colour, `ha-card-features-border-radius` and then `ha-border-radius-lg` for the corners (the Civica theme sets `ha-border-radius-lg` to 0 pixels, so they are square), `ha-border-radius-md` for the corners of the fill bar inside the slider and of the track of `ha-grid-layout-slider` (the Civica theme sets it to 0 pixels, so they are square), `clear-background-color` and `primary-text-color` for the tooltip, and `ha-font-size-m` for its text. In the more-info dialog the corners follow `ha-border-radius-6xl`, which the Civica theme also sets to 0 pixels.
 - For `ha-grid-layout-slider`: `primary-color`, `card-background-color`, `disabled-color`, `clear-background-color` and `primary-text-color`.
 
 Calculated from the Civica colours, on a white card in light mode and on `#24282B` in dark mode:
@@ -228,7 +230,7 @@ If a key stops applying, Home Assistant may have renamed it.
 - A slider is fast for an approximate value, and the thumb shows where the value sits in its range.
 - It is slow and fiddly for an exact value, and it needs a steady pointer.
 - A native range cannot show “no value”.
-- Home Assistant sliders cannot be replaced with Civica markup. A theme sets their colours, and the corner radius of the large slider in cards. It cannot set their size, ring width or names.
+- Home Assistant sliders cannot be replaced with Civica markup. A theme sets their colours and their corners. It cannot set their size, ring width or names.
 
 <h2 id="usage">Usage policy and cognitive accessibility</h2>
 

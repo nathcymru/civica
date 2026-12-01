@@ -64,10 +64,18 @@ const common = {
   'ha-border-radius-md': '0px',
   'ha-picture-border-radius': '0px', 'ha-picture-border-radius-sm': '0px',
   'ha-border-radius-square': '0px',
-  // The rest of the native radius scale is preserved. HA's notification badge
-  // uses xl (and md when collapsed, so the collapsed count is now square), not
-  // circle/pill. Shape is a component decision: cards, fields, buttons, dialogs
-  // and the medium step are squared above, not every HA element.
+  // Every other step of the native radius scale is squared too: sm (tooltips,
+  // list rows), lg (card features, select menus, vertical switch) and 3xl to 6xl
+  // (the more-info sliders and switch). xl stays at 16px because it is the
+  // notification badge pill; pill and circle stay native for switches, gauges,
+  // tile icons and chips, which the design contract keeps rounded.
+  'ha-border-radius-sm': '0px', 'ha-border-radius-lg': '0px',
+  'ha-border-radius-3xl': '0px', 'ha-border-radius-4xl': '0px',
+  'ha-border-radius-5xl': '0px', 'ha-border-radius-6xl': '0px',
+  // Icon backgrounds are square: the tile icon and the entity state badge draw a
+  // circle by default and each reads its own key.
+  'ha-tile-icon-border-radius': '0px', 'state-badge-border-radius': '0px',
+  'state-badge-with-image-border-radius': '0px', 'state-badge-with-media-image-border-radius': '0px',
   'ha-border-width-sm': '1px', 'ha-border-width-md': '2px', 'ha-border-width-lg': '3px',
   'ha-switch-size': '28px', 'ha-switch-thumb-size': '20px', 'ha-switch-width': '48px',
   'ha-switch-min-touch-size': '44px', 'ha-switch-thumb-box-shadow': 'none',

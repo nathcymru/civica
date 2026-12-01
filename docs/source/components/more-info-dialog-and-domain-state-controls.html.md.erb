@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-30"
+updated_on: "2026-12-01"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -15,6 +15,8 @@ updates:
     description: "Added the More-info dialog and domain state controls specification: the dialog, its views and header, and each device control inside it, with what the Civica theme sets and what stays Home Assistant’s."
   - date: "2026-11-26"
     description: "Named the humidifier, lock and water heater controls by the elements Home Assistant draws."
+  - date: "2026-12-01"
+    description: "The sliders, vertical switch and select menus in the dialog are now square in the Civica theme, through the corner scale keys."
 ai_instructions: "Apply when describing the dialog that opens when someone selects an entity (the more-info dialog) and the control inside it for each kind of device. The dialog opens on the hass-more-info event and sits outside every dashboard card, so theme keys reach it by inheritance. A theme sets its surface, corners, text colours, scrim dimming, shadow and the device state colours; it cannot change its layout, header, menu or accessible name. The humidifier control is ha-state-control-humidifier-humidity, the lock control is ha-state-control-lock-toggle and the water heater control is ha-state-control-water_heater-temperature. Sliders work by keyboard (arrow, Page Up, Page Down, Home and End) as well as by dragging; the dial arc has the same keys and also has minus and plus buttons. The slider focus ring is 2 pixels in the control’s own colour; the dial shows a 28 pixel stroke instead of a ring. Light, lock, cover, fan, humidifier and valve colours are the per-device state-* keys, which a theme can set; the Civica theme sets only the general state-active-color, state-inactive-color and state-unavailable-color, which those controls do not reach. The control-slider-color, control-switch and control-circular-slider-color keys cannot recolour the controls. The Civica mdc-dialog heading and content ink colours are not read by this version of the dialog; do not claim they style it. Settings and the three-dots menu are for administrators only. Do not claim contrast for device state colours. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/dialogs.html"
@@ -202,7 +204,7 @@ The title breadcrumb button shows only a pale background when it has focus, not 
 - A linear slider that is disabled can still take focus, and it is not marked as disabled for assistive technology. Dials are marked as disabled.
 - The focus cue of the sliders, the vertical switch and the control buttons is a 2 pixel ring in the control’s own colour. It is not the Civica yellow focus colour. The colour follows the device state colours below, and the width is fixed. A dial has no ring: its arc becomes a 28 pixel stroke when it has focus, and a theme cannot change that.
 - Colours come from the device state colours. A control takes the first colour that is set from this list: a colour for that device class and state, one for that device and state, one for that device being active or inactive, and then the general active or inactive colour. Home Assistant sets a colour for most devices, so the general colours do not reach the light, cover, fan, humidifier, lock or valve controls. These are keys a theme can set: `state-light-active-color` (amber by default), `state-cover-active-color` (purple), `state-fan-active-color`, and `state-lock-locked-color`, `state-lock-unlocked-color`, `state-lock-jammed-color` and `state-lock-locking-color` (green, red, red and orange). The Civica theme sets only the general `state-active-color`, `state-inactive-color` and `state-unavailable-color`, so the device colours stay Home Assistant’s unless you set them.
-- A theme cannot recolour the controls through `control-slider-color`, `control-switch-on-color`, `control-switch-off-color` or `control-circular-slider-color`, because each control sets those itself from its state colour. Civica’s `slider-color` and `paper-slider-*` colours are for older sliders, and the more-info controls do not read them. The thickness, height and corner radius of the sliders are fixed in each control.
+- A theme cannot recolour the controls through `control-slider-color`, `control-switch-on-color`, `control-switch-off-color` or `control-circular-slider-color`, because each control sets those itself from its state colour. Civica’s `slider-color` and `paper-slider-*` colours are for older sliders, and the more-info controls do not read them. The thickness and height of the sliders are fixed in each control. Their corners follow the corner scale, which the Civica theme sets to square.
 - The vertical switch has a minimum touch size of 40 pixels, which `control-switch-min-touch-size` sets. The Civica `ha-switch-min-touch-size` key applies to other switches, not to this one.
 
 Write the state as text beside every control, such as “On, 70%”, because the colour of the control is not enough. The same applies to every control below.
@@ -292,7 +294,7 @@ A theme cannot change:
 - The layout of the dialog, the header buttons, the three-dots menu, the views and who sees Settings.
 - The accessible name of the dialog. Write the entity name in the state text beside the control.
 - The colours of the controls through `control-slider-color`, `control-switch-on-color`, `control-switch-off-color` or `control-circular-slider-color`. Change the device state colours instead.
-- The thickness, height and corner radius of the sliders, and the 2 pixel width of the slider focus ring.
+- The thickness and height of the sliders, and the 2 pixel width of the slider focus ring. Their corners follow `ha-border-radius-6xl`, which the Civica theme sets to 0 pixels.
 - The 28 pixel stroke that shows focus on a dial.
 - The title click that makes the dialog wider, the one second pause before a dial sends its change, and the way a slider is disabled.
 
