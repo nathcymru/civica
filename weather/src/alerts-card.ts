@@ -20,14 +20,6 @@ const LEVEL_WORD: Record<Level, string> = { red: 'Red', amber: 'Amber', yellow: 
 // The NRW severity codes, mapped one to one onto the same three published levels.
 const NRW_LEVEL: Record<number, Level> = { 1: 'red', 2: 'amber', 3: 'yellow' };
 
-const HAZARD_ICONS: Array<[RegExp, string]> = [
-  [/wind/i, 'weather-windy'], [/thunder|lightning/i, 'weather-lightning'], [/snow|ice/i, 'weather-snowy-heavy'], [/fog/i, 'weather-fog'],
-  [/rain/i, 'weather-pouring'], [/heat/i, 'thermometer'], [/flood/i, 'waves'],
-];
-const hazardIcon = (types: unknown): string => {
-  const text = Array.isArray(types) ? types.join(' ') : String(types ?? '');
-  return HAZARD_ICONS.find(([re]) => re.test(text))?.[1] ?? '';
-};
 
 const STYLES = `
 .group { display: flex; flex-direction: column; gap: 10px; }
@@ -72,6 +64,7 @@ function staleNote(entity: any, h: any): string | null {
 }
 
 export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
+  protected defaultVariant: Variant = 'civica';
   static getStubConfig() { return { type: 'custom:civica-weather-alerts-card' }; }
   validate(c: Partial<AlertsConfig>) {
     for (const k of ['metoffice_entity', 'metoffice_status', 'nrw_entity', 'nrw_status'] as const) {
@@ -111,7 +104,7 @@ export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
           ...(Array.isArray(w.areas) && w.areas.length ? [`Areas: ${w.areas.join(', ')}.`] : []),
         ];
         const full = [w.what_to_expect, w.what_to_do].filter(Boolean).join('\n\n');
-        return alertHtml({ level, title: `${LEVEL_WORD[level]} warning${types ? ` of ${types.toLowerCase()}` : ''}${upcoming ? ' (upcoming)' : ''}`, lines, full: full || undefined, hazard: hazardIcon(w.weather_types) });
+        return alertHtml({ level, title: `${LEVEL_WORD[level]} warning${types ? ` of ${types.toLowerCase()}` : ''}${upcoming ? ' (upcoming)' : ''}`, lines, full: full || undefined, });
       }).join('')
       : alertHtml({ title: 'No Met Office warnings for your area', lines: [`Nothing was in force or due when this was last checked${s.attributes.fetched_at ? ` at ${fmtTime(s.attributes.fetched_at, h)}` : ''}.`] });
     return `<div class="group">${heading}${cards}${stale ? alertHtml({ title: 'Information may be out of date', lines: [stale], neutral: true }) : ''}</div>`;
@@ -137,7 +130,7 @@ export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
         return alertHtml({
           level, title: `${r.severity ? String(r.severity).replace(/^./, (m: string) => m.toUpperCase()) : 'Flood warning'}: ${r.area_name ?? 'Area not named'}`,
           lines: [...(r.region ? [`Region: ${r.region}.`] : []), ...(r.tidal ? ['This is a tidal flood warning.'] : []), ...(raised ? [raised] : [])],
-          full: (welsh && r.message_welsh) || r.message_english || undefined, hazard: r.tidal ? 'waves' : 'home-flood',
+          full: (welsh && r.message_welsh) || r.message_english || undefined
         });
       }).join('')
       : alertHtml({

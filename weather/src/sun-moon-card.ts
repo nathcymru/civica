@@ -1,5 +1,5 @@
 // Sun and moon times, read only from Home Assistant's own sun and moon entities.
-import { CivicaCard, Variant, esc, fmtDateTime, fmtTime, icon, isUnavailable } from './shared.ts';
+import { CivicaCard, Variant, esc, fmtDateTime, fmtTime, icon, isUnavailable, moIcon } from './shared.ts';
 
 interface SunMoonConfig { type: string; title?: string; variant?: Variant; sun_entity?: string; moon_entity?: string }
 
@@ -11,9 +11,9 @@ const PHASES: Record<string, { name: string; icon: string }> = {
   last_quarter: { name: 'Last quarter', icon: 'moon-last-quarter' }, waning_crescent: { name: 'Waning crescent', icon: 'moon-waning-crescent' },
 };
 const SUN_EVENTS: Array<{ attr: string; name: string; icon: string }> = [
-  { attr: 'next_dawn', name: 'Dawn', icon: 'weather-sunset-up' }, { attr: 'next_rising', name: 'Sunrise', icon: 'weather-sunset-up' },
-  { attr: 'next_noon', name: 'Solar noon', icon: 'weather-sunny' }, { attr: 'next_setting', name: 'Sunset', icon: 'weather-sunset-down' },
-  { attr: 'next_dusk', name: 'Dusk', icon: 'weather-sunset-down' },
+  { attr: 'next_dawn', name: 'Dawn', icon: 'sunrise-white' }, { attr: 'next_rising', name: 'Sunrise', icon: 'sunrise-white' },
+  { attr: 'next_noon', name: 'Solar noon', icon: '' }, { attr: 'next_setting', name: 'Sunset', icon: 'sunset-white' },
+  { attr: 'next_dusk', name: 'Dusk', icon: 'sunset-white' },
 ];
 const STYLES = `
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
@@ -21,6 +21,7 @@ const STYLES = `
 .times { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .times li { display: flex; align-items: center; gap: 10px; }
 .times .when { margin-left: auto; font-weight: 700; }
+.times .ic { width: 34px; display: inline-flex; }
 .state { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-weight: 700; font-size: 22px; }
 `;
 
@@ -41,8 +42,8 @@ export class CivicaSunMoonCard extends CivicaCard<SunMoonConfig> {
         const up = sun.state === 'above_horizon';
         const events = SUN_EVENTS.map((e) => ({ ...e, at: sun.attributes[e.attr] as string | undefined })).filter((e) => e.at)
           .sort((a, b) => Date.parse(a.at!) - Date.parse(b.at!));
-        return `<p class="state">${icon(up ? 'weather-sunny' : 'weather-night', 32)}<span>${up ? 'The sun is up' : 'The sun is down'}</span></p>
-          <ul class="times">${events.map((e) => `<li>${icon(e.icon, 22)}<span>${esc(e.name)}</span><span class="when">${esc(fmtDateTime(e.at, h))}</span></li>`).join('')}</ul>`;
+        return `<p class="state"><span>${up ? 'The sun is up' : 'The sun is down'}</span></p>
+          <ul class="times">${events.map((e) => `<li><span class="ic">${e.icon ? moIcon(e.icon, 18) : ''}</span><span>${esc(e.name)}</span><span class="when">${esc(fmtDateTime(e.at, h))}</span></li>`).join('')}</ul>`;
       })();
     const moonHtml = !c.moon_entity ? '' : isUnavailable(moon) || !PHASES[moon!.state]
       ? `<section><h3>Moon</h3><p>Moon phase is not available.</p></section>`
