@@ -2,6 +2,7 @@ import { selectedVariant } from './theme-settings';
 import type { CivicaThemeSettings, ThemeHass } from './theme-settings';
 import { badgeStyles, updateBadges } from './sidebar-badges';
 import { LEGACY_CARD_STYLES } from './legacy-card-styles';
+import { SQUARE_CORNER_STYLES } from './square-corners';
 import { updateEnergyCharts } from './energy-charts';
 import { version } from '../../package.json';
 
@@ -20,6 +21,9 @@ type App = HTMLElement & { hass?: ThemeHass };
 const originalTitles = new Map<HTMLElement, Node[]>();
 const originalIcons = new Map<HTMLLinkElement, Record<string, string | null>>();
 const sidebarStyles = new Set<HTMLStyleElement>();
+// Adopted sheets: the three project cards and the Home Assistant hosts whose
+// round corners no theme key reaches.
+const ADOPTED_STYLES: Record<string, string> = { ...LEGACY_CARD_STYLES, ...SQUARE_CORNER_STYLES };
 const legacySheets = new Map<ShadowRoot, CSSStyleSheet>();
 let ownIcon: HTMLLinkElement | undefined;
 let queued: ReturnType<typeof setTimeout> | undefined;
@@ -50,7 +54,7 @@ function updateBrand(app: App, targets: HTMLElement[]) {
     legacySheets.delete(root);
   }
   if (active) for (const host of targets) {
-    const css = LEGACY_CARD_STYLES[host.localName];
+    const css = ADOPTED_STYLES[host.localName];
     if (!css || !host.shadowRoot || legacySheets.has(host.shadowRoot)) continue;
     const sheet = new CSSStyleSheet(); sheet.replaceSync(css);
     host.shadowRoot.adoptedStyleSheets = [...host.shadowRoot.adoptedStyleSheets, sheet];
@@ -154,7 +158,7 @@ export function enhance() {
   if (!app?.hass || !app.shadowRoot) return;
   // Query only on startup/navigation/theme changes, with bounded retries for
   // lazy-rendered roots. Never observe state updates across the whole app.
-  const targets = findAll(app.shadowRoot, ['ha-pick-theme-row','ha-sidebar','hass-subpage','ha-top-app-bar-fixed','hui-root','notification-manager','ha-panel-energy','ha-gauge', ...Object.keys(LEGACY_CARD_STYLES)].join(','));
+  const targets = findAll(app.shadowRoot, ['ha-pick-theme-row','ha-sidebar','hass-subpage','ha-top-app-bar-fixed','hui-root','notification-manager','ha-panel-energy','ha-gauge', ...Object.keys(ADOPTED_STYLES)].join(','));
   for (const row of targets.filter(el => el.localName === 'ha-pick-theme-row')) {
     const root = row.shadowRoot;
     const native = root?.querySelector('ha-theme-settings');

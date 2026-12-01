@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-29"
+updated_on: "2026-12-01"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -19,6 +19,8 @@ updates:
     description: "Removed an entry that is not a dialog element."
   - date: "2026-11-29"
     description: "Added the override section: the dialog keys a theme can set, why card-mod is not recommended for dialogs and what to re-check after a Home Assistant update. Checked against Home Assistant 2026.11.1."
+  - date: "2026-12-01"
+    description: "The Civica theme now sets the dialog title to the card heading size and weight."
 ai_instructions: "Apply when a task needs the whole of someone’s attention or a consequence needs confirming. Home Assistant dialogs are built from ha-dialog, which wraps a Web Awesome dialog. A dashboard author cannot create a dialog, and card-mod on a card does not reach one; no selector is recorded. A theme can set the surface, corners, divider and text colours. Name the action in the title, state the consequence, label the main button with a verb and a noun, and keep Home Assistant’s confirmations for locks and alarms. Do not claim every dialog traps focus or that Escape always closes one. Do not claim a contrast ratio for the backdrop. Tier: unsupported for card-mod; use theme keys instead. Checked against Home Assistant 2026.11.1 by reading its source, not tested live."
 ai_related:
   - path: "/components/assist-voice-pipeline-dialog.html"
@@ -150,7 +152,8 @@ The dialog reads these keys without setting them again, so a theme value applies
 
 - `ha-dialog-surface-background` for the surface. The Civica theme sets it, and `ha-color-surface-default` as well.
 - `ha-dialog-border-radius` for the corners. The Civica theme sets it to square. On a narrow or short screen Home Assistant makes a standard dialog square itself.
-- `ha-dialog-header-title-color`, `ha-dialog-header-title-font-size`, `ha-dialog-header-title-line-height` and `ha-dialog-header-title-font-weight` for the title. The Civica theme sets none of them.
+- `ha-dialog-header-title-color` for the title colour. The Civica theme does not set it.
+- `ha-dialog-header-title-font-size`, `ha-dialog-header-title-line-height` and `ha-dialog-header-title-font-weight` for the title. The Civica theme sets them to the card heading role: 22 pixels, bold, with a 1.45 line height.
 - `ha-dialog-width-sm`, `ha-dialog-width-md`, `ha-dialog-width-lg`, `ha-dialog-width-full`, `ha-dialog-max-width`, `ha-dialog-max-height` and `ha-dialog-min-height` for the size. The Civica theme sets none of them.
 - `ha-dialog-surface-backdrop-filter`, `dialog-box-shadow`, `ha-dialog-scrim-backdrop-filter`, `dialog-backdrop-filter` and `mdc-dialog-scrim-color` for the shadow and the dimmed backdrop. The Civica theme sets none of them.
 

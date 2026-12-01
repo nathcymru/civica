@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-26"
-updated_on: "2026-11-29"
+updated_on: "2026-12-01"
 last_reviewed_on: "2026-11-26"
 review_in: "3 months"
 updates:
@@ -13,6 +13,8 @@ updates:
     description: "Added the Map card specification: its options, the six map styles, what the theme changes and the text list every map needs."
   - date: "2026-11-29"
     description: "Added the override section: the map colour keys, the marker parts a card-mod style can reach, what a theme cannot change and what to re-check after a Home Assistant update. Corrected the page: the dark-mode filter, the marker shape and the marker text colour."
+  - date: "2026-12-01"
+    description: "The zoom buttons and attribution on a map are square in the Civica companion module."
 ai_instructions: "Apply when a dashboard shows locations on a map (type: map). Always list every location as text beside the map, with its name, state and time, because the map has no text description of its own. The six map styles are default, colorful, natural, muted, gray and toner; there is no Neon. The Civica theme does not recolour the native map: land, water and road colours stay as Home Assistant draws them unless the card sets map_style or a theme author sets the ha-color-map-* variables. Markers are square in the Civica theme because it sets ha-picture-border-radius to 0px; marker text uses primary-text-color on card-background-color. The dark-mode colour filter applies only to the simpler Leaflet map; the vector map has its own dark colours. The only card-mod route is the ha-map marker parts: marker, picture, marker-<entity-id> and picture-<entity-id>, with the dot in the entity id written as a hyphen. A theme cannot recolour the two buttons over the map. Do not claim every marker is reachable by keyboard, and do not quote contrast for markers or tiles. Link to the Maps, zones and location records page for the pattern and to Map colours for the palette. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/home-assistant/maps-and-zones.html"
@@ -144,7 +146,7 @@ What it does:
 - It names markers from their titles. A marker that can be focused is a button. A titled marker that cannot be focused is exposed as an image, and a marker with no title is hidden from assistive technology.
 - A zone circle on an interactive map opens its more info when you click it, or press Enter or Space on it.
 - The vector map has its own dark colours. The dark-mode colour filter is applied only to the simpler Leaflet map, never to the vector map.
-- The zoom control sits top left, or top right in a panel view.
+- The zoom control sits top left, or top right in a panel view. Its buttons and the attribution button are square in Civica, through the companion module.
 
 Some people may not be able to use the map at all, so give every location in text.
 

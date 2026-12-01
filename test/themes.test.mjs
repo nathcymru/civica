@@ -50,6 +50,8 @@ test('7 native themes each offer separate light and dark modes without restricte
     assert.equal(theme['ha-border-radius-md'], '0px', 'the picker popover and the other surfaces that read the medium step are square');
     for (const step of ['sm', 'lg', '3xl', '4xl', '5xl', '6xl']) assert.equal(theme[`ha-border-radius-${step}`], '0px', `the ${step} corner step is square`);
     for (const key of ['ha-tile-icon-border-radius', 'state-badge-border-radius', 'state-badge-with-image-border-radius', 'state-badge-with-media-image-border-radius']) assert.equal(theme[key], '0px', `${key}: icon backgrounds are square`);
+    assert.equal(theme['ha-section-border-radius'], '0px', 'dashboard sections are square');
+    assert.equal(theme['ha-dialog-header-title-font-weight'], '700', 'a dialog title takes the card heading weight');
     assert.equal(theme['ha-border-radius-2xl'], '0px', 'the adaptive dialog sets the bottom sheet corners from 2xl alone');
     assert.equal(theme['ha-button-border-radius'], '0px');
     assert.equal(theme['ha-dialog-width-lg'], undefined, 'do not constrain every native dialog to a narrow fixed width');
