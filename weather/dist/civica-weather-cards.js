@@ -1184,6 +1184,10 @@ var STYLES2 = `
 .alert-body details { margin: 0; }
 .alert-body summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; }
 .alert-body .full { white-space: pre-line; margin: 0 0 8px; }
+.alert-body h5 { margin: 8px 0 2px; font-size: var(--civica-font-size-body, 19px); font-weight: 700; line-height: 1.3; }
+.alert-body ul { margin: 0; padding-left: 22px; }
+.alert-body .when { margin: 0; }
+.none { margin: 0; font-size: var(--civica-font-size-body, 19px); line-height: 1.3; }
 .alert-icon--plain { background: color-mix(in srgb, var(--tone) 18%, var(--card-background-color)); align-items: center; }
 .flood-icon { display: block; max-width: none; }
 .hazard { display: inline-flex; align-items: center; gap: 6px; }
@@ -1206,10 +1210,40 @@ function alertHtml(a) {
       <h4 class="alert-title">${a.hazard ? `<span class="hazard">${icon(a.hazard, 20)}</span> ` : ""}${esc(a.title)}</h4>
       ${a.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
       ${a.footLink ? `<p><a href="${NRW_URL}">Check Natural Resources Wales</a> for information about flood warnings and alerts in this area.</p>` : ""}
+      ${a.sections?.length || a.link ? `<details${a.open ? " open" : ""}><summary>${a.open ? "Warning details" : "Read the full warning"}</summary>${(a.sections ?? []).map((x) => `<h5>${esc(x.heading)}</h5>${x.items ? `<ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}${x.text ? `<p class="full">${esc(x.text)}</p>` : ""}`).join("")}${a.link ? `<p><a href="${esc(a.link.href)}">${esc(a.link.label)}</a></p>` : ""}</details>` : ""}
       ${a.full ? `<details><summary>Read the full message</summary><p class="full">${esc(a.full)}</p></details>` : ""}
     </div>
   </section>`;
 }
+var GEOHASH = "0123456789bcdefghjkmnpqrstuvwxyz";
+function geohash(lat, lon, length = 9) {
+  let latR = [-90, 90];
+  let lonR = [-180, 180];
+  let bit = 0;
+  let ch = 0;
+  let even = true;
+  let out = "";
+  while (out.length < length) {
+    const r = even ? lonR : latR;
+    const v = even ? lon : lat;
+    const mid = (r[0] + r[1]) / 2;
+    if (v >= mid) {
+      ch = ch << 1 | 1;
+      r[0] = mid;
+    } else {
+      ch <<= 1;
+      r[1] = mid;
+    }
+    even = !even;
+    if (++bit === 5) {
+      out += GEOHASH[ch];
+      bit = 0;
+      ch = 0;
+    }
+  }
+  return out;
+}
+var asList = (v) => (Array.isArray(v) ? v : typeof v === "string" ? v.split(/\n+/) : []).map((x) => String(x).trim()).filter(Boolean);
 function staleNote(entity, h) {
   const fetched = Date.parse(entity?.attributes?.fetched_at ?? "");
   const limit = Number(entity?.attributes?.stale_after_seconds);
@@ -1254,12 +1288,27 @@ var CivicaWeatherAlertsCard = class extends CivicaCard {
       const upcoming = Date.parse(w2.valid_from) > now;
       const lines = [
         ...w2.headline && !/warning of/i.test(String(w2.headline)) ? [String(w2.headline)] : [],
-        `${upcoming ? "Starts" : "In force from"} ${fmtDateTime(w2.valid_from, h)} until ${fmtDateTime(w2.valid_to, h)}.`,
-        ...Array.isArray(w2.areas) && w2.areas.length ? [`Areas: ${w2.areas.join(", ")}.`] : []
+        `${upcoming ? "Starts" : "In force from"} ${fmtDateTime(w2.valid_from, h)} until ${fmtDateTime(w2.valid_to, h)}.`
       ];
-      const full = [w2.what_to_expect, w2.what_to_do].filter(Boolean).join("\n\n");
-      return alertHtml({ level, title: `${LEVEL_WORD[level]} warning${types ? ` of ${types.toLowerCase()}` : ""}${upcoming ? " (upcoming)" : ""}`, lines, full: full || void 0 });
-    }).join("") : alertHtml({ title: "No Met Office warnings for your area", lines: [`Nothing was in force or due when this was last checked${s.attributes.fetched_at ? ` at ${fmtTime(s.attributes.fetched_at, h)}` : ""}.`] });
+      const expect = asList(w2.what_to_expect);
+      const doing = asList(w2.what_to_do);
+      const more = String(w2.details ?? "").trim();
+      const updated = w2.update_description ? String(w2.update_description).trim() : "";
+      const areas = Array.isArray(w2.areas) ? w2.areas : [];
+      const stamp = w2.modified && w2.modified !== w2.issued && Date.parse(w2.modified) > Date.parse(w2.issued ?? "") ? `Updated ${fmtDateTime(w2.modified, h)}` : w2.issued ? `Issued ${fmtDateTime(w2.issued, h)}` : "";
+      const sections = [
+        ...expect.length ? [{ heading: "What should I expect?", items: expect }] : [],
+        ...doing.length ? [{ heading: "What should I do?", items: doing }] : [],
+        ...more ? [{ heading: "Further details", text: more }] : [],
+        ...areas.length ? [{ heading: "Areas affected", text: areas.join(", ") }] : [],
+        ...stamp ? [{ heading: stamp.startsWith("Updated") ? "Updated" : "Issued", text: stamp.replace(/^(Updated|Issued) /, "") }] : [],
+        ...updated ? [{ heading: "Reason for update", text: updated }] : []
+      ];
+      const lat = Number(h.config?.latitude);
+      const lon = Number(h.config?.longitude);
+      const link = Number.isFinite(lat) && Number.isFinite(lon) && w2.id ? { href: `https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings/${geohash(lat, lon)}#${encodeURIComponent(String(w2.id))}`, label: "See this warning on the Met Office website" } : void 0;
+      return alertHtml({ level, title: `${LEVEL_WORD[level]} warning${types ? ` of ${types.toLowerCase()}` : ""}${upcoming ? " (upcoming)" : ""}`, lines, sections, link, open: level !== "yellow" });
+    }).join("") : '<p class="none">No warnings</p>';
     return `<div class="group">${heading}${cards}${stale ? alertHtml({ title: "Information may be out of date", lines: [stale], neutral: true }) : ""}</div>`;
   }
   nrw() {
@@ -1275,7 +1324,6 @@ var CivicaWeatherAlertsCard = class extends CivicaCard {
     const rows = Array.isArray(s.attributes.warnings) ? s.attributes.warnings : [];
     const cleared = Array.isArray(s.attributes.cleared_warnings) ? s.attributes.cleared_warnings : [];
     const stale = staleNote(s, h);
-    const scopeKnown = s.attributes.scope?.coverage_status;
     const cards = rows.length ? [...rows].sort((a, b) => a.severity_code - b.severity_code).map((r) => {
       const level = NRW_LEVEL[r.severity_code];
       const raised = r.raised ? `Issued ${fmtDateTime(r.raised, h)}.` : "";
@@ -1286,12 +1334,7 @@ var CivicaWeatherAlertsCard = class extends CivicaCard {
         lines: [...r.region ? [`Region: ${r.region}.`] : [], ...r.tidal ? ["This is a tidal flood warning."] : [], ...raised ? [raised] : []],
         full: welsh && r.message_welsh || r.message_english || void 0
       });
-    }).join("") : alertHtml({
-      title: "Flood warnings and alerts",
-      flood: "warning",
-      footLink: true,
-      lines: scopeKnown === "no_matching_areas" ? ["No flood warning or alert area covers your home right now. This does not show that flooding is unlikely."] : ["No flood warnings or alerts were in force for your area when this was last checked."]
-    });
+    }).join("") : '<p class="none">No warnings</p>';
     const lifted = cleared.length ? `<details><summary>Warnings lifted recently (${cleared.length})</summary>${cleared.map((r) => alertHtml({ neutral: true, title: `${r.area_name ?? "Area not named"}: no longer in force`, lines: [r.severity_changed ? `Lifted ${fmtDateTime(r.severity_changed, h)}.` : ""].filter(Boolean) })).join("")}</details>` : "";
     return `<div class="group">${heading}${cards}${lifted}${stale ? alertHtml({ title: "Information may be out of date", lines: [stale], neutral: true }) : ""}</div>`;
   }
