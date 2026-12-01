@@ -1,8 +1,15 @@
 // Shared helpers and styles for the Civica weather cards.
 import PATHS from './icon-paths.json' with { type: 'json' };
 import { MET_OFFICE_LOGO } from './logo.ts';
+import { MO_ICONS, SYMBOLS } from './assets.generated.ts';
 
 export { MET_OFFICE_LOGO };
+
+/** Official Met Office weather symbol for a significant weather code, as an image with its written name as alt text. */
+export const symbolImg = (code: number | undefined, name: string, size = 44): string =>
+  code !== undefined && SYMBOLS[code] ? `<img class="symbol" src="${SYMBOLS[code]}" width="${size}" height="${Math.round((size * 40) / 44)}" alt="${esc(name)}">` : '';
+/** Official Met Office reading icon (thermometer, rain drops, wind, sunrise and so on), decorative. */
+export const moIcon = (name: string, height = 16): string => (MO_ICONS[name] ? `<img class="mo-icon" src="${MO_ICONS[name]}" height="${height}" alt="">` : '');
 
 export type Variant = 'civica' | 'met-office';
 export type WindUnit = 'mph' | 'entity';
@@ -16,7 +23,7 @@ export const icon = (name: string, size = 24): string =>
   `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="${ICON_PATHS[name] ?? ICON_PATHS['alert']}"/></svg>`;
 
 // The 30 significant weather codes the Met Office publishes. Code 4 is not used.
-export interface Symbol { name: string; icon: string }
+export interface Symbol { name: string; icon: string; code?: number }
 export const WEATHER_CODES: Record<number, Symbol> = {
   0: { name: 'Clear night', icon: 'weather-night' },
   1: { name: 'Sunny', icon: 'weather-sunny' },
@@ -50,15 +57,16 @@ export const WEATHER_CODES: Record<number, Symbol> = {
   30: { name: 'Thunder', icon: 'weather-lightning' },
 };
 // Home Assistant condition names, used only when a forecast has no Met Office code.
+const withCode = (n: number): Symbol => ({ ...WEATHER_CODES[n], code: n });
 const CONDITIONS: Record<string, Symbol> = {
-  'clear-night': WEATHER_CODES[0], sunny: WEATHER_CODES[1], partlycloudy: WEATHER_CODES[3], cloudy: WEATHER_CODES[7], fog: WEATHER_CODES[6],
-  rainy: WEATHER_CODES[12], pouring: WEATHER_CODES[15], snowy: WEATHER_CODES[24], 'snowy-rainy': WEATHER_CODES[18], hail: WEATHER_CODES[21],
-  lightning: WEATHER_CODES[30], 'lightning-rainy': WEATHER_CODES[28], windy: { name: 'Windy', icon: 'weather-windy' }, 'windy-variant': { name: 'Windy', icon: 'weather-windy' },
+  'clear-night': withCode(0), sunny: withCode(1), partlycloudy: withCode(3), cloudy: withCode(7), fog: withCode(6),
+  rainy: withCode(12), pouring: withCode(15), snowy: withCode(24), 'snowy-rainy': withCode(18), hail: withCode(21),
+  lightning: withCode(30), 'lightning-rainy': withCode(28), windy: { name: 'Windy', icon: 'weather-windy' }, 'windy-variant': { name: 'Windy', icon: 'weather-windy' },
   exceptional: { name: 'Severe weather', icon: 'weather-tornado' },
 };
 export function symbolFor(code: unknown, condition?: unknown): Symbol {
   const n = Number(code);
-  if (code !== undefined && code !== null && Number.isInteger(n) && WEATHER_CODES[n]) return WEATHER_CODES[n];
+  if (code !== undefined && code !== null && Number.isInteger(n) && WEATHER_CODES[n]) return withCode(n);
   return CONDITIONS[String(condition ?? '')] ?? { name: 'Not available', icon: 'cancel' };
 }
 
@@ -116,7 +124,11 @@ export function fmtTime(value: string | Date | undefined | null, h: Hass | undef
 export function fmtHour(value: string, h: Hass | undefined): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return MISSING;
-  return new Intl.DateTimeFormat(lang(h), { hour: hour12(h) === false ? '2-digit' : 'numeric', ...(hour12(h) === false ? { minute: '2-digit' } : {}), hour12: hour12(h), timeZone: h?.config?.time_zone }).format(d);
+  const opts = { hour: 'numeric' as const, hour12: hour12(h), timeZone: h?.config?.time_zone };
+  const f = new Intl.DateTimeFormat(lang(h), opts);
+  // A 24-hour clock has no am or pm, so write the hour as 03:00 rather than a bare 03.
+  if (!f.formatToParts(d).some((p) => p.type === 'dayPeriod')) return new Intl.DateTimeFormat(lang(h), { ...opts, hour: '2-digit', minute: '2-digit' }).format(d);
+  return f.format(d);
 }
 export function fmtDay(value: string, h: Hass | undefined, style: 'short' | 'long' = 'short'): string {
   const d = new Date(value);
@@ -152,7 +164,8 @@ export const BASE_STYLES = `
 ha-card { --ground: var(--card-background-color); --panel: var(--secondary-background-color); --fg: var(--primary-text-color); --fg-muted: var(--secondary-text-color); --edge: var(--divider-color); --pick: var(--primary-color); --on-pick: var(--text-primary-color);
   display: block; overflow: hidden; background: var(--ground); color: var(--fg); border: 1px solid var(--edge); border-radius: 0; box-shadow: none;
   font-family: var(--ha-font-family-body, Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif); font-size: var(--civica-font-size-body, 19px); line-height: 1.4; font-variant-numeric: tabular-nums; }
-ha-card[data-variant="met-office"] { --ground: #365e79; --panel: rgba(13, 13, 12, 0.4); --fg: #ffffff; --fg-muted: #ffffff; --edge: transparent; --pick: #c4e90c; --on-pick: #0d0d0c; }
+/* Met Office palette, measured from the published forecast page. These sit outside the Civica theme by design. */
+ha-card[data-variant="met-office"] { --ground: #365e79; --panel: rgba(13, 13, 12, 0.4); --panel-strong: rgba(13, 13, 12, 0.5); --fg: #ffffff; --fg-muted: #ffffff; --edge: transparent; --pick: #c4e90c; --on-pick: #0d0d0c; --rain: #44c4f3; }
 .body { padding: 15px; display: flex; flex-direction: column; gap: 15px; }
 @media (min-width: 641px) { .body { padding: 20px; } }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 15px; }
@@ -199,14 +212,15 @@ export abstract class CivicaCard<C extends { type: string; variant?: Variant }> 
     this.schedule();
   }
   set hass(h: Hass) { this._hass = h; this.schedule(); }
-  protected get variant(): Variant { return this.config?.variant ?? 'civica'; }
+  protected get variant(): Variant { return this.config?.variant ?? this.defaultVariant; }
+  protected defaultVariant: Variant = 'met-office';
   /** Repaint at most once per frame, however many state changes arrive. */
   protected schedule(): void {
     if (!this.config || !this._hass || this.raf) return;
     this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); });
   }
-  protected paint(inner: string, extraStyles = ''): void {
-    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}">${inner}</ha-card>`;
+  protected paint(inner: string, extraStyles = '', cardStyle = ''): void {
+    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${cardStyle ? ` style="${cardStyle}"` : ''}>${inner}</ha-card>`;
   }
 }
 
@@ -230,5 +244,26 @@ export class ForecastFeed {
   disconnect(): void {
     const u = this.unsub; this.unsub = undefined; this.key = '';
     u?.then((f) => f()).catch(() => undefined);
+  }
+}
+
+// The point forecast series that the Met Office Direct integration publishes through its get_forecast_series action.
+// The weather entity cannot carry the three-hourly steps or visibility, so they are read here, every 15 minutes at most.
+export class SeriesFeed {
+  rows: any[] = [];
+  private key = '';
+  private fetchedAt = 0;
+  private busy = false;
+  constructor(private onChange: () => void) {}
+  connect(hass: Hass, interval: 'three_hourly' | 'hourly' | 'daily' = 'three_hourly'): void {
+    if (this.busy) return;
+    if (this.key === interval && Date.now() - this.fetchedAt < 900_000) return;
+    this.key = interval; this.busy = true; this.fetchedAt = Date.now();
+    if (!hass.callWS) { this.busy = false; return; }
+    hass.callWS({
+      type: 'call_service', domain: 'metoffice_direct', service: 'get_forecast_series', service_data: { interval }, return_response: true,
+    }).then((r: { response?: { available?: boolean; forecast?: any[] } }) => { this.rows = r.response?.available ? (r.response.forecast ?? []) : []; })
+      .catch(() => { this.rows = []; })
+      .finally(() => { this.busy = false; this.onChange(); });
   }
 }
