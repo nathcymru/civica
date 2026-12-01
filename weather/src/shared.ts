@@ -294,3 +294,23 @@ export class LongRangeFeed {
       .finally(() => { this.busy = false; this.onChange(); });
   }
 }
+
+// Daily Air Quality Index from the Met Office Direct integration (public UK-AIR feeds).
+export interface AirQuality {
+  forecast?: { place: string; days: Array<{ day: string; index: number; band: string }> };
+  current?: { index: number; band: string; pollutants: Array<{ name: string; value: number; unit: string; index: number; band: string; station: string }> } | null;
+}
+export class AirQualityFeed {
+  data: AirQuality | null = null;
+  private fetchedAt = 0;
+  private busy = false;
+  constructor(private onChange: () => void) {}
+  connect(hass: Hass): void {
+    if (this.busy || Date.now() - this.fetchedAt < 1_800_000 || !hass.callWS) return;
+    this.busy = true; this.fetchedAt = Date.now();
+    hass.callWS({ type: 'call_service', domain: 'metoffice_direct', service: 'get_air_quality', service_data: {}, return_response: true })
+      .then((r: { response?: AirQuality & { available?: boolean } }) => { this.data = r.response?.available ? r.response : null; })
+      .catch(() => { this.data = null; })
+      .finally(() => { this.busy = false; this.onChange(); });
+  }
+}
