@@ -1,7 +1,7 @@
 // Shared helpers and styles for the Civica weather cards.
 import PATHS from './icon-paths.json' with { type: 'json' };
 import { MET_OFFICE_LOGO } from './logo.ts';
-import { MO_ICONS, SYMBOLS } from './assets.generated.ts';
+import { FLOOD_ICONS, MO_ICONS, SYMBOLS } from './assets.generated.ts';
 
 export { MET_OFFICE_LOGO };
 
@@ -9,6 +9,8 @@ export { MET_OFFICE_LOGO };
 export const symbolImg = (code: number | undefined, name: string, size = 44): string =>
   code !== undefined && SYMBOLS[code] ? `<img class="symbol" src="${SYMBOLS[code]}" width="${size}" height="${Math.round((size * 40) / 44)}" alt="${esc(name)}">` : '';
 /** Official Met Office reading icon (thermometer, rain drops, wind, sunrise and so on), decorative. */
+/** Official flood warning icons: alert, warning and severe. Decorative; the level is written in words beside it. */
+export const floodIcon = (level: 'alert' | 'warning' | 'severe', width = 56): string => (FLOOD_ICONS[level] ? `<img class="flood-icon" src="${FLOOD_ICONS[level]}" width="${width}" height="${Math.round((width * 100) / 120)}" alt="">` : '');
 export const moIcon = (name: string, height = 16): string => (MO_ICONS[name] ? `<img class="mo-icon" src="${MO_ICONS[name]}" height="${height}" alt="">` : '');
 
 export type Variant = 'civica' | 'met-office';
@@ -273,6 +275,22 @@ export class SeriesFeed {
       type: 'call_service', domain: 'metoffice_direct', service: 'get_forecast_series', service_data: { interval }, return_response: true,
     }).then((r: { response?: { available?: boolean; forecast?: any[] } }) => { this.rows = r.response?.available ? (r.response.forecast ?? []) : []; })
       .catch(() => { this.rows = []; })
+      .finally(() => { this.busy = false; this.onChange(); });
+  }
+}
+
+// Daily percentile series from the Met Office Direct integration, for the outlook beyond the point forecast.
+export class LongRangeFeed {
+  series: Record<string, { unit?: string; rows: Array<{ time: string; values: Record<string, number> }> }> = {};
+  private fetchedAt = 0;
+  private busy = false;
+  constructor(private onChange: () => void) {}
+  connect(hass: Hass): void {
+    if (this.busy || Date.now() - this.fetchedAt < 10_800_000 || !hass.callWS) return;
+    this.busy = true; this.fetchedAt = Date.now();
+    hass.callWS({ type: 'call_service', domain: 'metoffice_direct', service: 'get_long_range', service_data: {}, return_response: true })
+      .then((r: { response?: { available?: boolean; series?: LongRangeFeed['series'] } }) => { this.series = r.response?.available ? (r.response.series ?? {}) : {}; })
+      .catch(() => { this.series = {}; })
       .finally(() => { this.busy = false; this.onChange(); });
   }
 }
