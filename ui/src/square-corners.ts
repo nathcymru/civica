@@ -16,6 +16,8 @@ export const SQUARE_CORNER_STYLES: Record<string, string> = {
   'ha-config-navigation-list': '.icon-background { border-radius: 0; }',
   // The expand arrow of a filter or target group.
   'ha-expansion-panel': '.summary-icon { border-radius: 0; }',
+  // The minus and plus buttons beside a thermostat dial draw a 50% circle.
+  'ha-outlined-icon-button': 'ha-button::part(base), ha-button::after { border-radius: 0; }',
   // The title of the more-info dialog sets its own 20px regular text, so the
   // dialog title keys do not reach it. It takes the card heading role instead.
   'ha-more-info-dialog': '.title { font-size: var(--civica-font-size-heading); font-weight: 700; line-height: 1.45; }',
