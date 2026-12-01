@@ -1,0 +1,19 @@
+// Entry point: registers every Civica weather card and lists it in the dashboard card picker.
+import { CivicaWeatherNowCard, CivicaWeatherHourlyCard, CivicaWeatherDailyCard } from './forecast-cards.ts';
+import { CivicaWeatherAlertsCard } from './alerts-card.ts';
+import { CivicaSunMoonCard } from './sun-moon-card.ts';
+
+const CARDS = [
+  { tag: 'civica-weather-now-card', ctor: CivicaWeatherNowCard, name: 'Civica weather now', description: 'Current conditions with the Met Office reading, feels like temperature, rain chance and wind.' },
+  { tag: 'civica-weather-hourly-card', ctor: CivicaWeatherHourlyCard, name: 'Civica hour by hour forecast', description: 'The next hours of forecast as an accessible table.' },
+  { tag: 'civica-weather-daily-card', ctor: CivicaWeatherDailyCard, name: 'Civica forecast days', description: 'Choose a day to see its highest and lowest temperature, rain chance and wind.' },
+  { tag: 'civica-weather-alerts-card', ctor: CivicaWeatherAlertsCard, name: 'Civica weather and flood warnings', description: 'Met Office weather warnings and Natural Resources Wales flood warnings as icon-led alerts.' },
+  { tag: 'civica-sun-moon-card', ctor: CivicaSunMoonCard, name: 'Civica sun and moon', description: 'Dawn, sunrise, solar noon, sunset and dusk, with the moon phase when a moon sensor is set.' },
+] as const;
+
+const w = window as unknown as { customCards?: Array<Record<string, unknown>> };
+w.customCards = w.customCards || [];
+for (const c of CARDS) {
+  if (!customElements.get(c.tag)) customElements.define(c.tag, c.ctor);
+  if (!w.customCards.some((x) => x.type === c.tag)) w.customCards.push({ type: c.tag, name: c.name, description: c.description, preview: true, documentationURL: 'https://nathcymru.github.io/civica/' });
+}

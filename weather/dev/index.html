@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>civica weather cards preview</title>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <main>
+    <h1>Weather cards preview</h1>
+    <p>This preview uses sample weather. It does not read your home.</p>
+    <form class="preview-controls" onsubmit="return false">
+      <label>Mode <select id="preview-mode"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Look <select id="preview-variant"><option value="civica">Civica</option><option value="met-office">Met Office colours</option></select></label>
+      <label>Warnings <select id="preview-warnings"><option value="active">Active warnings</option><option value="none">None in force</option><option value="down">Feed unavailable</option></select></label>
+    </form>
+    <div id="mount" style="display:flex;flex-direction:column;gap:15px"></div>
+  </main>
+  <script type="module" src="harness.js"></script>
+</body>
+</html>
