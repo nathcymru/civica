@@ -172,5 +172,5 @@ export function matrixHtml(impact: number | null, likelihood: number | null, lev
     const on = l === likelihood - 1 && i === impact - 1;
     return `<td${on ? ` class="on on-${level}" aria-label="${esc(IMPACTS[i])} impact, ${esc(LIKELIHOODS[l].word.toLowerCase())} likelihood: this warning"` : ''}>${on ? '&#10003;' : ''}</td>`;
   }).join('')}</tr>`).join('');
-  return `<table class="matrix"><caption class="vh">Impact and likelihood</caption><thead><tr><td></td>${IMPACTS.map((i) => `<th scope="col">${esc(i)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<div class="matrix-scroll" tabindex="0" role="region" aria-label="Impact and likelihood grid, scroll sideways if needed"><table class="matrix"><caption class="vh">Impact and likelihood</caption><thead><tr><td></td>${IMPACTS.map((i) => `<th scope="col">${esc(i)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }

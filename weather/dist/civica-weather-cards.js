@@ -547,7 +547,7 @@ function matrixHtml(impact, likelihood, level) {
     const on = l === likelihood - 1 && i === impact - 1;
     return `<td${on ? ` class="on on-${level}" aria-label="${esc(IMPACTS[i])} impact, ${esc(LIKELIHOODS[l].word.toLowerCase())} likelihood: this warning"` : ""}>${on ? "&#10003;" : ""}</td>`;
   }).join("")}</tr>`).join("");
-  return `<table class="matrix"><caption class="vh">Impact and likelihood</caption><thead><tr><td></td>${IMPACTS.map((i) => `<th scope="col">${esc(i)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+  return `<div class="matrix-scroll" tabindex="0" role="region" aria-label="Impact and likelihood grid, scroll sideways if needed"><table class="matrix"><caption class="vh">Impact and likelihood</caption><thead><tr><td></td>${IMPACTS.map((i) => `<th scope="col">${esc(i)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // weather/src/forecast-cards.ts
@@ -1451,7 +1451,8 @@ button.alert { font: inherit; text-align: left; cursor: pointer; width: 100%; pa
 .sec .full { white-space: pre-line; overflow-wrap: anywhere; }
 .pair { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .pair span { font-weight: 700; }
-.matrix { border-collapse: separate; border-spacing: 3px; width: 100%; max-width: 520px; table-layout: fixed; font-size: 16px; }
+.matrix-scroll { overflow-x: auto; max-width: 100%; }
+.matrix { min-width: 440px; border-collapse: separate; border-spacing: 3px; width: 100%; max-width: 520px; table-layout: fixed; font-size: 16px; }
 .matrix th, .matrix td { padding: 6px 4px; text-align: center; font-weight: 400; background: rgba(13, 13, 12, 0.35); }
 .matrix thead th, .matrix thead td { font-weight: 700; background: transparent; }
 .matrix tbody th { text-align: left; font-weight: 700; width: 28%; background: transparent; }
