@@ -1888,7 +1888,8 @@ function updateBrand(app, targets) {
       style.dataset.civicaHeader = "";
       style.textContent = `.toolbar { --wa-focus-ring-color: var(--civica-focus-on-bar); }
         .toolbar ha-menu-button { order: -1; }
-        .toolbar::before { content: ''; display: var(--civica-header-logo-display, none); flex: none; align-self: center; width: 150px; max-width: 40vw; height: 20px; margin: 0 8px 0 16px; background: var(--civica-header-logo) no-repeat left center / contain; }`;
+        .toolbar::before { content: ''; display: var(--civica-header-logo-display, none); flex: none; align-self: center; width: 150px; max-width: 40vw; height: 20px; margin: 0 8px 0 16px; background: var(--civica-header-logo) no-repeat left center / contain; }
+        @media (max-width: 640px) { .toolbar::before { width: 92px; height: 16px; margin: 0 4px 0 8px; } }`;
       host.shadowRoot.append(style);
       sidebarStyles.add(style);
     }
