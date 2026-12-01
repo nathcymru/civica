@@ -124,7 +124,11 @@ export function fmtTime(value: string | Date | undefined | null, h: Hass | undef
 export function fmtHour(value: string, h: Hass | undefined): string {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return MISSING;
-  return new Intl.DateTimeFormat(lang(h), { hour: hour12(h) === false ? '2-digit' : 'numeric', ...(hour12(h) === false ? { minute: '2-digit' } : {}), hour12: hour12(h), timeZone: h?.config?.time_zone }).format(d);
+  const opts = { hour: 'numeric' as const, hour12: hour12(h), timeZone: h?.config?.time_zone };
+  const f = new Intl.DateTimeFormat(lang(h), opts);
+  // A 24-hour clock has no am or pm, so write the hour as 03:00 rather than a bare 03.
+  if (!f.formatToParts(d).some((p) => p.type === 'dayPeriod')) return new Intl.DateTimeFormat(lang(h), { ...opts, hour: '2-digit', minute: '2-digit' }).format(d);
+  return f.format(d);
 }
 export function fmtDay(value: string, h: Hass | undefined, style: 'short' | 'long' = 'short'): string {
   const d = new Date(value);
