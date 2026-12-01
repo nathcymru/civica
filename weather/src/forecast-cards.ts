@@ -168,6 +168,7 @@ function fromSeries(r: any, unit: string | undefined): any {
   };
 }
 
+const HEADER_VARS: Array<[string, string]> = [['--app-header-background-color', '#0d0d0c'], ['--app-header-text-color', '#ffffff'], ['--app-header-selection-bar-color', '#c4e90c']];
 type View = 'daily' | 'detailed' | 'map' | 'long' | 'video';
 type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
 const FILTERS: Array<{ key: Filter; label: string }> = [
@@ -244,8 +245,22 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     for (const k of ['days', 'hours'] as const) if (c[k] !== undefined && !(Number.isInteger(c[k]) && c[k]! >= 1 && c[k]! <= 48)) throw new Error(`"${k}" must be a whole number from 1 to 48`);
   }
   getCardSize() { return 12; }
-  connectedCallback() { this.schedule(); }
-  disconnectedCallback() { this.hourly.disconnect(); this.daily.disconnect(); }
+  private headerHost: HTMLElement | null = null;
+  connectedCallback() { this.schedule(); if (this.pageMode) this.brandHeader(true); }
+  disconnectedCallback() { this.hourly.disconnect(); this.daily.disconnect(); this.brandHeader(false); }
+  // The dashboard header sits outside the card. Custom properties set on its host element inherit into it,
+  // so the page can carry the Met Office header colours without touching any shadow root.
+  private brandHeader(on: boolean) {
+    if (!on) { for (const k of HEADER_VARS) this.headerHost?.style.removeProperty(k[0]); this.headerHost = null; return; }
+    let node: Node | null = this;
+    while (node) {
+      const root: Node = (node as Element).getRootNode?.() ?? node;
+      const host = (root as ShadowRoot).host as HTMLElement | undefined;
+      if (host?.localName === 'hui-root') { this.headerHost = host; break; }
+      node = host ?? null;
+    }
+    for (const [k, v] of HEADER_VARS) this.headerHost?.style.setProperty(k, v);
+  }
   // Later days that the daily forecast does not reach, built from the three-hourly steps when at least five of the eight steps are present.
   private extraDays(daily: any[], steps: any[], h: Hass): any[] {
     const last = daily.length ? dayKey(daily[daily.length - 1].datetime, h) : '';

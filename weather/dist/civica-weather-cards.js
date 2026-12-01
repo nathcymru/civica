@@ -533,6 +533,7 @@ function fromSeries(r, unit) {
     metoffice_weather_code: num(r.significantWeatherCode)
   };
 }
+var HEADER_VARS = [["--app-header-background-color", "#0d0d0c"], ["--app-header-text-color", "#ffffff"], ["--app-header-selection-bar-color", "#c4e90c"]];
 var FILTERS = [
   { key: "wind", label: "Wind" },
   { key: "temperature", label: "Temperature" },
@@ -612,12 +613,35 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
   getCardSize() {
     return 12;
   }
+  headerHost = null;
   connectedCallback() {
     this.schedule();
+    if (this.pageMode) this.brandHeader(true);
   }
   disconnectedCallback() {
     this.hourly.disconnect();
     this.daily.disconnect();
+    this.brandHeader(false);
+  }
+  // The dashboard header sits outside the card. Custom properties set on its host element inherit into it,
+  // so the page can carry the Met Office header colours without touching any shadow root.
+  brandHeader(on) {
+    if (!on) {
+      for (const k of HEADER_VARS) this.headerHost?.style.removeProperty(k[0]);
+      this.headerHost = null;
+      return;
+    }
+    let node = this;
+    while (node) {
+      const root = node.getRootNode?.() ?? node;
+      const host = root.host;
+      if (host?.localName === "hui-root") {
+        this.headerHost = host;
+        break;
+      }
+      node = host ?? null;
+    }
+    for (const [k, v] of HEADER_VARS) this.headerHost?.style.setProperty(k, v);
   }
   // Later days that the daily forecast does not reach, built from the three-hourly steps when at least five of the eight steps are present.
   extraDays(daily, steps, h) {
