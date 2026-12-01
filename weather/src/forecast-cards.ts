@@ -12,7 +12,7 @@ type Section = 'now' | 'days' | 'hourly' | 'details';
 const ALL: Section[] = ['now', 'days', 'hourly', 'details'];
 interface ForecastConfig {
   type: string; entity?: string; title?: string; wind_unit?: WindUnit; show_logo?: boolean; sections?: Section[];
-  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; variant?: 'civica' | 'met-office';
+  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; view?: 'daily' | 'detailed' | 'map' | 'long' | 'video'; variant?: 'civica' | 'met-office';
 }
 
 const STYLES = `
@@ -328,8 +328,10 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (c.map_card) tabs.push({ key: 'map', label: 'Map forecast' });
     if (outlook.length) tabs.push({ key: 'long', label: 'Long range forecast' });
     if (c.show_video !== false) tabs.push({ key: 'video', label: 'UK video forecast' });
-    if (!tabs.some((t) => t.key === this.view)) this.view = 'daily';
-    const nav = `<nav class="views" aria-label="Forecast views"><ul>${tabs.map((t) => `<li><button type="button" data-view="${t.key}" aria-pressed="${t.key === this.view}">${t.label}</button></li>`).join('')}</ul></nav>`;
+    // A fixed view puts one forecast view on its own dashboard tab, so no tab row is drawn.
+    if (c.view) this.view = c.view;
+    else if (!tabs.some((t) => t.key === this.view)) this.view = 'daily';
+    const nav = c.view ? '' : `<nav class="views" aria-label="Forecast views"><ul>${tabs.map((t) => `<li><button type="button" data-view="${t.key}" aria-pressed="${t.key === this.view}">${t.label}</button></li>`).join('')}</ul></nav>`;
     const heroless = { colour: back.colour, hero: '' };
     let grid = '';
     if (this.view === 'daily') {
