@@ -1,7 +1,7 @@
 // Forecast cards laid out in the order of the Met Office forecast page:
 // next hour, forecast days, hourly forecast, then the selected day's detail cards.
 import {
-  CivicaCard, ForecastFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
+  CivicaCard, ForecastFeed, LongRangeFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
 import { CivicaWeatherAlertsCard } from './alerts-card.ts';
@@ -12,7 +12,7 @@ type Section = 'now' | 'days' | 'hourly' | 'details';
 const ALL: Section[] = ['now', 'days', 'hourly', 'details'];
 interface ForecastConfig {
   type: string; entity?: string; title?: string; wind_unit?: WindUnit; show_logo?: boolean; sections?: Section[];
-  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; variant?: 'civica' | 'met-office';
+  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; variant?: 'civica' | 'met-office';
 }
 
 const STYLES = `
@@ -87,6 +87,11 @@ ha-card[data-page] { min-height: 100%; border: 0; overflow: visible; }
 .a-now { grid-area: now; min-width: 0; } .a-alerts { grid-area: alerts; min-width: 0; } .a-days { grid-area: days; min-width: 0; } .a-hourly { grid-area: hourly; min-width: 0; } .a-details { grid-area: details; min-width: 0; display: flex; flex-direction: column; gap: 8px; } .a-updated { grid-area: updated; }
 .a-now .hero { min-height: 0; padding-left: 0; padding-right: 0; }
 .slot-sun { min-width: 0; }
+.dtext.strong { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.video-frame { position: relative; aspect-ratio: 16 / 9; background: #0d0d0c; }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+ha-card[data-page] .lr-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+
 .views { padding: 8px 12px 0; }
 .views ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .views button, .btn, .chip { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 0; background: rgba(13, 13, 12, 0.7); color: #ffffff; cursor: pointer; font-size: 16px; font-weight: 600; }
@@ -161,7 +166,7 @@ function fromSeries(r: any, unit: string | undefined): any {
   };
 }
 
-type View = 'daily' | 'detailed' | 'map';
+type View = 'daily' | 'detailed' | 'map' | 'long' | 'video';
 type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
 const FILTERS: Array<{ key: Filter; label: string }> = [
   { key: 'wind', label: 'Wind' }, { key: 'temperature', label: 'Temperature' }, { key: 'rain', label: 'Rain and snow' },
@@ -171,12 +176,54 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 const windWord = (mph: number | null) => (mph === null ? '' : mph <= 3 ? 'Calm' : mph <= 12 ? 'Gentle breeze' : mph <= 16 ? 'Light winds' : '');
 const toMph = (v: unknown, unit: string | undefined) => { const n = num(v); return n === null ? null : n * (({ 'km/h': 0.621371, 'm/s': 2.23694, mph: 1, kn: 1.15078 } as Record<string, number>)[unit ?? 'km/h'] ?? 0.621371); };
 
+// The UK video forecast, from the Met Office's own public video player.
+const VIDEO_URL = 'https://players.brightcove.net/2310970326001/Yk2siaFBf_default/index.html?playlistId=2320300299001';
+
+interface OutlookDay {
+  date: string; datetime: string;
+  high?: Range3; low?: Range3; wind?: Range3; gust?: Range3; rain?: Range3; sun?: Range3; uv?: Range3; code?: number;
+}
+interface Range3 { lo: number; mid: number; hi: number }
+const addDay = (key: string, n: number) => { const d = new Date(`${key}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+/**
+ * Days beyond the point forecast, from the daily products of the probabilistic forecast.
+ * Each range runs from the 25th to the 75th percentile: the middle half of the forecast outcomes.
+ * A daily total or mean is stamped at the end of its day, so day D is read at midnight starting D + 1.
+ * The daytime high is the 12 hour maximum ending 18:00 and the night low is the 12 hour minimum ending 06:00 on D + 1.
+ */
+function outlookDays(series: LongRangeFeed['series'], firstDay: string): OutlookDay[] {
+  const row = (key: string, stamp: string) => series[key]?.rows.find((r) => r.time.startsWith(stamp));
+  const range = (r: { values: Record<string, number> } | undefined, k = 1): Range3 | undefined => {
+    const v = r?.values; if (!v || v['25'] === undefined || v['75'] === undefined) return undefined;
+    return { lo: v['25'] * k, mid: (v['50'] ?? (v['25'] + v['75']) / 2) * k, hi: v['75'] * k };
+  };
+  const last = Object.values(series).flatMap((x) => x.rows.map((r) => r.time.slice(0, 10))).sort().pop() ?? firstDay;
+  const out: OutlookDay[] = [];
+  for (let day = firstDay; addDay(day, 1) <= last && out.length < 14; day = addDay(day, 1)) {
+    const next = addDay(day, 1);
+    const high = range(row('airTemperature1p5mMaximumPt12h', `${day}T18`));
+    const low = range(row('airTemperature1p5mMinimumPt12h', `${next}T06`));
+    if (!high && !low) continue;
+    const code = row('weatherCodeMode3hourPt24h', `${next}T00`)?.values['50'];
+    out.push({
+      date: day, datetime: `${day}T12:00:00Z`, high, low,
+      wind: range(row('windSpeed10mMeanPt24h', `${next}T00`)), gust: range(row('windSpeedOfGust10mMaximumPt24h', `${next}T00`)),
+      rain: range(row('lweThicknessOfPrecipitationAmountSumPt24h', `${next}T00`), series.lweThicknessOfPrecipitationAmountSumPt24h?.unit === 'm' ? 1000 : 1),
+      sun: range(row('durationOfSunshineSumPt24h', `${next}T00`), 1 / 3600), uv: range(row('ultravioletIndexMaximumPt24h', `${next}T00`)),
+      code: code === undefined ? undefined : Math.round(code),
+    });
+  }
+  return out;
+}
+const span = (r: Range3 | undefined, fmt: (n: number) => string) => (r ? (fmt(r.lo) === fmt(r.hi) ? fmt(r.lo) : `${fmt(r.lo)} to ${fmt(r.hi)}`) : '–');
+
 export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   protected presetSections: Section[] = ALL;
   protected presetLogo = true;
   private hourly = new ForecastFeed(() => this.schedule());
   private daily = new ForecastFeed(() => this.schedule());
   private series = new SeriesFeed(() => this.schedule());
+  private longRange = new LongRangeFeed(() => this.schedule());
   private fine = new SeriesFeed(() => this.schedule());
   private selected = 0;
   private view: View = 'daily';
@@ -240,7 +287,11 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (this.pageMode) this.fine.connect(h, 'hourly');
     const steps = this.series.rows.map((r) => fromSeries(r, unit));
     const fineRows = this.fine.rows.map((r) => fromSeries(r, unit));
-    const days = [...this.daily.items, ...this.extraDays(this.daily.items, steps, h)].slice(0, c.days ?? 10);
+    if (this.pageMode) this.longRange.connect(h);
+    const base = [...this.daily.items, ...this.extraDays(this.daily.items, steps, h)];
+    const lastKey = base.length ? dayKey(base[base.length - 1].datetime, h) : '';
+    const outlook = this.pageMode && lastKey ? outlookDays(this.longRange.series, addDay(lastKey, 1)) : [];
+    const days = [...base, ...outlook.slice(0, 3).map((o) => ({ datetime: o.datetime, extra: true, outlook: true, metoffice_weather_code: o.code, temperature: o.high?.mid ?? null, templow: o.low?.mid ?? null }))].slice(0, c.days ?? 10);
     if (this.selected >= days.length) this.selected = 0;
     const now = Date.now();
     const hourlyAll = (fineRows.length ? fineRows : this.hourly.items).filter((f) => new Date(f.datetime).getTime() > now - 3600_000);
@@ -257,7 +308,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const back = backdrop(bgCode ?? undefined, this.selected === 0 && sunDown);
     const fetched = s.attributes.fetched_at ?? s.last_updated;
     const updated = `<p class="updated">Updated at ${esc(fmtTime(fetched, h))}</p>`;
-    if (this.pageMode) { this.drawPage(s, h, want, unit, back, logo, days, hourlyAll, dayItem, dayHours, dayVis, steps, updated); return; }
+    if (this.pageMode) { this.drawPage(s, h, want, unit, back, logo, days, hourlyAll, dayItem, dayHours, dayVis, steps, updated, outlook); return; }
     const parts: string[] = [];
     if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back));
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
@@ -268,10 +319,12 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   }
 
   /** The full page: the three views of the Met Office forecast page, in a grid that fills the width. */
-  private drawPage(s: any, h: Hass, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }, logo: string, days: any[], hourlyAll: any[], dayItem: any, dayHours: any[], dayVis: number[], steps: any[], updated: string) {
+  private drawPage(s: any, h: Hass, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }, logo: string, days: any[], hourlyAll: any[], dayItem: any, dayHours: any[], dayVis: number[], steps: any[], updated: string, outlook: OutlookDay[]) {
     const c = this.config;
     const tabs: Array<{ key: View; label: string }> = [{ key: 'daily', label: 'Daily forecast' }, { key: 'detailed', label: 'Detailed forecast' }];
     if (c.map_card) tabs.push({ key: 'map', label: 'Map forecast' });
+    if (outlook.length) tabs.push({ key: 'long', label: 'Long range forecast' });
+    if (c.show_video !== false) tabs.push({ key: 'video', label: 'UK video forecast' });
     if (!tabs.some((t) => t.key === this.view)) this.view = 'daily';
     const nav = `<nav class="views" aria-label="Forecast views"><ul>${tabs.map((t) => `<li><button type="button" data-view="${t.key}" aria-pressed="${t.key === this.view}">${t.label}</button></li>`).join('')}</ul></nav>`;
     const heroless = { colour: back.colour, hero: '' };
@@ -285,6 +338,10 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
           ${this.pastHtml(want, h)}</div>`;
     } else if (this.view === 'detailed') {
       grid = `<div class="a-days">${this.daysHtml(days, h)}</div><div class="a-hourly">${this.detailedHtml(dayHours, dayItem, want, unit, h)}</div>`;
+    } else if (this.view === 'long') {
+      grid = `<div class="a-hourly">${this.longHtml(outlook, want, unit, h)}</div>`;
+    } else if (this.view === 'video') {
+      grid = `<div class="a-hourly">${this.videoHtml()}</div>`;
     } else {
       grid = '<div class="a-hourly" data-slot="map"></div>';
     }
@@ -317,6 +374,32 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const el = document.createElement(tag) as HTMLElement & { setConfig?: (c: unknown) => void };
     try { el.setConfig?.(config); } catch { /* a card that rejects its configuration stays empty */ }
     return el;
+  }
+
+
+  private longHtml(days: OutlookDay[], want: WindUnit, unit: string | undefined, h: Hass): string {
+    const f = MS_TO[unit ?? 'km/h'] ?? 3.6;
+    const wind = (r: Range3 | undefined) => (r ? span({ lo: r.lo * f, mid: r.mid * f, hi: r.hi * f }, (n) => fmtWind(n, unit, want).replace(/mph$|km\/h$|m\/s$|kn$/, '')) : '–');
+    const unitWord = want === 'mph' ? 'mph' : (unit ?? 'km/h');
+    const cards = days.map((d) => `<article class="dcard lr">
+      <h4>${esc(fmtDay(d.datetime, h, 'long'))}</h4>
+      <p class="dlabel">Temperature</p>
+      <div class="dpair"><div><p class="dlabel">Highest</p><p class="dtext strong">${esc(span(d.high, (n) => `${Math.round(n)}°`))}</p></div><div><p class="dlabel">Lowest</p><p class="dtext strong">${esc(span(d.low, (n) => `${Math.round(n)}°`))}</p></div></div>
+      <p class="dlabel">Rainfall</p><p class="dtext strong">${esc(d.rain ? (d.rain.hi < 0.05 ? 'No rain expected' : span(d.rain, (n) => (n < 10 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString())) + 'mm') : '–')}</p>
+      <p class="dlabel">Wind</p>
+      <div class="dpair"><div><p class="dlabel">Average speed</p><p class="dtext strong">${esc(wind(d.wind))}${d.wind ? esc(unitWord) : ''}</p></div><div><p class="dlabel">Max gusts</p><p class="dtext strong">${esc(wind(d.gust))}${d.gust ? esc(unitWord) : ''}</p></div></div>
+      ${d.sun ? `<p class="dlabel">Sunshine</p><p class="dtext strong">${esc(span(d.sun, (n) => `${Math.round(n)}`))} hours</p>` : ''}
+      ${d.uv ? `<p class="dlabel">UV</p><p class="dtext strong">${esc(span(d.uv, (n) => `${Math.round(n)}`))}</p>` : ''}
+    </article>`).join('');
+    return `<section aria-labelledby="h-long"><div class="panel-head"><h3 id="h-long">Long range forecast</h3></div>
+      <div class="pad" style="background:var(--panel)"><p class="empty">Typical conditions for each day this far ahead. Each range covers the middle half of the forecast outcomes, so the further ahead, the wider it is.</p></div>
+      <div class="cards lr-cards">${cards}</div></section>`;
+  }
+
+  private videoHtml(): string {
+    const src = this.config.video_url ?? VIDEO_URL;
+    return `<section aria-labelledby="h-video"><div class="panel-head"><h3 id="h-video">UK video forecast</h3></div>
+      <div class="video-frame"><iframe src="${esc(src)}" title="UK video forecast" allow="autoplay; fullscreen; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>`;
   }
 
   private pastHtml(want: WindUnit, h: Hass): string {

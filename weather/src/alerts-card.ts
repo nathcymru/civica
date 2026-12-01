@@ -1,5 +1,5 @@
 // Met Office weather warnings and Natural Resources Wales flood warnings, shown as icon-led alerts.
-import { CivicaCard, Variant, WARNING_COLOURS, esc, fmtDateTime, fmtTime, icon, isUnavailable } from './shared.ts';
+import { CivicaCard, Variant, WARNING_COLOURS, esc, floodIcon, fmtDateTime, fmtTime, icon, isUnavailable } from './shared.ts';
 
 type Level = 'red' | 'amber' | 'yellow';
 interface AlertsConfig {
@@ -33,25 +33,31 @@ const STYLES = `
 .alert-body details { margin: 0; }
 .alert-body summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; }
 .alert-body .full { white-space: pre-line; margin: 0 0 8px; }
+.alert-icon--plain { background: color-mix(in srgb, var(--tone) 18%, var(--card-background-color)); align-items: center; }
+.flood-icon { display: block; max-width: none; }
 .hazard { display: inline-flex; align-items: center; gap: 6px; }
 ${(Object.keys(WARNING_COLOURS) as Level[]).map((l) => `.alert--${l} { --tone: ${WARNING_COLOURS[l].fill}; --on-tone: ${WARNING_COLOURS[l].on}; }`).join('\n')}
 ha-card[data-variant="met-office"] .alert { background: var(--panel); color: #ffffff; border: 1px solid var(--tone); }
 ha-card[data-variant="met-office"] .alert--neutral { --tone: rgba(13, 13, 12, 0.5); --on-tone: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
 ha-card[data-variant="met-office"] .alert:not(.alert--neutral):not(.alert--red):not(.alert--amber):not(.alert--yellow) { --tone: rgba(13, 13, 12, 0.5); --on-tone: #ffffff; border-color: rgba(255, 255, 255, 0.4); }
+ha-card[data-variant="met-office"] .alert-icon--plain { background: rgba(13, 13, 12, 0.5); }
 ha-card[data-variant="met-office"] .alert-body a, ha-card[data-variant="met-office"] .alert-body summary { color: #ffffff; }
 .alert--neutral { --on-tone: var(--card-background-color); }
 `;
 
-interface Shown { level?: Level; title: string; lines: string[]; full?: string; hazard?: string; neutral?: boolean }
+interface Shown { level?: Level; title: string; lines: string[]; full?: string; hazard?: string; neutral?: boolean; flood?: 'alert' | 'warning' | 'severe'; footLink?: boolean }
+const NRW_URL = 'https://flood-warning.naturalresources.wales/';
+const NRW_ICON: Record<number, 'alert' | 'warning' | 'severe'> = { 1: 'severe', 2: 'warning', 3: 'alert' };
 
 function alertHtml(a: Shown): string {
   const tone = a.level ? `alert--${a.level}` : a.neutral ? 'alert--neutral' : '';
   const ic = a.level ? LEVEL_ICON[a.level] : a.neutral ? 'alert-circle-outline' : 'information-outline';
   return `<section class="alert ${tone}" role="group" aria-label="${esc(a.title)}">
-    <span class="alert-icon">${icon(ic, 28)}</span>
+    <span class="alert-icon${a.flood ? ' alert-icon--plain' : ''}">${a.flood ? floodIcon(a.flood, 64) : icon(ic, 28)}</span>
     <div class="alert-body">
       <h4 class="alert-title">${a.hazard ? `<span class="hazard">${icon(a.hazard, 20)}</span> ` : ''}${esc(a.title)}</h4>
       ${a.lines.map((l) => `<p>${esc(l)}</p>`).join('')}
+      ${a.footLink ? `<p><a href="${NRW_URL}">Check Natural Resources Wales</a> for information about flood warnings and alerts in this area.</p>` : ''}
       ${a.full ? `<details><summary>Read the full message</summary><p class="full">${esc(a.full)}</p></details>` : ''}
     </div>
   </section>`;
@@ -117,7 +123,7 @@ export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
     const status = h.states[c.nrw_status ?? D.nrw_status];
     const heading = '<h3>Natural Resources Wales flood warnings</h3>';
     if (isUnavailable(s) || s.attributes.warnings === null || s.attributes.warnings === undefined || (status && status.state !== 'available' && !Array.isArray(s.attributes.warnings))) {
-      return `<div class="group">${heading}${alertHtml({ title: 'Flood warning information is not available', lines: ['Flood warnings could not be checked. Look at the Natural Resources Wales website for the latest warnings.'], neutral: true })}</div>`;
+      return `<div class="group">${heading}${alertHtml({ title: 'Flood warning information is not available', lines: ['Flood warnings could not be checked.'], neutral: true, flood: 'warning', footLink: true })}</div>`;
     }
     const welsh = (h.locale?.language ?? h.language ?? '').startsWith('cy');
     const rows: any[] = Array.isArray(s.attributes.warnings) ? s.attributes.warnings : [];
@@ -129,13 +135,13 @@ export class CivicaWeatherAlertsCard extends CivicaCard<AlertsConfig> {
         const level = NRW_LEVEL[r.severity_code];
         const raised = r.raised ? `Issued ${fmtDateTime(r.raised, h)}.` : '';
         return alertHtml({
-          level, title: `${r.severity ? String(r.severity).replace(/^./, (m: string) => m.toUpperCase()) : 'Flood warning'}: ${r.area_name ?? 'Area not named'}`,
+          level, flood: NRW_ICON[r.severity_code], title: `${r.severity ? String(r.severity).replace(/^./, (m: string) => m.toUpperCase()) : 'Flood warning'}: ${r.area_name ?? 'Area not named'}`,
           lines: [...(r.region ? [`Region: ${r.region}.`] : []), ...(r.tidal ? ['This is a tidal flood warning.'] : []), ...(raised ? [raised] : [])],
           full: (welsh && r.message_welsh) || r.message_english || undefined
         });
       }).join('')
       : alertHtml({
-        title: 'No flood warnings in force',
+        title: 'Flood warnings and alerts', flood: 'warning', footLink: true,
         lines: scopeKnown === 'no_matching_areas'
           ? ['No flood warning or alert area covers your home right now. This does not show that flooding is unlikely.']
           : ['No flood warnings or alerts were in force for your area when this was last checked.'],
