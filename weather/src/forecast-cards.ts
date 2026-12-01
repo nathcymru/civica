@@ -1,7 +1,7 @@
 // Forecast cards laid out in the order of the Met Office forecast page:
 // next hour, forecast days, hourly forecast, then the selected day's detail cards.
 import {
-  CivicaCard, ForecastFeed, MET_OFFICE_LOGO, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom,
+  CivicaCard, ForecastFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
 
@@ -115,11 +115,29 @@ const windArrow = (bearing: unknown) => {
 const rainIcon = (p: number | null) => moIcon(p !== null && p >= 40 ? 'raindrops-blue' : 'raindrops', 16);
 const range = (xs: Array<number | null>) => { const v = xs.filter((x): x is number => x !== null); return v.length ? { hi: Math.max(...v), lo: Math.min(...v) } : null; };
 
+
+const MS_TO: Record<string, number> = { 'm/s': 1, 'km/h': 3.6, mph: 2.23694, kn: 1.94384 };
+// Three-hourly steps carry the highest and lowest temperature of the step, so the middle of the two stands in for the reading.
+function fromSeries(r: any, unit: string | undefined): any {
+  const f = MS_TO[unit ?? 'km/h'] ?? 3.6;
+  const w = (v: unknown) => (num(v) === null ? null : num(v)! * f);
+  const hi = num(r.maxScreenAirTemp); const lo = num(r.minScreenAirTemp);
+  return {
+    datetime: r.datetime, coarse: true,
+    temperature: hi !== null && lo !== null ? (hi + lo) / 2 : hi ?? lo,
+    apparent_temperature: num(r.feelsLikeTemp), precipitation_probability: num(r.probOfPrecipitation),
+    wind_speed: w(r.windSpeed10m), wind_gust_speed: w(r.windGustSpeed10m), wind_bearing: num(r.windDirectionFrom10m),
+    humidity: num(r.screenRelativeHumidity), uv_index: num(r.uvIndex), visibility: num(r.visibility),
+    metoffice_weather_code: num(r.significantWeatherCode),
+  };
+}
+
 export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   protected presetSections: Section[] = ALL;
   protected presetLogo = true;
   private hourly = new ForecastFeed(() => this.schedule());
   private daily = new ForecastFeed(() => this.schedule());
+  private series = new SeriesFeed(() => this.schedule());
   private selected = 0;
   static getStubConfig() { return { type: 'custom:civica-weather-forecast-card', entity: DEFAULT_ENTITY }; }
   validate(c: Partial<ForecastConfig>) {
@@ -131,6 +149,17 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   getCardSize() { return 12; }
   connectedCallback() { this.schedule(); }
   disconnectedCallback() { this.hourly.disconnect(); this.daily.disconnect(); }
+  // Later days that the daily forecast does not reach, built from the three-hourly steps when at least five of the eight steps are present.
+  private extraDays(daily: any[], steps: any[], h: Hass): any[] {
+    const last = daily.length ? dayKey(daily[daily.length - 1].datetime, h) : '';
+    const byDay = new Map<string, any[]>();
+    for (const r of steps) { const k = dayKey(r.datetime, h); if (last && k <= last) continue; (byDay.get(k) ?? byDay.set(k, []).get(k)!).push(r); }
+    return [...byDay.values()].filter((rows) => rows.length >= 5).map((rows) => {
+      const mid = rows[Math.floor(rows.length / 2)];
+      const t = rows.map((r) => num(r.temperature)).filter((x): x is number => x !== null);
+      return { datetime: rows[0].datetime, extra: true, metoffice_weather_code: mid.metoffice_weather_code, temperature: t.length ? Math.max(...t) : null, templow: t.length ? Math.min(...t) : null, precipitation_probability: Math.max(...rows.map((r) => num(r.precipitation_probability) ?? 0)) };
+    });
+  }
 
   draw() {
     const c = this.config; const h = this._hass!; const entity = c.entity ?? DEFAULT_ENTITY;
@@ -139,13 +168,17 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     this.hourly.connect(h, entity, 'hourly'); this.daily.connect(h, entity, 'daily');
     const want: WindUnit = c.wind_unit ?? 'mph'; const unit = s.attributes.wind_speed_unit;
     const sections = c.sections ?? this.presetSections;
-    const days = this.daily.items.slice(0, c.days ?? 10);
+    this.series.connect(h);
+    const steps = this.series.rows.map((r) => fromSeries(r, unit));
+    const days = [...this.daily.items, ...this.extraDays(this.daily.items, steps, h)].slice(0, c.days ?? 10);
     if (this.selected >= days.length) this.selected = 0;
     const now = Date.now();
     const hourlyAll = this.hourly.items.filter((f) => new Date(f.datetime).getTime() > now - 3600_000);
     const dayItem = days[this.selected];
     const dk = dayItem ? dayKey(dayItem.datetime, h) : '';
-    const dayHours = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk).slice(0, c.hours ?? 24) : hourlyAll.slice(0, c.hours ?? 24);
+    const fine = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk) : hourlyAll;
+    const dayHours = (fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk)).slice(0, c.hours ?? 24);
+    const dayVis = steps.filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
     const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
     // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
     const sunDown = h.states['sun.sun']?.state === 'below_horizon';
@@ -155,7 +188,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back));
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
     if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours, dayItem, want, unit, h));
-    if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s));
+    if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis));
     const fetched = s.attributes.fetched_at ?? s.last_updated;
     this.paint(`${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES, `--ground:${back.colour}`);
     this.bind();
@@ -197,10 +230,10 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const tr = (name: string, cells: string[], cls = '') => `<tr><th scope="row" class="vh">${esc(name)}</th>${cells.map((x) => `<td class="${cls}">${x}</td>`).join('')}</tr>`;
     const sym = rows.map((r) => symbolFor(r.metoffice_weather_code, r.condition));
     return `<section aria-labelledby="h-hourly">
-      <div class="panel-head"><h3 id="h-hourly">Hourly forecast${label ? ` <span class="vh">for ${esc(label)}</span>` : ''}</h3>
+      <div class="panel-head"><h3 id="h-hourly">${rows[0]?.coarse ? 'Three-hourly' : 'Hourly'} forecast${label ? ` <span class="vh">for ${esc(label)}</span>` : ''}</h3>
         <div class="nav"><button type="button" data-scroll="-1" aria-label="Earlier hours">&#8249;</button><button type="button" data-scroll="1" aria-label="Later hours">&#8250;</button></div></div>
       <div class="hours-scroll" tabindex="0" role="region" aria-label="Hourly forecast, scroll sideways for more hours">
-        <table class="hours"><caption class="vh">Hourly forecast</caption>
+        <table class="hours"><caption class="vh">${rows[0]?.coarse ? 'Three-hourly' : 'Hourly'} forecast</caption>
           <thead><tr><th scope="row" class="vh">Time</th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead>
           <tbody>
             ${tr('Weather', rows.map((_, i) => symbolImg(sym[i].code, sym[i].name, 44)))}
@@ -212,7 +245,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
           </tbody></table></div></section>`;
   }
 
-  private detailsHtml(day: any, hours: any[], want: WindUnit, unit: string | undefined, h: Hass, weather: any): string {
+  private detailsHtml(day: any, hours: any[], want: WindUnit, unit: string | undefined, h: Hass, weather: any, dayVis: number[]): string {
     if (!day) return '';
     const g = (k: string) => hours.map((r) => num(r[k]));
     const gust = range(hours.length ? g('wind_gust_speed') : [num(day.wind_gust_speed)]);
@@ -238,10 +271,13 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
         <p class="dtext">${esc(b.advice)}</p>`));
     }
     const vis = h.states[this.config.visibility_entity ?? 'sensor.metoffice_direct_visibility'];
+    const kmText = (m: number) => { const km = m / 1000; return km >= 10 ? `${Math.round(km)}km` : `${Math.round(km * 10) / 10}km`; };
     if (this.selected === 0 && vis && !isUnavailable(vis) && num(vis.state) !== null) {
       const m = num(vis.state)!; const km = (vis.attributes.unit_of_measurement === 'm' ? m / 1000 : m);
-      const shown = km >= 10 ? `${Math.round(km)}km` : `${Math.round(km * 10) / 10}km`;
-      cards.push(card('Visibility', `<p class="dlabel">Now</p><p class="dvalue">${esc(shown)}</p><p class="dword">${esc(visWord(km))}</p>`));
+      cards.push(card('Visibility', `<p class="dlabel">Now</p><p class="dvalue">${esc(kmText(km * 1000))}</p><p class="dword">${esc(visWord(km))}</p>`));
+    } else if (dayVis.length) {
+      const lo = Math.min(...dayVis); const hi = Math.max(...dayVis);
+      cards.push(card('Visibility', `${pair(['Daily low', kmText(lo)], ['Daily high', kmText(hi)])}<p class="dword">${esc(visWord(lo / 1000))} at its lowest</p>`));
     }
     const sun = h.states[this.config.sun_entity ?? 'sun.sun'];
     if (sun && !isUnavailable(sun)) {

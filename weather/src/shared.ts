@@ -246,3 +246,24 @@ export class ForecastFeed {
     u?.then((f) => f()).catch(() => undefined);
   }
 }
+
+// The point forecast series that the Met Office Direct integration publishes through its get_forecast_series action.
+// The weather entity cannot carry the three-hourly steps or visibility, so they are read here, every 15 minutes at most.
+export class SeriesFeed {
+  rows: any[] = [];
+  private key = '';
+  private fetchedAt = 0;
+  private busy = false;
+  constructor(private onChange: () => void) {}
+  connect(hass: Hass, interval: 'three_hourly' | 'hourly' | 'daily' = 'three_hourly'): void {
+    if (this.busy) return;
+    if (this.key === interval && Date.now() - this.fetchedAt < 900_000) return;
+    this.key = interval; this.busy = true; this.fetchedAt = Date.now();
+    if (!hass.callWS) { this.busy = false; return; }
+    hass.callWS({
+      type: 'call_service', domain: 'metoffice_direct', service: 'get_forecast_series', service_data: { interval }, return_response: true,
+    }).then((r: { response?: { available?: boolean; forecast?: any[] } }) => { this.rows = r.response?.available ? (r.response.forecast ?? []) : []; })
+      .catch(() => { this.rows = []; })
+      .finally(() => { this.busy = false; this.onChange(); });
+  }
+}
