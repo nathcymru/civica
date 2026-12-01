@@ -533,7 +533,7 @@ function fromSeries(r, unit) {
     metoffice_weather_code: num(r.significantWeatherCode)
   };
 }
-var HEADER_VARS = [["--app-header-background-color", "#0d0d0c"], ["--app-header-text-color", "#ffffff"], ["--app-header-selection-bar-color", "#c4e90c"]];
+var HEADER_VARS = [["--app-header-background-color", "#0d0d0c"], ["--app-header-text-color", "#ffffff"], ["--app-header-selection-bar-color", "#c4e90c"], ["--app-header-border-bottom", "4px solid #0d0d0c"]];
 var FILTERS = [
   { key: "wind", label: "Wind" },
   { key: "temperature", label: "Temperature" },
