@@ -5,7 +5,7 @@ section: "components"
 group: "Components"
 status: "reference"
 published_on: "2026-11-11"
-updated_on: "2026-11-29"
+updated_on: "2026-12-01"
 last_reviewed_on: "2026-11-25"
 review_in: "3 months"
 updates:
@@ -17,6 +17,8 @@ updates:
     description: "Updated the current project name and repository links to Civica."
   - date: "2026-11-11"
     description: "Added the Civica guidance, contextual examples and implementation boundaries."
+  - date: "2026-12-01"
+    description: "The circle behind the expand arrow on keyboard focus is now a square in the Civica companion module."
 ai_instructions: "Apply when content is hidden behind an expand and collapse control. Choose ordinary headings first. Use a native details element for one optional explanation, several independent details for substantial help, and a grouped accordion only when people need to compare topics. Never hide a warning, a failed save, a required question or live device state. Do not nest disclosures. Home Assistant removes the outline on the ha-expansion-panel summary and no theme key puts it back, so the Civica focus outline needs a native details element. The panel has no exclusive-open behaviour, no reduced-motion rule and a content region that its summary does not link to. The keys on this page are the ones Home Assistant 2026.11.1 reads."
 ai_related:
   - path: "/components/dialogs.html"
@@ -113,11 +115,11 @@ The native Home Assistant disclosure.
 - Tab reaches the summary, and it opens with Enter or Space. No arrow key does anything. The summary is exposed as a button with its expanded state, and is at least 48 pixels tall.
 - The content is a region named by the summary and hidden from assistive technology while the panel is closed. The summary points to a region id that is not on the page, so assistive technology cannot follow that link.
 
-Variables in the Civica theme that it reads: `outline-color` (the border, only with `outlined`), `input-fill-color` (the background while the summary has focus), `primary-text-color`, `secondary-text-color`, `ha-card-border-radius` (square), `ha-font-size-s`, `ha-font-weight-medium` and `ha-color-fill-neutral-normal-active` (the circle behind the chevron).
+Variables in the Civica theme that it reads: `outline-color` (the border, only with `outlined`), `input-fill-color` (the background while the summary has focus), `primary-text-color`, `secondary-text-color`, `ha-card-border-radius` (square), `ha-font-size-s`, `ha-font-weight-medium` and `ha-color-fill-neutral-normal-active` (the square behind the chevron).
 
 The padding variables `expansion-panel-summary-padding` and `expansion-panel-content-padding` exist in Home Assistant, but the Civica theme does not set them.
 
-Home Assistant removes the outline on the summary, so the default focus cue is a change of background and a circle behind the chevron. The background changes whenever the summary takes focus, so a click shows it too. The circle appears for keyboard focus only. No theme key puts the outline back. Where a visible Civica focus outline matters, use a native `details` element.
+Home Assistant removes the outline on the summary, so the default focus cue is a change of background and a square behind the chevron in Civica (Home Assistant draws a circle; the companion module squares it). The background changes whenever the summary takes focus, so a click shows it too. The square appears for keyboard focus only. No theme key puts the outline back. Where a visible Civica focus outline matters, use a native `details` element.
 
 Home Assistant does not provide an exclusive-open group or a show-all control for its panel, and the theme cannot add them. Use native `details` with a shared `name` when you need a group.
 
@@ -127,7 +129,7 @@ A theme is enough for the colours and shape of the Home Assistant panel. These k
 
 - `outline-color` for the border of an outlined panel, and `ha-card-border-radius` for its corners, with `ha-border-radius-lg` as the fallback. The Civica theme sets `outline-color` and sets the radius to square.
 - `primary-text-color` for the header, and `secondary-text-color`, `ha-font-size-s` and `ha-font-weight-medium` for the secondary line and the header weight. The Civica theme sets them.
-- `input-fill-color` for the background while the summary has focus, and `ha-color-fill-neutral-normal-active` for the circle behind the chevron on keyboard focus. The Civica theme sets them.
+- `input-fill-color` for the background while the summary has focus, and `ha-color-fill-neutral-normal-active` for the square behind the chevron on keyboard focus. The Civica theme sets them.
 - `expansion-panel-summary-padding` and `expansion-panel-content-padding` for the padding. The Civica theme sets neither.
 
 A theme cannot change:
@@ -146,7 +148,7 @@ Theme keys are CSS variables that the element reads; no selector is added.
 The keys on this page are the ones Home Assistant 2026.11.1 reads. After an update, open a Home Assistant screen that has an expansion panel, in both modes, and check:
 
 - The header, secondary line and border still take the colours above.
-- The summary still has no outline, and the background and chevron circle still show on focus.
+- The summary still has no outline, and the background and chevron square still show on focus.
 - The summary still points to a region id that is not on the page.
 - The height animation is still 300ms with no reduced-motion rule.
 - The two padding keys still apply.

@@ -58,6 +58,8 @@ const common = {
   'ha-card-border-radius': '0px', 'ha-card-border-width': '1px', 'ha-card-box-shadow': 'none',
   'ha-button-border-radius': '0px', 'ha-button-height': '44px',
   'ha-dialog-border-radius': '0px',
+  // A dialog title is a heading, so it takes the card heading role: 22px, 700, 32px line.
+  'ha-dialog-header-title-font-size': 'var(--civica-font-size-heading)', 'ha-dialog-header-title-font-weight': '700', 'ha-dialog-header-title-line-height': '1.45',
   // The adaptive dialog sets the bottom sheet's top corners from this key alone, so square it as the dialog is squared.
   'ha-border-radius-2xl': '0px',
   // The picker popover and every other surface that reads the medium step are squared with it.
@@ -74,6 +76,8 @@ const common = {
   'ha-border-radius-5xl': '0px', 'ha-border-radius-6xl': '0px',
   // Icon backgrounds are square: the tile icon and the entity state badge draw a
   // circle by default and each reads its own key.
+  // Dashboard section containers read this key and otherwise fall back to the xl step.
+  'ha-section-border-radius': '0px',
   'ha-tile-icon-border-radius': '0px', 'state-badge-border-radius': '0px',
   'state-badge-with-image-border-radius': '0px', 'state-badge-with-media-image-border-radius': '0px',
   'ha-border-width-sm': '1px', 'ha-border-width-md': '2px', 'ha-border-width-lg': '3px',
