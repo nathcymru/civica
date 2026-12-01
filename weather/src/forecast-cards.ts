@@ -1,16 +1,18 @@
 // Forecast cards laid out in the order of the Met Office forecast page:
 // next hour, forecast days, hourly forecast, then the selected day's detail cards.
 import {
-  CivicaCard, ForecastFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom,
+  CivicaCard, ForecastFeed, MET_OFFICE_LOGO, SeriesFeed, WindUnit, dayKey, esc, fmtDay, fmtHour, fmtTime, fmtWind, isUnavailable, moIcon, num, symbolFor, symbolImg, windFrom, windFrom16,
 } from './shared.ts';
 import type { Hass } from './shared.ts';
+import { CivicaWeatherAlertsCard } from './alerts-card.ts';
+import { CivicaSunMoonCard } from './sun-moon-card.ts';
 
 const DEFAULT_ENTITY = 'weather.metoffice_direct';
 type Section = 'now' | 'days' | 'hourly' | 'details';
 const ALL: Section[] = ['now', 'days', 'hourly', 'details'];
 interface ForecastConfig {
   type: string; entity?: string; title?: string; wind_unit?: WindUnit; show_logo?: boolean; sections?: Section[];
-  visibility_entity?: string; sun_entity?: string; days?: number; hours?: number;
+  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; variant?: 'civica' | 'met-office';
 }
 
 const STYLES = `
@@ -31,8 +33,8 @@ ha-card { container-type: inline-size; }
 .symbol { display: block; flex: none; max-width: 100%; height: auto; }
 .arrow { display: inline-block; filter: invert(1); }
 .tabs, .hours-scroll, .tab { position: relative; }
-.tabs { display: flex; gap: 4px; margin: 0; padding: 0 0 4px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
-.tabs li { flex: 1 0 76px; scroll-snap-align: start; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tabs li { min-width: 0; }
 .tab { width: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px 10px; background: var(--panel); border: 0; border-top: 4px solid transparent; border-radius: 0; color: var(--fg); cursor: pointer; text-align: center; }
 .tab[aria-pressed="true"] { border-top-color: var(--pick); background: var(--panel-strong); }
 .tab .day { font-size: 19px; font-weight: 700; line-height: 1.25; }
@@ -76,6 +78,33 @@ table.hours td.big { font-size: 19px; font-weight: 700; }
   .pad { padding: 12px; } .dcard { padding: 12px; }
 }
 @container (min-width: 700px) { .pad { padding: 20px; } .now-temp { font-size: 80px; } .now-cond { font-size: 36px; } .dvalue { font-size: 48px; } }
+
+ha-card[data-page] { min-height: 100%; border: 0; overflow: visible; }
+.canvas { position: relative; isolation: isolate; min-height: 100%; }
+.sky { position: absolute; inset: 0 0 auto 0; height: 520px; z-index: -1; background-size: cover; background-position: center top; background-repeat: no-repeat; }
+.sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 55%, var(--ground)); }
+.page-grid { display: grid; gap: 8px; padding: 12px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "now" "alerts" "days" "hourly" "details" "updated"; }
+.a-now { grid-area: now; min-width: 0; } .a-alerts { grid-area: alerts; min-width: 0; } .a-days { grid-area: days; min-width: 0; } .a-hourly { grid-area: hourly; min-width: 0; } .a-details { grid-area: details; min-width: 0; display: flex; flex-direction: column; gap: 8px; } .a-updated { grid-area: updated; }
+.a-now .hero { min-height: 0; padding-left: 0; padding-right: 0; }
+.slot-sun { min-width: 0; }
+.views { padding: 8px 12px 0; }
+.views ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.views button, .btn, .chip { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 0; background: rgba(13, 13, 12, 0.7); color: #ffffff; cursor: pointer; font-size: 16px; font-weight: 600; }
+.views button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
+.btn { background: #f2f2f2; color: #0d0d0c; }
+.filters { background: var(--panel-strong); padding: 10px 15px; display: flex; flex-direction: column; gap: 8px; }
+.filters ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip { border-radius: 22px; background: rgba(255, 255, 255, 0.15); }
+table.detailed .rowhead { text-align: left; font-size: 14px; font-weight: 600; text-transform: uppercase; position: sticky; left: 0; background: rgba(13, 13, 12, 0.85); z-index: 1; min-width: 96px; }
+table.detailed tr.sect th { text-align: left; font-size: 19px; font-weight: 700; padding: 12px 15px; background: var(--panel-strong); position: sticky; left: 0; }
+table.hours caption.panel-head { text-align: left; }
+table.hours .rowhead { text-align: left; font-size: 14px; font-weight: 600; text-transform: uppercase; position: sticky; left: 0; background: rgba(13, 13, 12, 0.85); min-width: 96px; }
+.a-updated { grid-area: updated; }
+
+@container (min-width: 760px) {
+  .page-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; padding: 24px; grid-template-areas: "now alerts" "days days" "hourly hourly" "details details" "updated updated"; }
+}
+@container (min-width: 1280px) { .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } }
 @media (prefers-reduced-motion: no-preference) { .hours-scroll { scroll-behavior: smooth; } }
 `;
 
@@ -117,20 +146,30 @@ const range = (xs: Array<number | null>) => { const v = xs.filter((x): x is numb
 
 
 const MS_TO: Record<string, number> = { 'm/s': 1, 'km/h': 3.6, mph: 2.23694, kn: 1.94384 };
-// Three-hourly steps carry the highest and lowest temperature of the step, so the middle of the two stands in for the reading.
+// Hourly steps carry a reading. Three-hourly steps carry the highest and lowest of the step, so the middle of the two stands in for it.
 function fromSeries(r: any, unit: string | undefined): any {
   const f = MS_TO[unit ?? 'km/h'] ?? 3.6;
   const w = (v: unknown) => (num(v) === null ? null : num(v)! * f);
-  const hi = num(r.maxScreenAirTemp); const lo = num(r.minScreenAirTemp);
+  const hi = num(r.maxScreenAirTemp); const lo = num(r.minScreenAirTemp); const reading = num(r.screenTemperature);
   return {
-    datetime: r.datetime, coarse: true,
-    temperature: hi !== null && lo !== null ? (hi + lo) / 2 : hi ?? lo,
-    apparent_temperature: num(r.feelsLikeTemp), precipitation_probability: num(r.probOfPrecipitation),
+    datetime: r.datetime, coarse: reading === null,
+    temperature: reading ?? (hi !== null && lo !== null ? (hi + lo) / 2 : hi ?? lo),
+    apparent_temperature: num(r.feelsLikeTemperature ?? r.feelsLikeTemp), precipitation_probability: num(r.probOfPrecipitation),
     wind_speed: w(r.windSpeed10m), wind_gust_speed: w(r.windGustSpeed10m), wind_bearing: num(r.windDirectionFrom10m),
     humidity: num(r.screenRelativeHumidity), uv_index: num(r.uvIndex), visibility: num(r.visibility),
     metoffice_weather_code: num(r.significantWeatherCode),
   };
 }
+
+type View = 'daily' | 'detailed' | 'map';
+type Filter = 'wind' | 'temperature' | 'rain' | 'humidity' | 'uv' | 'visibility';
+const FILTERS: Array<{ key: Filter; label: string }> = [
+  { key: 'wind', label: 'Wind' }, { key: 'temperature', label: 'Temperature' }, { key: 'rain', label: 'Rain and snow' },
+  { key: 'humidity', label: 'Humidity' }, { key: 'uv', label: 'UV' }, { key: 'visibility', label: 'Visibility' },
+];
+// The wording the Met Office detailed forecast gives for the speeds it was measured at; faster winds carry no wording here.
+const windWord = (mph: number | null) => (mph === null ? '' : mph <= 3 ? 'Calm' : mph <= 12 ? 'Gentle breeze' : mph <= 16 ? 'Light winds' : '');
+const toMph = (v: unknown, unit: string | undefined) => { const n = num(v); return n === null ? null : n * (({ 'km/h': 0.621371, 'm/s': 2.23694, mph: 1, kn: 1.15078 } as Record<string, number>)[unit ?? 'km/h'] ?? 0.621371); };
 
 export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   protected presetSections: Section[] = ALL;
@@ -138,7 +177,15 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   private hourly = new ForecastFeed(() => this.schedule());
   private daily = new ForecastFeed(() => this.schedule());
   private series = new SeriesFeed(() => this.schedule());
+  private fine = new SeriesFeed(() => this.schedule());
   private selected = 0;
+  private view: View = 'daily';
+  private filters = new Set<Filter>(['wind', 'temperature', 'rain']);
+  private past: { at: number; rows: any[] } | null = null;
+  private pastOpen = false;
+  private alertsEl?: HTMLElement;
+  private sunEl?: HTMLElement;
+  private mapEl?: HTMLElement;
   static getStubConfig() { return { type: 'custom:civica-weather-forecast-card', entity: DEFAULT_ENTITY }; }
   validate(c: Partial<ForecastConfig>) {
     if (c.entity !== undefined && !/^weather\.[a-z0-9_]+$/.test(c.entity)) throw new Error('"entity" must be a weather entity ID such as weather.metoffice_direct');
@@ -161,6 +208,27 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     });
   }
 
+  /** The last three days from the nearest station, read from Home Assistant's own history, three-hourly. */
+  private loadPast(h: Hass) {
+    if (!h.callWS || (this.past && Date.now() - this.past.at < 900_000)) return;
+    const ids = ['condition', 'temperature', 'wind_speed', 'wind_gust', 'humidity', 'pressure', 'visibility'].map((k) => `sensor.metoffice_direct_station_${k}`);
+    this.past = { at: Date.now(), rows: [] };
+    const end = new Date(); const start = new Date(end.getTime() - 3 * 86_400_000);
+    h.callWS({ type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(), entity_ids: ids, minimal_response: false, no_attributes: false, significant_changes_only: false })
+      .then((r: Record<string, Array<{ s: string; lu?: number; a?: Record<string, unknown> }>>) => {
+        const byKey: Record<string, Array<{ t: number; v: string; unit?: string }>> = {};
+        for (const id of ids) byKey[id.replace('sensor.metoffice_direct_station_', '')] = (r[id] ?? []).map((x) => ({ t: (x.lu ?? 0) * 1000, v: x.s, unit: x.a?.unit_of_measurement as string | undefined }));
+        const rows: any[] = [];
+        for (let t = Math.floor(start.getTime() / 10_800_000) * 10_800_000 + 10_800_000; t <= end.getTime(); t += 10_800_000) {
+          const at = (k: string) => { const s = byKey[k] ?? []; let best: { t: number; v: string; unit?: string } | undefined; for (const x of s) { if (x.t <= t) best = x; else break; } return best; };
+          const row: any = { datetime: new Date(t).toISOString() };
+          for (const k of Object.keys(byKey)) { const x = at(k); row[k] = x && x.v !== 'unavailable' && x.v !== 'unknown' ? x.v : null; row[`${k}_unit`] = x?.unit; }
+          rows.push(row);
+        }
+        this.past = { at: Date.now(), rows };
+      }).catch(() => { this.past = { at: Date.now(), rows: [] }; }).finally(() => this.schedule());
+  }
+
   draw() {
     const c = this.config; const h = this._hass!; const entity = c.entity ?? DEFAULT_ENTITY;
     const s = h.states[entity];
@@ -169,29 +237,147 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const want: WindUnit = c.wind_unit ?? 'mph'; const unit = s.attributes.wind_speed_unit;
     const sections = c.sections ?? this.presetSections;
     this.series.connect(h);
+    if (this.pageMode) this.fine.connect(h, 'hourly');
     const steps = this.series.rows.map((r) => fromSeries(r, unit));
+    const fineRows = this.fine.rows.map((r) => fromSeries(r, unit));
     const days = [...this.daily.items, ...this.extraDays(this.daily.items, steps, h)].slice(0, c.days ?? 10);
     if (this.selected >= days.length) this.selected = 0;
     const now = Date.now();
-    const hourlyAll = this.hourly.items.filter((f) => new Date(f.datetime).getTime() > now - 3600_000);
+    const hourlyAll = (fineRows.length ? fineRows : this.hourly.items).filter((f) => new Date(f.datetime).getTime() > now - 3600_000);
     const dayItem = days[this.selected];
     const dk = dayItem ? dayKey(dayItem.datetime, h) : '';
     const fine = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk) : hourlyAll;
-    const dayHours = (fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk)).slice(0, c.hours ?? 24);
-    const dayVis = steps.filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
+    const allHours = fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk);
+    const dayHours = (this.pageMode ? allHours : allHours.slice(0, c.hours ?? 24));
+    const dayVis = (fineRows.length ? fineRows : steps).filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
     const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">${c.title ? `<h2>${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
     // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
     const sunDown = h.states['sun.sun']?.state === 'below_horizon';
     const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);
     const back = backdrop(bgCode ?? undefined, this.selected === 0 && sunDown);
+    const fetched = s.attributes.fetched_at ?? s.last_updated;
+    const updated = `<p class="updated">Updated at ${esc(fmtTime(fetched, h))}</p>`;
+    if (this.pageMode) { this.drawPage(s, h, want, unit, back, logo, days, hourlyAll, dayItem, dayHours, dayVis, steps, updated); return; }
     const parts: string[] = [];
     if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back));
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
-    if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours, dayItem, want, unit, h));
+    if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours.slice(0, c.hours ?? 24), dayItem, want, unit, h));
     if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis));
-    const fetched = s.attributes.fetched_at ?? s.last_updated;
     this.paint(`${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES, `--ground:${back.colour}`);
     this.bind();
+  }
+
+  /** The full page: the three views of the Met Office forecast page, in a grid that fills the width. */
+  private drawPage(s: any, h: Hass, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }, logo: string, days: any[], hourlyAll: any[], dayItem: any, dayHours: any[], dayVis: number[], steps: any[], updated: string) {
+    const c = this.config;
+    const tabs: Array<{ key: View; label: string }> = [{ key: 'daily', label: 'Daily forecast' }, { key: 'detailed', label: 'Detailed forecast' }];
+    if (c.map_card) tabs.push({ key: 'map', label: 'Map forecast' });
+    if (!tabs.some((t) => t.key === this.view)) this.view = 'daily';
+    const nav = `<nav class="views" aria-label="Forecast views"><ul>${tabs.map((t) => `<li><button type="button" data-view="${t.key}" aria-pressed="${t.key === this.view}">${t.label}</button></li>`).join('')}</ul></nav>`;
+    const heroless = { colour: back.colour, hero: '' };
+    let grid = '';
+    if (this.view === 'daily') {
+      grid = `<div class="a-now">${this.nowHtml(s, hourlyAll[0], want, unit, heroless)}</div>
+        ${c.show_alerts === false ? '' : '<div class="a-alerts" data-slot="alerts"></div>'}
+        <div class="a-days">${this.daysHtml(days, h)}</div>
+        <div class="a-hourly">${this.hourlyHtml(dayHours, dayItem, want, unit, h)}</div>
+        <div class="a-details">${this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis)}${c.show_sun_moon === false ? '' : '<div class="slot-sun" data-slot="sun"></div>'}
+          ${this.pastHtml(want, h)}</div>`;
+    } else if (this.view === 'detailed') {
+      grid = `<div class="a-days">${this.daysHtml(days, h)}</div><div class="a-hourly">${this.detailedHtml(dayHours, dayItem, want, unit, h)}</div>`;
+    } else {
+      grid = '<div class="a-hourly" data-slot="map"></div>';
+    }
+    this.paint(`${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ''}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES, `--ground:${back.colour}`);
+    this.mount(h, s);
+    this.bind();
+    void steps; void unit;
+  }
+
+  /** Child cards live outside the repainted markup, so they keep their own state between paints. */
+  private mount(h: Hass, s: any) {
+    const c = this.config;
+    const slot = (name: string) => this.root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+    if (slot('alerts')) {
+      this.alertsEl ??= this.child('civica-weather-alerts-card', { type: 'custom:civica-weather-alerts-card', variant: 'met-office', bare: true, title: 'Warnings' });
+      slot('alerts')!.append(this.alertsEl); (this.alertsEl as any).hass = h;
+    }
+    if (slot('sun')) {
+      this.sunEl ??= this.child('civica-sun-moon-card', { type: 'custom:civica-sun-moon-card', variant: 'met-office', bare: true, title: 'Sun and moon', ...(c.moon_entity ? { moon_entity: c.moon_entity } : {}), ...(c.sun_entity ? { sun_entity: c.sun_entity } : {}) });
+      slot('sun')!.append(this.sunEl); (this.sunEl as any).hass = h;
+    }
+    if (slot('map') && c.map_card) {
+      const tag = String(c.map_card.type ?? '').replace(/^custom:/, '');
+      this.mapEl ??= this.child(tag, c.map_card);
+      slot('map')!.append(this.mapEl); (this.mapEl as any).hass = h;
+    }
+    void s;
+  }
+  private child(tag: string, config: Record<string, unknown>): HTMLElement {
+    const el = document.createElement(tag) as HTMLElement & { setConfig?: (c: unknown) => void };
+    try { el.setConfig?.(config); } catch { /* a card that rejects its configuration stays empty */ }
+    return el;
+  }
+
+  private pastHtml(want: WindUnit, h: Hass): string {
+    const open = this.pastOpen;
+    const button = `<div class="pad"><button type="button" class="btn" data-past aria-expanded="${open}">Last 3 days weather</button></div>`;
+    if (!open) return button;
+    this.loadPast(h);
+    const rows = (this.past?.rows ?? []).filter((r) => r.temperature !== null || r.condition !== null);
+    if (!rows.length) return `${button}<div class="pad" style="background:var(--panel)"><p class="empty">${this.past && this.past.rows.length === 0 && Date.now() - this.past.at > 1500 ? 'Recent observations have not been recorded for this station yet.' : 'Loading recent observations.'}</p></div>`;
+    const byDay = new Map<string, any[]>();
+    for (const r of rows) (byDay.get(dayKey(r.datetime, h)) ?? byDay.set(dayKey(r.datetime, h), []).get(dayKey(r.datetime, h))!).push(r);
+    const km = (v: unknown, u?: string) => { const n = num(v); if (n === null) return '–'; const k = u === 'm' ? n / 1000 : n; return `${k >= 10 ? Math.round(k) : Math.round(k * 10) / 10}km`; };
+    const tr = (name: string, cells: string[]) => `<tr><th scope="row" class="rowhead">${esc(name)}</th>${cells.map((x) => `<td>${x}</td>`).join('')}</tr>`;
+    const tables = [...byDay.entries()].map(([k, list]) => `<div class="hours-scroll" tabindex="0" role="region" aria-label="Observed weather for ${esc(fmtDay(list[0].datetime, h, 'long'))}"><table class="hours"><caption class="panel-head">${esc(fmtDay(list[0].datetime, h, 'long'))}</caption>
+      <thead><tr><th scope="row" class="vh">Time</th>${list.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>
+      ${tr('Weather', list.map((r) => { const sym = symbolFor(undefined, r.condition); return sym.code !== undefined ? symbolImg(sym.code, sym.name, 36) : esc(sym.name); }))}
+      ${tr('Temperature', list.map((r) => esc(deg(r.temperature))))}
+      ${tr('Wind speed', list.map((r) => esc(fmtWind(r.wind_speed, r.wind_speed_unit, want))))}
+      ${tr('Wind gust', list.map((r) => esc(fmtWind(r.wind_gust, r.wind_gust_unit, want))))}
+      ${tr('Humidity', list.map((r) => esc(pct(r.humidity))))}
+      ${tr('Pressure', list.map((r) => { const n = num(r.pressure); return n === null ? '–' : `${Math.round(n)}hPa`; }))}
+      ${tr('Visibility', list.map((r) => esc(km(r.visibility, r.visibility_unit))))}
+      </tbody></table></div>`).join('');
+    void tables;
+    return `${button}<section aria-labelledby="h-past"><div class="panel-head"><h3 id="h-past">Last 3 days weather</h3></div>${tables}<p class="updated pad">Readings from the nearest observing station.</p></section>`;
+  }
+
+  private detailedHtml(rows: any[], day: any, want: WindUnit, unit: string | undefined, h: Hass): string {
+    const label = day ? (this.selected === 0 ? 'Today' : fmtDay(day.datetime, h, 'long')) : '';
+    const chips = `<div class="filters" role="group" aria-label="Forecast filters"><p class="caps">Forecast filters (${this.filters.size})</p><ul>${FILTERS.map((f) => `<li><button type="button" class="chip" data-filter="${f.key}" aria-pressed="${this.filters.has(f.key)}">${f.label}</button></li>`).join('')}</ul></div>`;
+    if (!rows.length) return `<section aria-labelledby="h-det"><div class="panel-head"><h3 id="h-det">${esc(label)}</h3></div>${chips}<div class="pad" style="background:var(--panel)"><p class="empty">Detailed times have not been supplied for ${esc(label || 'this day')}.</p></div></section>`;
+    const colspan = rows.length + 1;
+    const head = (t: string) => `<tr class="sect"><th scope="colgroup" colspan="${colspan}">${esc(t)}</th></tr>`;
+    const tr = (name: string, cells: string[], cls = '') => `<tr><th scope="row" class="rowhead">${esc(name)}</th>${cells.map((x) => `<td class="${cls}">${x}</td>`).join('')}</tr>`;
+    const sym = rows.map((r) => symbolFor(r.metoffice_weather_code, r.condition));
+    const km = (v: unknown) => { const n = num(v); if (n === null) return '–'; const k = n / 1000; return `${k >= 10 ? Math.round(k) : Math.round(k * 10) / 10}km`; };
+    const body: string[] = [head('Time and weather'), tr('Weather', rows.map((_, i) => symbolImg(sym[i].code, sym[i].name, 44)))];
+    if (this.filters.has('wind')) {
+      body.push(head('Wind'));
+      body.push(tr('Speed', rows.map((r) => { const mph = toMph(r.wind_speed, unit); const w = windWord(mph === null ? null : Math.round(mph)); return `<span class="cell">${esc(fmtWind(r.wind_speed, unit, want))}${w ? `<span class="sub">${esc(w)}</span>` : ''}</span>`; })));
+      body.push(tr('Direction from', rows.map((r) => `<span class="cell">${windArrow(r.wind_bearing)}<span class="sub">${esc(windFrom16(r.wind_bearing))}</span></span>`)));
+      body.push(tr('Gusts', rows.map((r) => esc(fmtWind(r.wind_gust_speed, unit, want)))));
+    }
+    if (this.filters.has('temperature')) {
+      body.push(head('Temperature'));
+      body.push(tr('Actual', rows.map((r) => esc(deg(r.temperature)))));
+      body.push(tr('Feels like', rows.map((r) => esc(deg(r.apparent_temperature)))));
+    }
+    if (this.filters.has('rain')) {
+      body.push(head('Rain and snow'));
+      body.push(tr('Chance', rows.map((r) => `<span class="cell">${rainIcon(num(r.precipitation_probability))}${esc(pct(r.precipitation_probability))}</span>`)));
+    }
+    if (this.filters.has('humidity')) { body.push(head('Humidity')); body.push(tr('Relative humidity', rows.map((r) => esc(pct(r.humidity))))); }
+    if (this.filters.has('uv')) { body.push(head('UV')); body.push(tr('UV index', rows.map((r) => { const n = num(r.uv_index); return n === null ? '–' : `<span class="cell">${Math.round(n)}<span class="sub">${esc(uvBand(Math.round(n)).word)}</span></span>`; }))); }
+    if (this.filters.has('visibility')) { body.push(head('Visibility')); body.push(tr('Distance', rows.map((r) => esc(km(r.visibility))))); }
+    return `<section aria-labelledby="h-det">
+      <div class="panel-head"><h3 id="h-det">${esc(label)}${rows[0]?.coarse ? ' <span class="muted">three-hourly</span>' : ''}</h3>
+        <div class="nav"><button type="button" data-scroll="-1" aria-label="Earlier times">&#8249;</button><button type="button" data-scroll="1" aria-label="Later times">&#8250;</button></div></div>
+      ${chips}
+      <div class="hours-scroll" tabindex="0" role="region" aria-label="Detailed forecast, scroll sideways for more times"><table class="hours detailed"><caption class="vh">Detailed forecast for ${esc(label)}</caption>
+        <thead><tr><th scope="row" class="vh">Time</th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></section>`;
   }
 
   private nowHtml(s: any, next: any, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }): string {
@@ -299,6 +485,20 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
       this.draw();
       this.root.querySelector<HTMLButtonElement>(`.tab[data-i="${this.selected}"]`)?.focus();
     }));
+    this.root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
+      this.view = b.dataset.view as View; this.draw();
+      this.root.querySelector<HTMLButtonElement>(`[data-view="${this.view}"]`)?.focus();
+    }));
+    this.root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.filter as Filter;
+      if (this.filters.has(k)) { if (this.filters.size > 1) this.filters.delete(k); } else this.filters.add(k);
+      this.draw();
+      this.root.querySelector<HTMLButtonElement>(`[data-filter="${k}"]`)?.focus();
+    }));
+    this.root.querySelector<HTMLButtonElement>('[data-past]')?.addEventListener('click', () => {
+      this.pastOpen = !this.pastOpen; this.draw();
+      this.root.querySelector<HTMLButtonElement>('[data-past]')?.focus();
+    });
     const scroller = this.root.querySelector<HTMLElement>('.hours-scroll');
     this.root.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
       scroller?.scrollBy({ left: Number(b.dataset.scroll) * (scroller.clientWidth * 0.8) });
@@ -320,4 +520,10 @@ export class CivicaWeatherHourlyCard extends CivicaWeatherForecastCard {
   protected presetSections: Section[] = ['hourly']; protected presetLogo = false;
   static getStubConfig() { return { type: 'custom:civica-weather-hourly-card', entity: DEFAULT_ENTITY }; }
   getCardSize() { return 5; }
+}
+export class CivicaWeatherPageCard extends CivicaWeatherForecastCard {
+  protected presetSections: Section[] = ALL; protected presetLogo = true; protected pageMode = true;
+  static getStubConfig() { return { type: 'custom:civica-weather-page-card', entity: DEFAULT_ENTITY }; }
+  getCardSize() { return 20; }
+  getGridOptions(): { columns: number | 'full'; min_columns?: number; rows: number | 'auto' } { return { columns: 'full', rows: 'auto' }; }
 }

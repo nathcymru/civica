@@ -1,7 +1,7 @@
 // Sun and moon times, read only from Home Assistant's own sun and moon entities.
 import { CivicaCard, Variant, dayKey, esc, fmtDateTime, fmtTime, icon, isUnavailable, moIcon } from './shared.ts';
 
-interface SunMoonConfig { type: string; title?: string; variant?: Variant; sun_entity?: string; moon_entity?: string }
+interface SunMoonConfig { type: string; title?: string; variant?: Variant; bare?: boolean; sun_entity?: string; moon_entity?: string }
 
 // Home Assistant's Moon integration reports one of these phases.
 const PHASES: Record<string, { name: string; icon: string }> = {
