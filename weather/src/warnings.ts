@@ -15,7 +15,7 @@ export const DEFAULT_ENTITIES = {
 };
 
 export const ORDER: Record<Level, number> = { red: 0, amber: 1, yellow: 2 };
-export const LEVEL_ICON: Record<Level, string> = { red: 'alert-octagon', amber: 'alert', yellow: 'alert-circle-outline' };
+export const LEVEL_ICON: Record<Level, string> = { red: 'alert-outline', amber: 'alert-outline', yellow: 'alert-outline' };
 export const LEVEL_WORD: Record<Level, string> = { red: 'Red', amber: 'Amber', yellow: 'Yellow' };
 // The NRW severity codes map one to one onto the three published levels.
 export const NRW_LEVEL: Record<number, Level> = { 1: 'red', 2: 'amber', 3: 'yellow' };
