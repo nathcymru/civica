@@ -18,7 +18,7 @@ const SUN_EVENTS: Array<{ attr: string; name: string; icon: string }> = [
 const STYLES = `
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
 .cols h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; }
-.times { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.times { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 24px; row-gap: 4px; }
 .times li { display: flex; align-items: center; gap: 10px; }
 .times .when { margin-left: auto; font-weight: 700; }
 .times .ic { width: 34px; display: inline-flex; }
@@ -50,6 +50,6 @@ export class CivicaSunMoonCard extends CivicaCard<SunMoonConfig> {
       : `<section><h3>Moon</h3><p class="state">${icon(PHASES[moon!.state].icon, 32)}<span>${esc(PHASES[moon!.state].name)}</span></p></section>`;
     this.paint(`<div class="body"><div class="head"><h2 class="title">${esc(c.title ?? 'Sun and moon')}</h2></div>
       <div class="cols"><section class="panel"><h3>Sun</h3>${sunHtml}</section>${moonHtml ? `<div class="panel">${moonHtml}</div>` : ''}</div>
-      <p class="footer small muted">Updated at ${esc(fmtTime(sun?.last_updated ?? new Date(), h))}</p></div>`, STYLES);
+      ${c.bare ? '' : `<p class="footer small muted">Updated at ${esc(fmtTime(sun?.last_updated ?? new Date(), h))}</p>`}</div>`, STYLES);
   }
 }

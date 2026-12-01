@@ -91,7 +91,7 @@ ha-card[data-page] { min-height: 100%; border: 0; overflow: visible; }
 .views ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .views button, .btn, .chip { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 0; background: rgba(13, 13, 12, 0.7); color: #ffffff; cursor: pointer; font-size: 16px; font-weight: 600; }
 .views button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
-.btn { background: #f2f2f2; color: #0d0d0c; }
+.btn { background: #f2f2f2; color: #0d0d0c; align-self: flex-start; }
 .filters { background: var(--panel-strong); padding: 10px 15px; display: flex; flex-direction: column; gap: 8px; }
 .filters ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .chip { border-radius: 22px; background: rgba(255, 255, 255, 0.15); }
@@ -104,7 +104,7 @@ table.hours .rowhead { text-align: left; font-size: 14px; font-weight: 600; text
 @container (min-width: 760px) {
   .page-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; padding: 24px; grid-template-areas: "now alerts" "days days" "hourly hourly" "details details" "updated updated"; }
 }
-@container (min-width: 1280px) { .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } }
+ha-card[data-page] .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 @media (prefers-reduced-motion: no-preference) { .hours-scroll { scroll-behavior: smooth; } }
 `;
 
@@ -331,7 +331,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const km = (v: unknown, u?: string) => { const n = num(v); if (n === null) return '–'; const k = u === 'm' ? n / 1000 : n; return `${k >= 10 ? Math.round(k) : Math.round(k * 10) / 10}km`; };
     const tr = (name: string, cells: string[]) => `<tr><th scope="row" class="rowhead">${esc(name)}</th>${cells.map((x) => `<td>${x}</td>`).join('')}</tr>`;
     const tables = [...byDay.entries()].map(([k, list]) => `<div class="hours-scroll" tabindex="0" role="region" aria-label="Observed weather for ${esc(fmtDay(list[0].datetime, h, 'long'))}"><table class="hours"><caption class="panel-head">${esc(fmtDay(list[0].datetime, h, 'long'))}</caption>
-      <thead><tr><th scope="row" class="vh">Time</th>${list.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>
+      <thead><tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${list.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>
       ${tr('Weather', list.map((r) => { const sym = symbolFor(undefined, r.condition); return sym.code !== undefined ? symbolImg(sym.code, sym.name, 36) : esc(sym.name); }))}
       ${tr('Temperature', list.map((r) => esc(deg(r.temperature))))}
       ${tr('Wind speed', list.map((r) => esc(fmtWind(r.wind_speed, r.wind_speed_unit, want))))}
@@ -377,7 +377,7 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
         <div class="nav"><button type="button" data-scroll="-1" aria-label="Earlier times">&#8249;</button><button type="button" data-scroll="1" aria-label="Later times">&#8250;</button></div></div>
       ${chips}
       <div class="hours-scroll" tabindex="0" role="region" aria-label="Detailed forecast, scroll sideways for more times"><table class="hours detailed"><caption class="vh">Detailed forecast for ${esc(label)}</caption>
-        <thead><tr><th scope="row" class="vh">Time</th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></section>`;
+        <thead><tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></section>`;
   }
 
   private nowHtml(s: any, next: any, want: WindUnit, unit: string | undefined, back: { colour: string; hero: string }): string {

@@ -406,7 +406,7 @@ ha-card[data-page] { min-height: 100%; border: 0; overflow: visible; }
 .views ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .views button, .btn, .chip { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 0; background: rgba(13, 13, 12, 0.7); color: #ffffff; cursor: pointer; font-size: 16px; font-weight: 600; }
 .views button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--pick); color: var(--on-pick); }
-.btn { background: #f2f2f2; color: #0d0d0c; }
+.btn { background: #f2f2f2; color: #0d0d0c; align-self: flex-start; }
 .filters { background: var(--panel-strong); padding: 10px 15px; display: flex; flex-direction: column; gap: 8px; }
 .filters ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .chip { border-radius: 22px; background: rgba(255, 255, 255, 0.15); }
@@ -419,7 +419,7 @@ table.hours .rowhead { text-align: left; font-size: 14px; font-weight: 600; text
 @container (min-width: 760px) {
   .page-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; padding: 24px; grid-template-areas: "now alerts" "days days" "hourly hourly" "details details" "updated updated"; }
 }
-@container (min-width: 1280px) { .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } }
+ha-card[data-page] .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 @media (prefers-reduced-motion: no-preference) { .hours-scroll { scroll-behavior: smooth; } }
 `;
 var UV_BANDS = [
@@ -696,7 +696,7 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     };
     const tr = (name, cells) => `<tr><th scope="row" class="rowhead">${esc(name)}</th>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`;
     const tables = [...byDay.entries()].map(([k, list]) => `<div class="hours-scroll" tabindex="0" role="region" aria-label="Observed weather for ${esc(fmtDay(list[0].datetime, h, "long"))}"><table class="hours"><caption class="panel-head">${esc(fmtDay(list[0].datetime, h, "long"))}</caption>
-      <thead><tr><th scope="row" class="vh">Time</th>${list.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join("")}</tr></thead><tbody>
+      <thead><tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${list.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join("")}</tr></thead><tbody>
       ${tr("Weather", list.map((r) => {
       const sym = symbolFor(void 0, r.condition);
       return sym.code !== void 0 ? symbolImg(sym.code, sym.name, 36) : esc(sym.name);
@@ -768,7 +768,7 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
         <div class="nav"><button type="button" data-scroll="-1" aria-label="Earlier times">&#8249;</button><button type="button" data-scroll="1" aria-label="Later times">&#8250;</button></div></div>
       ${chips}
       <div class="hours-scroll" tabindex="0" role="region" aria-label="Detailed forecast, scroll sideways for more times"><table class="hours detailed"><caption class="vh">Detailed forecast for ${esc(label)}</caption>
-        <thead><tr><th scope="row" class="vh">Time</th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div></section>`;
+        <thead><tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join("")}</tr></thead><tbody>${body.join("")}</tbody></table></div></section>`;
   }
   nowHtml(s, next, want, unit, back) {
     const f = next ?? {};
@@ -1099,7 +1099,7 @@ var SUN_EVENTS = [
 var STYLES3 = `
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
 .cols h3 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; }
-.times { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.times { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: 24px; row-gap: 4px; }
 .times li { display: flex; align-items: center; gap: 10px; }
 .times .when { margin-left: auto; font-weight: 700; }
 .times .ic { width: 34px; display: inline-flex; }
@@ -1130,7 +1130,7 @@ var CivicaSunMoonCard = class extends CivicaCard {
     const moonHtml = !c.moon_entity ? "" : isUnavailable(moon) || !PHASES[moon.state] ? `<section><h3>Moon</h3><p>Moon phase is not available.</p></section>` : `<section><h3>Moon</h3><p class="state">${icon(PHASES[moon.state].icon, 32)}<span>${esc(PHASES[moon.state].name)}</span></p></section>`;
     this.paint(`<div class="body"><div class="head"><h2 class="title">${esc(c.title ?? "Sun and moon")}</h2></div>
       <div class="cols"><section class="panel"><h3>Sun</h3>${sunHtml}</section>${moonHtml ? `<div class="panel">${moonHtml}</div>` : ""}</div>
-      <p class="footer small muted">Updated at ${esc(fmtTime(sun?.last_updated ?? /* @__PURE__ */ new Date(), h))}</p></div>`, STYLES3);
+      ${c.bare ? "" : `<p class="footer small muted">Updated at ${esc(fmtTime(sun?.last_updated ?? /* @__PURE__ */ new Date(), h))}</p>`}</div>`, STYLES3);
   }
 };
 
