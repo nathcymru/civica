@@ -417,6 +417,7 @@ table.hours th, table.hours td { padding: 6px 4px; text-align: center; vertical-
 table.hours thead th { font-size: 16px; font-weight: 600; padding-top: 12px; }
 table.hours td .sub { display: block; font-size: 14px; }
 table.hours td .cell.wet { color: var(--rain); }
+table.hours td .symbol { margin: 0 auto; }
 table.hours td .cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 table.hours td.big { font-size: 19px; font-weight: 700; }
 .updated { margin: 0; font-size: var(--civica-font-size-small, 16px); }
@@ -568,7 +569,7 @@ function derivedCode(o, daylight) {
   if (o.rain && o.rain.mid >= 2) return 12;
   if (!o.sun || daylight <= 0) return 7;
   const share = o.sun.mid / daylight;
-  return share >= 0.6 ? 1 : share >= 0.25 ? 3 : 7;
+  return share >= 0.6 ? 1 : share >= 0.4 ? 3 : 7;
 }
 function outlookDays(series, firstDay, lat = 54) {
   const row = (key, stamp) => series[key]?.rows.find((r) => r.time.startsWith(stamp));
