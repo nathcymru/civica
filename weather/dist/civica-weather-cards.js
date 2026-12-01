@@ -345,6 +345,9 @@ var LIKELIHOODS = [
   { word: "High", band: "50-75%" },
   { word: "Very high", band: ">75%" }
 ];
+var keyRejected = (status) => /authori[sz]ation|api key|\b40[13]\b|forbidden|unauthori[sz]ed|denied/i.test(String(status?.attributes?.last_error ?? ""));
+var FIX_KEY = "Open Settings, then Repairs, and enter a working API key.";
+var FIX_WAIT = "This often clears by itself. If it carries on, open Settings, then Repairs.";
 var lang2 = (h) => h.locale?.language || h.language || "en-GB";
 var tz = (h) => h.config?.time_zone;
 var ymd = (d, h) => new Intl.DateTimeFormat("en-CA", { timeZone: tz(h) }).format(d);
@@ -372,13 +375,19 @@ function unifyWarnings(h, c = {}) {
   const stale = [];
   let metFailed = false;
   let nrwFailed = false;
+  const problems = [];
   if (c.show_metoffice !== false) {
     const s = h.states[c.metoffice_entity ?? DEFAULT_ENTITIES.metoffice_entity];
     const status = h.states[c.metoffice_status ?? DEFAULT_ENTITIES.metoffice_status];
-    if (isUnavailable(s) || status && status.state !== "available" && !Array.isArray(s?.attributes?.warnings)) metFailed = true;
-    else {
+    if (isUnavailable(s) || status && status.state !== "available" && !Array.isArray(s?.attributes?.warnings)) {
+      metFailed = true;
+      problems.push(keyRejected(status) ? { key: "met", title: "Weather warnings cannot be checked", detail: `The Met Office did not accept the API key. ${FIX_KEY}` } : { key: "met", title: "Weather warnings cannot be checked", detail: `The Met Office is not responding. ${FIX_WAIT}` });
+    } else {
       const note = staleNote(s, h);
-      if (note) stale.push(`Met Office warnings ${note}`);
+      if (note) {
+        stale.push(`Met Office warnings ${note}`);
+        problems.push({ key: "met-stale", title: "Weather warnings may be out of date", detail: `Last received at ${note.replace("last received at ", "")}. ${FIX_WAIT}` });
+      }
       for (const w2 of Array.isArray(s.attributes.warnings) ? s.attributes.warnings : []) {
         const level = w2.level;
         if (ORDER[level] === void 0 || !(Date.parse(w2.valid_to) > now)) continue;
@@ -394,10 +403,15 @@ function unifyWarnings(h, c = {}) {
   if (c.show_nrw !== false) {
     const s = h.states[c.nrw_entity ?? DEFAULT_ENTITIES.nrw_entity];
     const status = h.states[c.nrw_status ?? DEFAULT_ENTITIES.nrw_status];
-    if (isUnavailable(s) || s.attributes.warnings === null || s.attributes.warnings === void 0 || status && status.state !== "available" && !Array.isArray(s.attributes.warnings)) nrwFailed = true;
-    else {
+    if (isUnavailable(s) || s.attributes.warnings === null || s.attributes.warnings === void 0 || status && status.state !== "available" && !Array.isArray(s.attributes.warnings)) {
+      nrwFailed = true;
+      problems.push(keyRejected(status) ? { key: "nrw", title: "Flood warnings cannot be checked", detail: `Natural Resources Wales did not accept the API key. ${FIX_KEY}` } : { key: "nrw", title: "Flood warnings cannot be checked", detail: `Natural Resources Wales is not responding. ${FIX_WAIT}` });
+    } else {
       const note = staleNote(s, h);
-      if (note) stale.push(`Flood warnings ${note}`);
+      if (note) {
+        stale.push(`Flood warnings ${note}`);
+        problems.push({ key: "nrw-stale", title: "Flood warnings may be out of date", detail: `Last received at ${note.replace("last received at ", "")}. ${FIX_WAIT}` });
+      }
       for (const r of Array.isArray(s.attributes.warnings) ? s.attributes.warnings : []) {
         const level = NRW_LEVEL[r.severity_code];
         if (!level) continue;
@@ -419,7 +433,7 @@ function unifyWarnings(h, c = {}) {
     }
   }
   out.sort((a, b) => a.rank - b.rank || a.start - b.start || a.key.localeCompare(b.key));
-  return { alerts: out, metFailed, nrwFailed, stale };
+  return { alerts: out, metFailed, nrwFailed, stale, problems };
 }
 var AreasFeed = class {
   constructor(onChange) {
@@ -500,10 +514,76 @@ function matrixHtml(impact, likelihood, level) {
   return `<div class="matrix-scroll" tabindex="0" role="region" aria-label="Impact and likelihood grid, scroll sideways if needed"><table class="matrix"><caption class="vh">Impact and likelihood</caption><thead><tr><td></td>${IMPACTS.map((i) => `<th scope="col">${esc(i)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+// weather/src/alerts-card.ts
+var PROBLEM_STYLES = `.problem { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; margin: 0; background: var(--civica-danger-fill, #ca3535); color: var(--civica-on-danger, #ffffff); border-bottom: 4px solid #ffffff; }
+.problem p { margin: 0; font-size: var(--civica-font-size-body, 19px); line-height: 1.3; overflow-wrap: anywhere; }
+.problem .problem-title { font-weight: 700; }
+.problem a { color: inherit; font-weight: 700; }`;
+function problemsHtml(problems) {
+  if (!problems.length) return "";
+  return `<div class="problem" role="alert">${problems.map((p) => `<p class="problem-title">${esc(p.title)}</p><p>${esc(p.detail)}</p>`).join("")}<p><a href="/config/repairs">Open Repairs</a></p></div>`;
+}
+var DEFAULT_WARNINGS_PATH = "/dashboard-weather/weather-warnings";
+var BANNER_STYLES = `.alert { --tone: var(--info-color); --on-tone: #0d0d0c; --alert-border: 4px; --alert-icon-width: 64px; display: grid; grid-template-columns: var(--alert-icon-width) minmax(0, 1fr); background: #0d0d0c; color: #ffffff; border: var(--alert-border) solid var(--tone); text-decoration: none; }
+.alert--neutral { --tone: #6f777b; --on-tone: #ffffff; }
+a.alert:hover .alert-title { text-decoration: underline; }
+.alert-icon { display: flex; align-items: center; justify-content: center; padding: 8px 0; background: var(--tone); color: var(--on-tone); }
+.alert-icon--plain { background: #ffffff; }
+.alert-body { padding: 8px 12px; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+.alert-title { margin: 0; font-size: var(--civica-font-size-body, 19px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.alert-title .what { font-weight: 400; }
+.alert-body p { margin: 0; overflow-wrap: anywhere; }
+.flood-icon { display: block; max-width: none; }
+${Object.keys(WARNING_COLOURS).map((l) => `.alert--${l} { --tone: ${WARNING_COLOURS[l].fill}; --on-tone: ${WARNING_COLOURS[l].on}; }`).join("\n")}
+.alert--flood-alert { --tone: ${WARNING_COLOURS.amber.fill}; } .alert--flood-warning, .alert--flood-severe { --tone: ${WARNING_COLOURS.red.fill}; }
+`;
+var STYLES = `.group { display: flex; flex-direction: column; gap: 10px; }
+.group > h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+.none { margin: 0; font-size: var(--civica-font-size-body, 19px); line-height: 1.3; }
+.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+${BANNER_STYLES}
+`;
+function bannerHtml(a, href, pick) {
+  const ic = a.flood ? `<span class="alert-icon alert-icon--plain">${floodIcon(a.flood, 52)}</span>` : `<span class="alert-icon">${icon(LEVEL_ICON[a.level], 28)}</span>`;
+  const body = `<div class="alert-body"><p class="alert-title">${esc(a.type)} <span class="what">${esc(a.subject)}</span></p><p>${esc(a.period)}</p></div>`;
+  if (pick) return `<button type="button" class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ""}" data-key="${esc(a.key)}" aria-pressed="${pick.pressed}">${ic}${body}</button>`;
+  return href ? `<a class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ""}" href="${esc(href)}" data-key="${esc(a.key)}">${ic}${body}</a>` : `<section class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ""}">${ic}${body}</section>`;
+}
+var CivicaWeatherAlertsCard = class extends CivicaCard {
+  defaultVariant = "civica";
+  static getStubConfig() {
+    return { type: "custom:civica-weather-alerts-card" };
+  }
+  validate(c) {
+    for (const k of ["metoffice_entity", "metoffice_status", "nrw_entity", "nrw_status"]) {
+      if (c[k] !== void 0 && !/^sensor\.[a-z0-9_]+$/.test(c[k])) throw new Error(`"${k}" must be a sensor entity ID`);
+    }
+    if (c.warnings_path !== void 0 && !/^\/[A-Za-z0-9_\-/]+$/.test(c.warnings_path)) throw new Error('"warnings_path" must be a dashboard path such as /dashboard-weather/warnings');
+  }
+  getCardSize() {
+    return 3;
+  }
+  draw() {
+    const c = this.config;
+    const h = this._hass;
+    const { alerts, metFailed, nrwFailed, problems } = unifyWarnings(h, c);
+    const path = c.warnings_path ?? DEFAULT_WARNINGS_PATH;
+    const unchecked = alerts.length === 0 && (metFailed || nrwFailed);
+    const list = alerts.length ? `<ul class="list">${alerts.map((a) => `<li>${bannerHtml(a, `${path}?alert=${encodeURIComponent(a.key)}`)}</li>`).join("")}</ul>` : `<p class="none">${unchecked ? "Not available" : "None"}</p>`;
+    this.paint(`${c.bare ? "" : problemsHtml(problems)}<div class="body"><div class="group"><h3>${esc(c.title ?? "Warnings")}${unchecked ? "" : ` (${alerts.length})`}</h3>${list}</div></div>`, STYLES + PROBLEM_STYLES);
+    this.root.querySelectorAll("a.alert").forEach((a) => a.addEventListener("click", (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.pushState(null, "", a.getAttribute("href"));
+      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+    }));
+  }
+};
+
 // weather/src/forecast-cards.ts
 var DEFAULT_ENTITY = "weather.metoffice_direct";
 var ALL = ["now", "days", "hourly", "details"];
-var STYLES = `
+var STYLES2 = `
 ha-card { container-type: inline-size; }
 .top { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: #0d0d0c; padding: 12px 15px; }
 .top .logo { height: 24px; max-width: 100%; }
@@ -850,7 +930,7 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     const entity = c.entity ?? DEFAULT_ENTITY;
     const s = h.states[entity];
     if (isUnavailable(s)) {
-      this.paint(`<div class="pad"><p class="empty">The forecast is not available. Check the Met Office connection in Home Assistant.</p></div>`, STYLES);
+      this.paint(`<div class="pad"><p class="empty">The forecast is not available. Check the Met Office connection in Home Assistant.</p></div>`, STYLES2);
       return;
     }
     this.hourly.connect(h, entity, "hourly");
@@ -896,7 +976,7 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     if (sections.includes("days")) parts.push(this.daysHtml(days, h));
     if (sections.includes("hourly")) parts.push(this.hourlyHtml(dayHours.slice(0, c.hours ?? 24), dayItem, want, unit, h));
     if (sections.includes("details")) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis));
-    this.paint(`${logo}<div class="page">${parts.join("")}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES, `--ground:${back.colour}`);
+    this.paint(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="page">${parts.join("")}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES2 + PROBLEM_STYLES, `--ground:${back.colour}`);
     this.bind();
   }
   /** The full page: the three views of the Met Office forecast page, in a grid that fills the width. */
@@ -929,7 +1009,7 @@ var CivicaWeatherForecastCard = class extends CivicaCard {
     } else {
       grid = '<div class="a-hourly" data-slot="map"></div>';
     }
-    this.paint(`${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ""}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES, `--ground:${back.colour}`);
+    this.paint(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ""}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES2 + PROBLEM_STYLES, `--ground:${back.colour}`);
     this.mount(h, s);
     this.bind();
     void steps;
@@ -1298,71 +1378,6 @@ var CivicaWeatherPageCard = class extends CivicaWeatherForecastCard {
   }
 };
 
-// weather/src/alerts-card.ts
-var DEFAULT_WARNINGS_PATH = "/dashboard-weather/weather-warnings";
-var BANNER_STYLES = `.alert { --tone: var(--info-color); --on-tone: #0d0d0c; --alert-border: 4px; --alert-icon-width: 64px; display: grid; grid-template-columns: var(--alert-icon-width) minmax(0, 1fr); background: #0d0d0c; color: #ffffff; border: var(--alert-border) solid var(--tone); text-decoration: none; }
-.alert--neutral { --tone: #6f777b; --on-tone: #ffffff; }
-a.alert:hover .alert-title { text-decoration: underline; }
-.alert-icon { display: flex; align-items: center; justify-content: center; padding: 8px 0; background: var(--tone); color: var(--on-tone); }
-.alert-icon--plain { background: #ffffff; }
-.alert-body { padding: 8px 12px; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
-.alert-title { margin: 0; font-size: var(--civica-font-size-body, 19px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.alert-title .what { font-weight: 400; }
-.alert-body p { margin: 0; overflow-wrap: anywhere; }
-.flood-icon { display: block; max-width: none; }
-${Object.keys(WARNING_COLOURS).map((l) => `.alert--${l} { --tone: ${WARNING_COLOURS[l].fill}; --on-tone: ${WARNING_COLOURS[l].on}; }`).join("\n")}
-.alert--flood-alert { --tone: ${WARNING_COLOURS.amber.fill}; } .alert--flood-warning, .alert--flood-severe { --tone: ${WARNING_COLOURS.red.fill}; }
-`;
-var STYLES2 = `.group { display: flex; flex-direction: column; gap: 10px; }
-.group > h3 { margin: 0; font-size: 22px; line-height: 1.25; }
-.none { margin: 0; font-size: var(--civica-font-size-body, 19px); line-height: 1.3; }
-.list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-${BANNER_STYLES}
-`;
-function bannerHtml(a, href, pick) {
-  const ic = a.flood ? `<span class="alert-icon alert-icon--plain">${floodIcon(a.flood, 52)}</span>` : `<span class="alert-icon">${icon(LEVEL_ICON[a.level], 28)}</span>`;
-  const body = `<div class="alert-body"><p class="alert-title">${esc(a.type)} <span class="what">${esc(a.subject)}</span></p><p>${esc(a.period)}</p></div>`;
-  if (pick) return `<button type="button" class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ""}" data-key="${esc(a.key)}" aria-pressed="${pick.pressed}">${ic}${body}</button>`;
-  return href ? `<a class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ""}" href="${esc(href)}" data-key="${esc(a.key)}">${ic}${body}</a>` : `<section class="alert alert--${a.level}${a.flood ? ` alert--flood-${a.flood}` : ""}">${ic}${body}</section>`;
-}
-function noteHtml(text) {
-  return `<section class="alert alert--neutral" role="note"><span class="alert-icon">${icon("information-outline", 28)}</span><div class="alert-body"><p>${esc(text)}</p></div></section>`;
-}
-var CivicaWeatherAlertsCard = class extends CivicaCard {
-  defaultVariant = "civica";
-  static getStubConfig() {
-    return { type: "custom:civica-weather-alerts-card" };
-  }
-  validate(c) {
-    for (const k of ["metoffice_entity", "metoffice_status", "nrw_entity", "nrw_status"]) {
-      if (c[k] !== void 0 && !/^sensor\.[a-z0-9_]+$/.test(c[k])) throw new Error(`"${k}" must be a sensor entity ID`);
-    }
-    if (c.warnings_path !== void 0 && !/^\/[A-Za-z0-9_\-/]+$/.test(c.warnings_path)) throw new Error('"warnings_path" must be a dashboard path such as /dashboard-weather/warnings');
-  }
-  getCardSize() {
-    return 3;
-  }
-  draw() {
-    const c = this.config;
-    const h = this._hass;
-    const { alerts, metFailed, nrwFailed, stale } = unifyWarnings(h, c);
-    const path = c.warnings_path ?? DEFAULT_WARNINGS_PATH;
-    const notes = [
-      ...metFailed ? ["Met Office warnings could not be checked. Look at the Met Office website for the latest warnings."] : [],
-      ...nrwFailed ? ["Flood warnings could not be checked. Look at the Natural Resources Wales website for the latest flood warnings."] : [],
-      ...stale.map((x) => `${x} and may be out of date.`)
-    ];
-    const list = alerts.length ? `<ul class="list">${alerts.map((a) => `<li>${bannerHtml(a, `${path}?alert=${encodeURIComponent(a.key)}`)}</li>`).join("")}</ul>` : '<p class="none">None</p>';
-    this.paint(`<div class="body"><div class="group"><h3>${esc(c.title ?? "Warnings")} (${alerts.length})</h3>${list}${notes.map(noteHtml).join("")}</div></div>`, STYLES2);
-    this.root.querySelectorAll("a.alert").forEach((a) => a.addEventListener("click", (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      history.pushState(null, "", a.getAttribute("href"));
-      window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
-    }));
-  }
-};
-
 // weather/src/warnings-card.ts
 var FLOOD_ADVICE = {
   3: { short: "Be prepared", advice: "Flooding is possible. Be prepared." },
@@ -1432,23 +1447,18 @@ var CivicaWeatherWarningsCard = class extends CivicaCard {
   draw() {
     const c = this.config;
     const h = this._hass;
-    const { alerts, metFailed, nrwFailed, stale } = unifyWarnings(h, c);
+    const { alerts, metFailed, nrwFailed } = unifyWarnings(h, c);
     this.areas.connect(h, alerts);
     if (!alerts.some((a) => a.key === this.pick)) this.pick = alerts[0]?.key ?? "";
     const chosen = alerts.find((a) => a.key === this.pick);
-    const notes = [
-      ...metFailed ? ["Met Office warnings could not be checked. Look at the Met Office website for the latest warnings."] : [],
-      ...nrwFailed ? ["Flood warnings could not be checked. Look at the Natural Resources Wales website for the latest flood warnings."] : [],
-      ...stale.map((x) => `${x} and may be out of date.`)
-    ].map((t) => `<p class="note">${esc(t)}</p>`).join("");
-    const title = `<h2 class="title">${esc(c.title ?? "Warnings")} (${alerts.length})</h2>`;
+    const title = `<h2 class="title">${esc(c.title ?? "Warnings")}${!alerts.length && (metFailed || nrwFailed) ? "" : ` (${alerts.length})`}</h2>`;
     if (!alerts.length) {
-      this.paint(`<div class="body">${title}<p class="none">None</p>${notes}</div>`, STYLES3);
+      this.paint(`<div class="body">${title}<p class="none">${metFailed || nrwFailed ? "Not available" : "None"}</p></div>`, STYLES3);
       return;
     }
     this.paint(`<div class="body wrap">${title}<div class="split">
       <ul class="master" aria-label="Warnings">${alerts.map((a) => `<li>${bannerHtml(a, void 0, { pressed: a.key === this.pick })}</li>`).join("")}</ul>
-      <article class="detail" aria-live="polite">${chosen ? this.detail(chosen, h) : ""}</article></div>${notes}</div>`, STYLES3);
+      <article class="detail" aria-live="polite">${chosen ? this.detail(chosen, h) : ""}</article></div></div>`, STYLES3);
     this.root.querySelectorAll("button.alert").forEach((b) => b.addEventListener("click", () => {
       this.pick = b.dataset.key ?? "";
       const url = new URL(location.href);
