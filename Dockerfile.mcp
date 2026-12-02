@@ -1,0 +1,18 @@
+# Civica design system MCP server (HTTP). Build from the repository root:
+#   docker build -f Dockerfile.mcp -t civica-mcp .
+#   docker run --rm -p 8080:8080 civica-mcp
+# Only the files the server reads are copied, so the image stays small.
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080
+# The server needs one runtime dependency; the repository's dev tooling is left out.
+RUN echo '{"private":true,"type":"module"}' > package.json && npm install --ignore-scripts yaml@2.9.1
+COPY CLAUDE.md ./
+COPY scripts/mcp-core.mjs scripts/guidance-export.mjs scripts/guidance-mcp-http.mjs scripts/
+COPY design-system design-system
+COPY docs/source docs/source
+COPY docs/data docs/data
+USER node
+EXPOSE 8080
+HEALTHCHECK CMD wget -qO- http://127.0.0.1:8080/health || exit 1
+CMD ["node", "scripts/guidance-mcp-http.mjs"]
