@@ -12,7 +12,7 @@ Five dashboard cards for Home Assistant, built from one module: `weather/dist/ci
 
 Install: copy the built file to `/config/www/civica/civica-weather-cards.js` and add `/local/civica/civica-weather-cards.js?v=1.0.0` as a dashboard resource (JavaScript module). The cards then appear in the card picker.
 
-Options shared by the forecast cards: `entity` (default `weather.metoffice_direct`), `title`, `variant` (`civica` or `met-office`), `wind_unit` (`mph` or `entity`), `show_logo`.
+Options shared by the forecast cards: `entity` (default `weather.metoffice_direct`), `title` (read out by screen readers, not shown), `variant` (`civica` or `met-office`), `wind_unit` (`mph` or `entity`), `show_logo`.
 Alerts card: `metoffice_entity`, `metoffice_status`, `nrw_entity`, `nrw_status`, `show_metoffice`, `show_nrw`.
 
 Warning colours are the published Met Office yellow, amber and red. Each level is also written in words and has its own icon. NRW severe flood warning maps to red, flood warning to amber and flood alert to yellow. A missing feed is never shown as an all-clear.

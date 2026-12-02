@@ -5,7 +5,7 @@ import { CivicaWeatherWarningsCard } from './warnings-card.ts';
 import { CivicaSunMoonCard } from './sun-moon-card.ts';
 
 const CARDS = [
-  { tag: 'civica-weather-page-card', ctor: CivicaWeatherPageCard, name: 'Civica weather page', description: 'The whole forecast page for a panel dashboard view: daily, detailed and map forecasts, warnings, sun and moon, filling the width.' },
+  { tag: 'civica-weather-page-card', ctor: CivicaWeatherPageCard, name: 'Civica weather page', description: 'The whole forecast page for a panel dashboard view: daily, detailed, map, long range and video forecasts, warnings and air pollution, filling the width.' },
   { tag: 'civica-weather-forecast-card', ctor: CivicaWeatherForecastCard, name: 'Civica weather forecast', description: 'The full forecast: next hour, forecast days, hourly forecast and daily details, with Met Office weather symbols.' },
   { tag: 'civica-weather-now-card', ctor: CivicaWeatherNowCard, name: 'Civica weather now', description: 'The next hour: temperature, weather, feels like, rain chance and gust.' },
   { tag: 'civica-weather-hourly-card', ctor: CivicaWeatherHourlyCard, name: 'Civica hour by hour forecast', description: 'The hourly forecast as a table you can scroll sideways.' },
