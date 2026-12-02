@@ -113,6 +113,7 @@ export function loadPages() {
       updated_on: fm.updated_on ? String(fm.updated_on).slice(0, 10) : null,
       ai_instructions: fm.ai_instructions || null,
       ai_related: fm.ai_related || [],
+      component: fm.component || null,
       examples: usedExamples,
       dynamic,
       body,
