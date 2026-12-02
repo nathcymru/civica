@@ -6,21 +6,19 @@ import {
 import type { Hass } from './shared.ts';
 import { CivicaWeatherAlertsCard, PROBLEM_STYLES, problemsHtml } from './alerts-card.ts';
 import { unifyWarnings } from './warnings.ts';
-import { CivicaSunMoonCard } from './sun-moon-card.ts';
 
 const DEFAULT_ENTITY = 'weather.metoffice_direct';
 type Section = 'now' | 'days' | 'hourly' | 'details';
 const ALL: Section[] = ['now', 'days', 'hourly', 'details'];
 interface ForecastConfig {
   type: string; entity?: string; title?: string; wind_unit?: WindUnit; show_logo?: boolean; sections?: Section[];
-  visibility_entity?: string; sun_entity?: string; moon_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; show_sun_moon?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; view?: 'daily' | 'detailed' | 'map' | 'long' | 'video' | 'warnings'; variant?: 'civica' | 'met-office';
+  visibility_entity?: string; sun_entity?: string; days?: number; hours?: number; bare?: boolean; show_alerts?: boolean; map_card?: Record<string, unknown>; video_url?: string; show_video?: boolean; view?: 'daily' | 'detailed' | 'map' | 'long' | 'video' | 'warnings'; variant?: 'civica' | 'met-office';
 }
 
 const STYLES = `
 ha-card { container-type: inline-size; }
 .top { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: #0d0d0c; padding: 12px 15px; }
 .top .logo { height: 24px; max-width: 100%; }
-.top h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
 .page { display: flex; flex-direction: column; gap: 4px; padding: 0; }
 .pad { padding: 16px 15px; display: flex; flex-direction: column; gap: 12px; }
 .hero { background-size: cover; background-position: center top; background-repeat: no-repeat; min-height: 260px; }
@@ -44,8 +42,6 @@ ha-card { container-type: inline-size; }
 .tab .temps strong { font-size: 19px; margin-right: 6px; }
 .tab .temps span { opacity: 0.8; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--panel-strong); padding: 10px 15px; }
-.aq-now { margin: 0 0 8px; font-size: 19px; } .aq-list, .aq-days { margin: 0 0 8px; padding: 0; list-style: none; } .aq-days { display: flex; flex-wrap: wrap; gap: 8px; } .aq-days li { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px; background: var(--panel-strong); }
-.aq-index { display: inline-block; min-width: 1.8em; padding: 0 6px; text-align: center; font-weight: 700; background: var(--panel-strong); border: 2px solid currentColor; }
 .panel-head h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
 .nav { display: flex; gap: 4px; }
 .nav button { min-width: 44px; min-height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--fg); cursor: pointer; font-size: 22px; line-height: 1; }
@@ -72,6 +68,7 @@ table.hours td.big { font-size: 19px; font-weight: 700; }
 .dtext { margin: 0; font-size: 16px; }
 .uv-bar { display: flex; height: 8px; margin: 6px 0; position: relative; }
 .uv-bar span { flex: 1; }
+.dcard.aq { aspect-ratio: 1 / 1; justify-content: space-between; align-self: start; width: 100%; max-width: 360px; }
 .uv-pin { position: absolute; top: -5px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; border: 2px solid #0d0d0c; transform: translateX(-50%); }
 .sun-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; border-bottom: 1px solid #ffffff; padding-bottom: 6px; }
 .sun-times { display: flex; justify-content: space-between; margin: 0; }
@@ -115,6 +112,55 @@ table.hours .rowhead { text-align: left; font-size: 14px; font-weight: 600; text
 }
 ha-card[data-page] .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 @media (prefers-reduced-motion: no-preference) { .hours-scroll { scroll-behavior: smooth; } }
+table.hours .dayrow th { padding: 10px 0 0; text-align: left; font-size: 16px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+table.hours .dayhead.split { border-left: 2px solid rgba(255, 255, 255, 0.4); }
+table.hours .dayname { position: sticky; left: var(--stick, 8px); display: inline-block; padding: 0 8px; }
+table.hours.detailed { --stick: 104px; }
+
+.lr-section { display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
+.lr-top { background: var(--panel-strong); border-top: 4px solid var(--pick); }
+.lr-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 8px 12px 24px; }
+.lr-top h3 { margin: 8px 0 0; padding: 7px 0 16px; font-size: 19px; font-weight: 700; line-height: 24px; }
+.lr-intro { margin: 0; padding: 0 28px 26px; font-size: 19px; line-height: 24px; color: #dbdbd9; }
+.linkbtn { padding: 0; min-height: 0; border: 0; background: none; color: #ffffff; font-size: inherit; text-decoration: underline; cursor: pointer; }
+.lr-learn { padding: 16px 20px 0; color: #dbdbd9; }
+.lr-learn h4 { margin: 12px 0 4px; font-size: 19px; color: #ffffff; } .lr-learn p, .lr-learn ul { margin: 0 0 8px; }
+.lr-scroll { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lr-scroll::-webkit-scrollbar { display: none; }
+.lr { flex: 0 0 auto; min-width: 264px; display: flex; flex-direction: column; background: var(--panel-strong); scroll-snap-align: center; scroll-snap-stop: always; }
+.lr h3, .lr h4 { margin: 0; }
+.lr hr { margin: 0; border: 0; height: 1px; background: rgba(255, 255, 255, 0.4); }
+.lr-controls { display: flex; align-items: center; justify-content: space-between; }
+.lr-nav { display: none; }
+.lr-nav button, .lr-top .nav button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #ffffff; cursor: pointer; font-size: 28px; line-height: 1; }
+.lr-date { height: 77px; padding: 0 24px; align-content: center; text-align: left; overflow: hidden; }
+.lr-date h3 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.48px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.lr-date p { margin: 0; font-size: 16px; line-height: 20px; color: #dbdbd9; }
+.lr-data { padding: 8px 24px 20px; }
+.lr-data hr.gap { margin: 20px 0 8px; }
+.lr-heading { display: flex; align-items: center; justify-content: space-between; min-height: 48px; position: relative; }
+.lr-heading h4 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; line-height: 20px; letter-spacing: 0.8px; text-transform: uppercase; }
+.tipbtn { width: 48px; height: 48px; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tipbody { position: absolute; z-index: 2; top: 44px; right: 0; width: min(100%, 280px); padding: 12px 16px; background: #ffffff; color: #0d0d0c; font-size: 16px; line-height: 1.4; }
+.tipbody p { margin: 0 0 6px; } .tiphead { font-weight: 700; }
+.lr-row { display: flex; align-items: stretch; }
+.lr-row > :not(hr) { flex: 1 1 0; text-align: left; }
+.lr-row hr.v { flex: none; width: 1px; height: auto; margin: 0 12px; }
+.lr-row.rain { gap: 16px; margin-bottom: 16px; }
+.lr-item { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lr-label, .lr-value { font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -0.38px; white-space: nowrap; display: block; }
+.lr-small { font-size: 16px; line-height: 20px; white-space: nowrap; }
+.lr-words { color: #dbdbd9; white-space: nowrap; }
+.lr-legend { display: block; width: 100%; height: 4px; margin: 5.28px 0; border-radius: 10px; }
+.lr-legend.heavy { background: #155dfc; } .lr-legend.light { background: #51a2ff; } .lr-legend.dry { background: #f2f2f2; }
+.lr-bar { display: flex; height: 17px; border: 2.5px solid #b9bab5; border-radius: 10px; }
+.lr-bar .heavy { background: #155dfc; border-radius: 10px 0 0 10px; } .lr-bar .light { background: #51a2ff; } .lr-bar .dry { background: #f2f2f2; border-radius: 0 10px 10px 0; }
+.lr-bar .round-left { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+@container (max-width: 424px) {
+  .lr-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; }
+  .lr-nav { display: flex; } .lr-date { padding: 0; text-align: center; }
+  .lr-top .nav { display: none; }
+}
 `;
 
 const UV_BANDS = [
@@ -125,6 +171,9 @@ const UV_BANDS = [
   { max: 99, word: 'Extreme', colour: '#6600e0', advice: 'Stay out of the sun around midday if you can. Cover up and wear sunscreen.' },
 ];
 const uvBand = (n: number) => UV_BANDS.find((b) => n <= b.max)!;
+// The ten steps of the daily air pollution index: 1 to 3 low, 4 to 6 moderate, 7 to 9 high, 10 very high.
+const AQ_BANDS = ['#9cff9c', '#31ff00', '#31cf00', '#ffff00', '#ffcf00', '#ff9a00', '#ff6464', '#ff0000', '#990000', '#ce30ff'];
+const AQ_WORDS: Record<number, string> = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven' };
 // Visibility words as the Met Office writes them.
 const visWord = (km: number) => (km < 1 ? 'Very poor' : km < 4 ? 'Poor' : km < 10 ? 'Moderate' : km < 20 ? 'Good' : km < 40 ? 'Very good' : 'Excellent');
 
@@ -184,13 +233,19 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 const windWord = (mph: number | null) => (mph === null ? '' : mph <= 3 ? 'Calm' : mph <= 12 ? 'Gentle breeze' : mph <= 16 ? 'Light winds' : '');
 const toMph = (v: unknown, unit: string | undefined) => { const n = num(v); return n === null ? null : n * (({ 'km/h': 0.621371, 'm/s': 2.23694, mph: 1, kn: 1.15078 } as Record<string, number>)[unit ?? 'km/h'] ?? 0.621371); };
 
-// The UK video forecast, from the Met Office's own public video player.
-const VIDEO_URL = 'https://players.brightcove.net/2310970326001/Yk2siaFBf_default/index.html?playlistId=2320300299001';
+// The UK video forecast: the national forecast playlist. The player starts at the top of the playlist, which is the newest forecast,
+// so the page needs no list of videos and no API key. The privacy-enhanced host sets no cookies until the video is played.
+const VIDEO_URL = 'https://www.youtube-nocookie.com/embed/videoseries?list=PLGVVqeJodR_Zew9xGAqYVtGjYHau-E2yL';
 
 interface OutlookDay {
   date: string; datetime: string;
   high?: Range3; low?: Range3; wind?: Range3; gust?: Range3; rain?: Range3; sun?: Range3; uv?: Range3; code?: number;
+  /** Hours of heavy rain, light rain and no rain across the 24 hours. Unknown when the forecast gives no weather types for the day. */
+  hours?: { heavy: number; light: number; dry: number };
 }
+// Weather types that count as heavy rain and as light rain for the rainfall hours: showers, rain, sleet, hail, snow and thunder.
+const HEAVY = new Set([13, 14, 15, 19, 20, 21, 25, 26, 27, 28, 29, 30]);
+const LIGHT = new Set([9, 10, 11, 12, 16, 17, 18, 22, 23, 24]);
 interface Range3 { lo: number; mid: number; hi: number }
 const addDay = (key: string, n: number) => { const d = new Date(`${key}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 /**
@@ -239,8 +294,14 @@ function outlookDays(series: LongRangeFeed['series'], firstDay: string, lat = 54
     const modal = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
     const rain = range(row('lweThicknessOfPrecipitationAmountSumPt24h', `${next}T00`), series.lweThicknessOfPrecipitationAmountSumPt24h?.unit === 'm' ? 1000 : 1);
     const sun = range(row('durationOfSunshineSumPt24h', `${next}T00`), 1 / 3600);
+    // Each three-hourly weather type stands for three hours. With all eight present they give the hours; with none, a day
+    // whose upper rainfall total is negligible is dry all day. Anything between is not reported rather than guessed.
+    const steps = (series.weatherCodeMode3hourPt24h?.rows ?? []).filter((r) => r.time.startsWith(day) && r.values['50'] !== undefined).map((r) => Math.round(r.values['50']));
+    const hours = steps.length === 8
+      ? { heavy: steps.filter((t) => HEAVY.has(t)).length * 3, light: steps.filter((t) => LIGHT.has(t)).length * 3, dry: steps.filter((t) => !HEAVY.has(t) && !LIGHT.has(t)).length * 3 }
+      : rain && rain.hi < 0.05 ? { heavy: 0, light: 0, dry: 24 } : undefined;
     out.push({
-      date: day, datetime: `${day}T12:00:00Z`, high, low,
+      date: day, datetime: `${day}T12:00:00Z`, high, low, hours,
       wind: range(row('windSpeed10mMeanPt24h', `${next}T00`)), gust: range(row('windSpeedOfGust10mMaximumPt24h', `${next}T00`)),
       rain, sun, uv: range(row('ultravioletIndexMaximumPt24h', `${next}T00`)),
       code: modal ?? derivedCode({ rain, sun }, daylightHours(day, lat)),
@@ -260,13 +321,19 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   private air = new AirQualityFeed(() => this.schedule());
   private fine = new SeriesFeed(() => this.schedule());
   private selected = 0;
+  private dayKeys: string[] = [];
+  private todayKey = '';
+  /** True while a tab click is scrolling the hours, so that the scroll does not change the chosen day back. */
+  private scrolling = false;
+  private scrollRaf = 0;
   private view: View = 'daily';
   private filters = new Set<Filter>(['wind', 'temperature', 'rain']);
   private past: { at: number; rows: any[] } | null = null;
   private pastOpen = false;
+  private open = new Set<string>();
+  private learnOpen = false;
   private alertsEl?: HTMLElement;
   private warningsEl?: HTMLElement;
-  private sunEl?: HTMLElement;
   private mapEl?: HTMLElement;
   static getStubConfig() { return { type: 'custom:civica-weather-forecast-card', entity: DEFAULT_ENTITY }; }
   validate(c: Partial<ForecastConfig>) {
@@ -343,16 +410,22 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const days = [...base, ...outlook.slice(0, 3).map((o) => ({ datetime: o.datetime, extra: true, outlook: true, metoffice_weather_code: o.code, temperature: o.high?.mid ?? null, templow: o.low?.mid ?? null }))].slice(0, c.days ?? 10);
     if (this.selected >= days.length) this.selected = 0;
     const now = Date.now();
-    const hourlyAll = (fineRows.length ? fineRows : this.hourly.items).filter((f) => new Date(f.datetime).getTime() > now - 3600_000);
+    // One unbroken run of forecast steps from now: the hourly steps while they last, then the three-hourly steps that follow them.
+    // Days are not separated, so a day that is only partly covered by the hourly steps carries on with the three-hourly ones.
+    const hourlyRun = (fineRows.length ? fineRows : this.hourly.items).filter((f) => new Date(f.datetime).getTime() > now - 3600_000);
+    const hourlyEnd = hourlyRun.length ? new Date(hourlyRun[hourlyRun.length - 1].datetime).getTime() : 0;
+    const hourlyAll = [...hourlyRun, ...steps.filter((f) => { const t = new Date(f.datetime).getTime(); return t > hourlyEnd && t > now - 3600_000; })];
     const dayItem = days[this.selected];
     const dk = dayItem ? dayKey(dayItem.datetime, h) : '';
-    const fine = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk) : hourlyAll;
-    const allHours = fine.length ? fine : steps.filter((f) => dayKey(f.datetime, h) === dk);
-    const dayHours = (this.pageMode ? allHours : allHours.slice(0, c.hours ?? 24));
-    const dayVis = (fineRows.length ? fineRows : steps).filter((f) => dayKey(f.datetime, h) === dk).map((f) => num(f.visibility)).filter((x): x is number => x !== null);
+    this.dayKeys = days.map((d) => dayKey(d.datetime, h));
+    this.todayKey = dayKey(new Date(now).toISOString(), h);
+    const dayHours = dayItem ? hourlyAll.filter((f) => dayKey(f.datetime, h) === dk) : hourlyAll;
+    const dayVis = dayHours.map((f) => num(f.visibility)).filter((x): x is number => x !== null);
     if (this.pageMode) this.headerHost?.style.setProperty(WARNINGS_TAB_VAR, unifyWarnings(h).alerts.length > 0 ? 'inline-flex' : 'none');
     const inHeader = this.pageMode && Boolean(this.headerHost);
-    const logo = (c.show_logo ?? this.presetLogo) ? `<div class="top">${inHeader ? '' : `<img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office">`}${c.title ? `<h2>${inHeader ? '<span class="vh">Met Office </span>' : ''}${esc(c.title)}</h2>` : ''}</div>` : (c.title ? `<div class="top"><h2>${esc(c.title)}</h2></div>` : '');
+    // The place name is kept for screen readers only; there is no banner for it.
+    const heading = c.title ? `<h2 class="vh">${inHeader ? 'Met Office ' : ''}${esc(c.title)}</h2>` : '';
+    const logo = (c.show_logo ?? this.presetLogo) && !inHeader ? `<div class="top"><img class="logo" src="${MET_OFFICE_LOGO}" alt="Met Office"></div>${heading}` : heading;
     // The page ground follows the weather of the chosen day: the next hour for today, the daytime weather for later days.
     const sunDown = h.states['sun.sun']?.state === 'below_horizon';
     const bgCode = this.selected === 0 ? num(hourlyAll[0]?.metoffice_weather_code ?? s.attributes.metoffice_weather_code) : num(dayItem?.metoffice_weather_code);
@@ -363,10 +436,15 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const parts: string[] = [];
     if (sections.includes('now')) parts.push(this.nowHtml(s, hourlyAll[0], want, unit, back, this.selected > 0 && dayItem ? { item: dayItem, hours: dayHours, h } : undefined));
     if (sections.includes('days')) parts.push(this.daysHtml(days, h));
-    if (sections.includes('hourly')) parts.push(this.hourlyHtml(dayHours.slice(0, c.hours ?? 24), dayItem, want, unit, h));
+    if (sections.includes('hourly')) parts.push(this.hourlyHtml(this.window(hourlyAll, dk, c.hours ?? 24, h), dayItem, want, unit, h, false));
     if (sections.includes('details')) parts.push(this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis));
-    this.paint(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES + PROBLEM_STYLES, `--ground:${back.colour}`);
-    this.bind();
+    this.paintInPlace(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="page">${parts.join('')}<p class="updated pad">Updated at ${esc(fmtTime(fetched, h))}</p></div>`, STYLES + PROBLEM_STYLES, `--ground:${back.colour}`);
+  }
+
+  /** The steps for a card that shows a fixed number of hours: from the start of the chosen day, or from now for today. */
+  private window(all: any[], dk: string, count: number, h: Hass): any[] {
+    const i = all.findIndex((f) => dayKey(f.datetime, h) >= dk);
+    return all.slice(Math.max(i, 0), Math.max(i, 0) + count);
   }
 
   /** The full page: the three views of the Met Office forecast page, in a grid that fills the width. */
@@ -386,11 +464,10 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
       grid = `<div class="a-now">${this.nowHtml(s, hourlyAll[0], want, unit, heroless, this.selected > 0 && dayItem ? { item: dayItem, hours: dayHours, h } : undefined)}</div>
         ${c.show_alerts === false ? '' : '<div class="a-alerts" data-slot="alerts"></div>'}
         <div class="a-days">${this.daysHtml(days, h)}</div>
-        <div class="a-hourly">${this.hourlyHtml(dayHours, dayItem, want, unit, h)}</div>
-        <div class="a-details">${this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis)}${c.show_sun_moon === false ? '' : '<div class="slot-sun" data-slot="sun"></div>'}
-          ${this.airHtml()}${this.pastHtml(want, h)}</div>`;
+        <div class="a-hourly">${this.hourlyHtml(hourlyAll, dayItem, want, unit, h, true)}</div>
+        <div class="a-details">${this.detailsHtml(dayItem, dayHours, want, unit, h, s, dayVis)}${this.pastHtml(want, h)}</div>`;
     } else if (this.view === 'detailed') {
-      grid = `<div class="a-days">${this.daysHtml(days, h)}</div><div class="a-hourly">${this.detailedHtml(dayHours, dayItem, want, unit, h)}</div>`;
+      grid = `<div class="a-days">${this.daysHtml(days, h)}</div><div class="a-hourly">${this.detailedHtml(hourlyAll, dayItem, want, unit, h)}</div>`;
     } else if (this.view === 'long') {
       grid = `<div class="a-hourly">${this.longHtml(outlook, want, unit, h)}</div>`;
     } else if (this.view === 'video') {
@@ -400,9 +477,8 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     } else {
       grid = '<div class="a-hourly" data-slot="map"></div>';
     }
-    this.paint(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ''}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES + PROBLEM_STYLES, `--ground:${back.colour}`);
+    this.paintInPlace(`${problemsHtml(unifyWarnings(h).problems)}${logo}<div class="canvas"><div class="sky"${back.hero ? ` style="background-image:url('${back.hero}')"` : ''}></div>${nav}<div class="page-grid">${grid}<div class="a-updated">${updated}</div></div></div>`, STYLES + PROBLEM_STYLES, `--ground:${back.colour}`);
     this.mount(h, s);
-    this.bind();
     void steps; void unit;
   }
 
@@ -410,22 +486,20 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   private mount(h: Hass, s: any) {
     const c = this.config;
     const slot = (name: string) => this.root.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+    // A slot is left alone by the repaint, so a card already in it stays where it is.
+    const put = (name: string, el: HTMLElement) => { const to = slot(name)!; if (el.parentElement !== to) to.append(el); (el as any).hass = h; };
     if (slot('alerts')) {
       this.alertsEl ??= this.child('civica-weather-alerts-card', { type: 'custom:civica-weather-alerts-card', variant: 'met-office', bare: true, title: 'Warnings' });
-      slot('alerts')!.append(this.alertsEl); (this.alertsEl as any).hass = h;
+      put('alerts', this.alertsEl);
     }
     if (slot('warnings')) {
       this.warningsEl ??= this.child('civica-weather-warnings-card', { type: 'custom:civica-weather-warnings-card', variant: 'met-office', bare: true, title: 'Warnings' });
-      slot('warnings')!.append(this.warningsEl); (this.warningsEl as any).hass = h;
-    }
-    if (slot('sun')) {
-      this.sunEl ??= this.child('civica-sun-moon-card', { type: 'custom:civica-sun-moon-card', variant: 'met-office', bare: true, title: 'Sun and moon', ...(c.moon_entity ? { moon_entity: c.moon_entity } : {}), ...(c.sun_entity ? { sun_entity: c.sun_entity } : {}) });
-      slot('sun')!.append(this.sunEl); (this.sunEl as any).hass = h;
+      put('warnings', this.warningsEl);
     }
     if (slot('map') && c.map_card) {
       const tag = String(c.map_card.type ?? '').replace(/^custom:/, '');
       this.mapEl ??= this.child(tag, c.map_card);
-      slot('map')!.append(this.mapEl); (this.mapEl as any).hass = h;
+      put('map', this.mapEl);
     }
     void s;
   }
@@ -440,35 +514,84 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     const f = MS_TO[unit ?? 'km/h'] ?? 3.6;
     const wind = (r: Range3 | undefined) => (r ? span({ lo: r.lo * f, mid: r.mid * f, hi: r.hi * f }, (n) => fmtWind(n, unit, want).replace(/mph$|km\/h$|m\/s$|kn$/, '')) : '–');
     const unitWord = want === 'mph' ? 'mph' : (unit ?? 'km/h');
-    const cards = days.map((d) => `<article class="dcard lr">
-      <h4>${esc(fmtDay(d.datetime, h, 'long'))}</h4>
-      <p class="dlabel">Temperature</p>
-      <div class="dpair"><div><p class="dlabel">Highest</p><p class="dtext strong">${esc(span(d.high, (n) => `${Math.round(n)}°`))}</p></div><div><p class="dlabel">Lowest</p><p class="dtext strong">${esc(span(d.low, (n) => `${Math.round(n)}°`))}</p></div></div>
-      <p class="dlabel">Rainfall</p><p class="dtext strong">${esc(d.rain ? (d.rain.hi < 0.05 ? 'No rain expected' : span(d.rain, (n) => (n < 10 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString())) + 'mm') : '–')}</p>
-      <p class="dlabel">Wind</p>
-      <div class="dpair"><div><p class="dlabel">Average speed</p><p class="dtext strong">${esc(wind(d.wind))}${d.wind ? esc(unitWord) : ''}</p></div><div><p class="dlabel">Max gusts</p><p class="dtext strong">${esc(wind(d.gust))}${d.gust ? esc(unitWord) : ''}</p></div></div>
-      ${d.sun ? `<p class="dlabel">Sunshine</p><p class="dtext strong">${esc(span(d.sun, (n) => `${Math.round(n)}`))} hours</p>` : ''}
-      ${d.uv ? `<p class="dlabel">UV</p><p class="dtext strong">${esc(span(d.uv, (n) => `${Math.round(n)}`))}</p>` : ''}
-    </article>`).join('');
-    return `<section aria-labelledby="h-long"><div class="panel-head"><h3 id="h-long">Long range forecast</h3></div>
-      <div class="pad" style="background:var(--panel)"><p class="empty">Typical conditions for each day this far ahead. Each range covers the middle half of the forecast outcomes, so the further ahead, the wider it is.</p></div>
-      <div class="cards lr-cards">${cards}</div></section>`;
+    // The wording for the slowest and the fastest average speed of the day, as on the detailed forecast.
+    const windWords = (r: Range3 | undefined) => {
+      if (!r) return '';
+      const a = windWord(toMph(r.lo * f, unit) === null ? null : Math.round(toMph(r.lo * f, unit)!));
+      const b = windWord(toMph(r.hi * f, unit) === null ? null : Math.round(toMph(r.hi * f, unit)!));
+      return a && b && a !== b ? `${a} to ${b.charAt(0).toLowerCase()}${b.slice(1)}` : (a || b);
+    };
+    const tip = (key: string, heading: string, text: string) => {
+      const open = this.open.has(key);
+      return `<div class="lr-tip"><button type="button" class="tipbtn" data-info="${key}" aria-expanded="${open}" aria-label="About ${esc(heading.toLowerCase())}">${moIcon('tooltip-button', 24)}</button>
+        ${open ? `<div class="tipbody" role="note"><p class="tiphead">${esc(heading)}</p><p>${esc(text)}</p></div>` : ''}</div>`;
+    };
+    const head = (key: string, icon: string, title: string, heading: string, text: string) => `<div class="lr-heading"><h4>${moIcon(icon, icon === 'rainfall' ? 19 : 16)}${esc(title)}</h4>${tip(key, heading, text)}</div>`;
+    const hrs = (n: number | undefined) => (n === undefined ? '–' : `${n} ${n === 1 ? 'hour' : 'hours'}`);
+    const cards = days.map((d, i) => {
+      const hr = d.hours;
+      const share = (n: number) => `${(n / 24) * 100} 1 0%`;
+      const bar = hr ? `<div class="lr-bar"><div class="heavy" style="flex:${share(hr.heavy)}"></div><div class="light${hr.heavy === 0 ? ' round-left' : ''}" style="flex:${share(hr.light)}"></div><div class="dry${hr.heavy === 0 && hr.light === 0 ? ' round-left' : ''}" style="flex:${share(hr.dry)}"></div></div>` : '<div class="lr-bar" aria-hidden="true"></div>';
+      const item = (icon: string, label: string, cls: string, v: number | undefined) => `<div class="lr-item">${moIcon(icon, 40)}<span class="lr-small">${label}</span><span class="lr-legend ${cls}"></span><span class="lr-value">${hrs(v)}</span></div>`;
+      const words = windWords(d.wind);
+      return `<article class="lr" aria-labelledby="lr-${i}">
+        <div class="lr-controls"><div class="lr-nav"><button type="button" data-lr="-1" aria-label="Previous day">&#8249;</button></div>
+          <div class="lr-date"><h3 id="lr-${i}">${esc(fmtDay(d.datetime, h, 'long'))}</h3><p>Very low certainty</p></div>
+          <div class="lr-nav"><button type="button" data-lr="1" aria-label="Next day">&#8250;</button></div></div>
+        <hr>
+        <div class="lr-data">
+          ${head(`t${i}`, 'thermometer', 'Temperature (°C)', 'Temperature', 'This shows the estimated highest and lowest temperatures expected over the 24-hour period.')}
+          <div class="lr-row"><div class="lr-item"><span class="lr-label">Highest</span><span class="lr-value">${esc(span(d.high, (n) => `${Math.round(n)}°`))}</span></div><hr class="v"><div class="lr-item"><span class="lr-label">Lowest</span><span class="lr-value">${esc(span(d.low, (n) => `${Math.round(n)}°`))}</span></div></div>
+          <hr class="gap">
+          ${head(`r${i}`, 'rainfall', 'Rainfall', 'Rainfall', 'This shows the estimated hours of heavy and light rain expected over the 24-hour period. Any remaining time indicates when we expect dry conditions with no rain.')}
+          <div class="lr-row rain">${item('heavy-rain', 'Heavy Rain', 'heavy', hr?.heavy)}${item('light-rain', 'Light Rain', 'light', hr?.light)}${item('no-rain', 'No Rain', 'dry', hr?.dry)}</div>
+          ${bar}
+          <hr class="gap">
+          ${head(`w${i}`, 'generic-wind', 'Wind', 'Wind', 'This shows the estimated Max Gusts and Average Speed expected over the 24-hour period.')}
+          <div class="lr-row"><div class="lr-item"><span class="lr-label">Average speed</span><span class="lr-value">${esc(wind(d.wind))}${d.wind ? esc(unitWord) : ''}</span>${words ? `<span class="lr-words">${esc(words)}</span>` : ''}</div><hr class="v"><div class="lr-item"><span class="lr-label">Max gusts</span><span class="lr-value">${esc(wind(d.gust))}${d.gust ? esc(unitWord) : ''}</span></div></div>
+        </div>
+      </article>`;
+    }).join('');
+    const learn = `<div class="lr-learn"><h4>The challenges of long range forecasting</h4>
+      <p>Predicting the weather in detail more than 7 days ahead is difficult. That is because even very small changes in the atmosphere today can have a big impact several days later. As we look further ahead, these small differences grow. This makes precise forecasts much harder to produce.</p>
+      <p>As a result, forecast certainty naturally decreases over time. So while we can still give a sense of likely weather patterns, our confidence in local detail decreases beyond the first week.</p>
+      <h4>What we are doing instead</h4><p>Our aim is to help you plan ahead, while being open and honest about uncertainty. So for days 8 to 14, we show:</p>
+      <ul><li>a daily outlook for rain, wind and temperature based on our best understanding at the time. This may change as we get closer to the date</li><li>a range of possible outcomes showing best and worst-case scenarios</li><li>a certainty level so you can see how confident we are in the forecast for each day</li></ul>
+      <p>Check the forecast closer to the time for the most accurate details.</p></div>`;
+    return `<section class="lr-section" aria-labelledby="h-long">
+      <div class="lr-top"><div class="lr-top-row"><h3 id="h-long">Long range forecast</h3>
+        <div class="nav"><button type="button" data-lr="-1" aria-label="Scroll left">&#8249;</button><button type="button" data-lr="1" aria-label="Scroll right">&#8250;</button></div></div>
+        <p class="lr-intro">We show the typical conditions for each day this far ahead, helping you understand the most likely weather <button type="button" class="linkbtn" data-learn aria-expanded="${this.learnOpen}">Learn more</button></p>
+        ${this.learnOpen ? learn : ''}</div>
+      <div class="lr-scroll" tabindex="0" role="region" aria-label="Long range forecast, scroll sideways for more days">${cards}</div></section>`;
   }
 
-  private airHtml(): string {
-    const a = this.air.data;
-    if (!a?.current && !a?.forecast) return '';
-    const cur = a.current;
-    const now = cur ? `<p class="aq-now"><span class="aq-index">${cur.index}</span> <strong>${esc(cur.band)}</strong> air pollution now</p>
-      <ul class="aq-list">${cur.pollutants.map((p) => `<li>${esc(p.name)}: ${p.value}${esc(p.unit)} (${esc(p.band)}), measured at ${esc(p.station)}</li>`).join('')}</ul>` : '';
-    const fc = a.forecast ? `<p class="empty">Forecast for ${esc(a.forecast.place)}</p><ul class="aq-days">${a.forecast.days.map((d) => `<li><span>${esc(d.day)}</span> <span class="aq-index">${d.index}</span> <span>${esc(d.band)}</span></li>`).join('')}</ul>` : '';
-    return `<section aria-labelledby="h-air"><div class="panel-head"><h3 id="h-air">Air quality</h3></div><div class="pad" style="background:var(--panel)">${now}${fc}<p class="updated">The index runs from 1 (low) to 10 (very high).</p></div></section>`;
+  /**
+   * Air pollution for the chosen day, as one tile in the day's detail cards. The forecast covers today and the next few days;
+   * a day beyond that gets a plain statement of the limit instead of a value.
+   */
+  private airCard(day: any, h: Hass): string {
+    const title = '<h4>Air pollution</h4>';
+    const tile = (body: string) => `<section class="dcard aq">${title}${body}</section>`;
+    const a = this.air.data?.forecast;
+    if (!a || !a.days.length) return tile('<p class="dtext">Air pollution is not available.</p>');
+    const offset = Math.round((Date.parse(dayKey(day.datetime, h)) - Date.parse(this.todayKey)) / 86_400_000);
+    const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: h.config?.time_zone }).format(new Date(day.datetime));
+    const d = offset >= 0 ? a.days[offset] : undefined;
+    if (!d || d.day.toLowerCase() !== weekday.toLowerCase()) {
+      const n = a.days.length - 1;
+      return tile(`<p class="dlabel">${esc(this.selected === 0 ? 'Today' : fmtDay(day.datetime, h, 'long'))}</p><p class="dvalue">–</p><p class="dtext">${n < 1 ? 'Air pollution forecasts cover today only.' : `Air pollution forecasts cover today and the next ${AQ_WORDS[n] ?? n} days.`} There is no forecast for this day yet.</p>`);
+    }
+    return tile(`<p class="dlabel">${esc(this.selected === 0 ? 'Today' : fmtDay(day.datetime, h, 'long'))}</p><p class="dvalue">${d.index} <span class="dword">${esc(d.band)}</span></p>
+      <div class="uv-bar" role="img" aria-label="Air pollution index ${d.index} of 10, ${esc(d.band)}">${AQ_BANDS.map((x) => `<span style="background:${x}"></span>`).join('')}<i class="uv-pin" style="left:${((d.index - 0.5) / 10) * 100}%"></i></div>
+      <p class="dtext">The index runs from 1 (low) to 10 (very high).</p>`);
   }
 
   private videoHtml(): string {
     const src = this.config.video_url ?? VIDEO_URL;
+    // The player needs to know the page it sits on, so the referrer is sent as the origin only.
     return `<section aria-labelledby="h-video"><div class="panel-head"><h3 id="h-video">UK video forecast</h3></div>
-      <div class="video-frame"><iframe src="${esc(src)}" title="UK video forecast" allow="autoplay; fullscreen; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></section>`;
+      <div class="video-frame"><iframe src="${esc(src)}" title="UK video forecast" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>`;
   }
 
   private pastHtml(want: WindUnit, h: Hass): string {
@@ -499,7 +622,8 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
   private detailedHtml(rows: any[], day: any, want: WindUnit, unit: string | undefined, h: Hass): string {
     const label = day ? (this.selected === 0 ? 'Today' : fmtDay(day.datetime, h, 'long')) : '';
     const chips = `<div class="filters" role="group" aria-label="Forecast filters"><p class="caps">Forecast filters (${this.filters.size})</p><ul>${FILTERS.map((f) => `<li><button type="button" class="chip" data-filter="${f.key}" aria-pressed="${this.filters.has(f.key)}">${f.label}</button></li>`).join('')}</ul></div>`;
-    if (!rows.length) return `<section aria-labelledby="h-det"><div class="panel-head"><h3 id="h-det">${esc(label)}</h3></div>${chips}<div class="pad" style="background:var(--panel)"><p class="empty">Detailed times have not been supplied for ${esc(label || 'this day')}.</p></div></section>`;
+    const covered = !day || rows.some((r) => dayKey(r.datetime, h) === dayKey(day.datetime, h));
+    if (!rows.length || !covered) return `<section aria-labelledby="h-det"><div class="panel-head"><h3 id="h-det">${esc(label)}</h3></div>${chips}<div class="pad" style="background:var(--panel)"><p class="empty">Detailed times have not been supplied for ${esc(label || 'this day')}.</p></div></section>`;
     const colspan = rows.length + 1;
     const head = (t: string) => `<tr class="sect"><th scope="colgroup" colspan="${colspan}">${esc(t)}</th></tr>`;
     const tr = (name: string, cells: string[], cls = '') => `<tr><th scope="row" class="rowhead">${esc(name)}</th>${cells.map((x) => `<td class="${cls}">${x}</td>`).join('')}</tr>`;
@@ -525,11 +649,11 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     if (this.filters.has('uv')) { body.push(head('UV')); body.push(tr('UV index', rows.map((r) => { const n = num(r.uv_index); return n === null ? '–' : `<span class="cell">${Math.round(n)}<span class="sub">${esc(uvBand(Math.round(n)).word)}</span></span>`; }))); }
     if (this.filters.has('visibility')) { body.push(head('Visibility')); body.push(tr('Distance', rows.map((r) => esc(km(r.visibility))))); }
     return `<section aria-labelledby="h-det">
-      <div class="panel-head"><h3 id="h-det">${esc(label)}${rows[0]?.coarse ? ' <span class="muted">three-hourly</span>' : ''}</h3>
+      <div class="panel-head"><h3 id="h-det">${esc(label)}</h3>
         <div class="nav"><button type="button" data-scroll="-1" aria-label="Earlier times">&#8249;</button><button type="button" data-scroll="1" aria-label="Later times">&#8250;</button></div></div>
       ${chips}
-      <div class="hours-scroll" tabindex="0" role="region" aria-label="Detailed forecast, scroll sideways for more times"><table class="hours detailed"><caption class="vh">Detailed forecast for ${esc(label)}</caption>
-        <thead><tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></section>`;
+      <div class="hours-scroll" data-follow tabindex="0" role="region" aria-label="Detailed forecast, scroll sideways for more times and later days"><table class="hours detailed"><caption class="vh">Detailed forecast, hourly then three-hourly further ahead</caption>
+        <thead>${this.dayRow(rows, h, '<th scope="col" class="rowhead"><span class="vh">Day</span></th>')}<tr><th scope="col" class="rowhead"><span class="vh">Time</span></th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table></div></section>`;
   }
 
   // For a later day the heading gives that day's weather: the daytime symbol and highest temperature,
@@ -585,19 +709,31 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
     }).join('')}</ul></section>`;
   }
 
-  private hourlyHtml(rows: any[], day: any, want: WindUnit, unit: string | undefined, h: Hass): string {
+  /** The day names above a run of columns. Each name stays in view while its day is scrolled past. */
+  private dayRow(rows: any[], h: Hass, lead: string): string {
+    const groups: Array<{ key: string; n: number; at: string }> = [];
+    for (const r of rows) {
+      const k = dayKey(r.datetime, h); const g = groups[groups.length - 1];
+      if (g && g.key === k) g.n += 1; else groups.push({ key: k, n: 1, at: r.datetime });
+    }
+    return `<tr class="dayrow">${lead}${groups.map((g, i) => `<th scope="colgroup" colspan="${g.n}" class="dayhead${i ? ' split' : ''}" data-day="${g.key}"><span class="dayname">${esc(g.key === this.todayKey ? 'Today' : fmtDay(g.at, h))}</span></th>`).join('')}</tr>`;
+  }
+
+  private hourlyHtml(rows: any[], day: any, want: WindUnit, unit: string | undefined, h: Hass, follow: boolean): string {
     const label = day ? (this.selected === 0 ? 'Today' : fmtDay(day.datetime, h, 'long')) : '';
-    if (!rows.length) {
+    // A day beyond the hourly and three-hourly steps has no columns, so there is nothing to scroll to.
+    const covered = !day || rows.some((r) => dayKey(r.datetime, h) === dayKey(day.datetime, h));
+    if (!rows.length || !covered) {
       return `<section aria-labelledby="h-hourly"><div class="panel-head"><h3 id="h-hourly">Hourly forecast</h3></div><div class="pad" style="background:var(--panel)"><p class="empty">Hour by hour times have not been supplied for ${esc(label || 'this day')}.</p></div></section>`;
     }
     const tr = (name: string, cells: string[], cls = '') => `<tr><th scope="row" class="vh">${esc(name)}</th>${cells.map((x) => `<td class="${cls}">${x}</td>`).join('')}</tr>`;
     const sym = rows.map((r) => symbolFor(r.metoffice_weather_code, r.condition));
     return `<section aria-labelledby="h-hourly">
-      <div class="panel-head"><h3 id="h-hourly">${rows[0]?.coarse ? 'Three-hourly' : 'Hourly'} forecast${label ? ` <span class="vh">for ${esc(label)}</span>` : ''}</h3>
+      <div class="panel-head"><h3 id="h-hourly">Hourly forecast${label ? ` <span class="vh">from ${esc(label)}</span>` : ''}</h3>
         <div class="nav"><button type="button" data-scroll="-1" aria-label="Earlier hours">&#8249;</button><button type="button" data-scroll="1" aria-label="Later hours">&#8250;</button></div></div>
-      <div class="hours-scroll" tabindex="0" role="region" aria-label="Hourly forecast, scroll sideways for more hours">
-        <table class="hours"><caption class="vh">${rows[0]?.coarse ? 'Three-hourly' : 'Hourly'} forecast</caption>
-          <thead><tr><th scope="row" class="vh">Time</th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead>
+      <div class="hours-scroll"${follow ? ' data-follow' : ''} tabindex="0" role="region" aria-label="Hourly forecast, scroll sideways for more hours and later days">
+        <table class="hours"><caption class="vh">Hourly forecast, then three-hourly further ahead</caption>
+          <thead>${this.dayRow(rows, h, '<th scope="row" class="vh">Day</th>')}<tr><th scope="row" class="vh">Time</th>${rows.map((r) => `<th scope="col">${esc(fmtHour(r.datetime, h))}</th>`).join('')}</tr></thead>
           <tbody>
             ${tr('Weather', rows.map((_, i) => symbolImg(sym[i].code, sym[i].name, 44)))}
             ${tr('Temperature', rows.map((r) => esc(deg(r.temperature))), 'big')}
@@ -652,34 +788,77 @@ export class CivicaWeatherForecastCard extends CivicaCard<ForecastConfig> {
       }
     }
     void weather;
+    if (this.pageMode) cards.push(this.airCard(day, h));
     if (!cards.length) return '';
     return `<section aria-labelledby="h-details"><div class="detail-head"><h3 id="h-details">${esc(this.selected === 0 ? 'Today' : fmtDay(day.datetime, h, 'long'))}</h3></div><div class="cards">${cards.join('')}</div></section>`;
   }
 
-  private bind() {
-    this.root.querySelectorAll<HTMLButtonElement>('.tab').forEach((b) => b.addEventListener('click', () => {
-      this.selected = Number(b.dataset.i);
+  /**
+   * Clicks and scrolls are handled once, from the shadow root. The markup is patched in place on every repaint,
+   * so listeners attached to individual buttons would pile up.
+   */
+  constructor() {
+    super();
+    this.root.addEventListener('click', (e) => this.onClick(e));
+    this.root.addEventListener('scroll', (e) => this.onScroll(e), true);
+  }
+  private onClick(e: Event) {
+    const t = (e.target as Element | null)?.closest<HTMLElement>('[data-i],[data-view],[data-filter],[data-past],[data-scroll],[data-info],[data-learn],[data-lr]');
+    if (!t || !this.root.contains(t)) return;
+    const refocus = (sel: string) => this.root.querySelector<HTMLElement>(sel)?.focus();
+    if (t.dataset.i !== undefined) {
+      this.selected = Number(t.dataset.i);
       this.draw();
-      this.root.querySelector<HTMLButtonElement>(`.tab[data-i="${this.selected}"]`)?.focus();
-    }));
-    this.root.querySelectorAll<HTMLButtonElement>('[data-view]').forEach((b) => b.addEventListener('click', () => {
-      this.view = b.dataset.view as View; this.draw();
-      this.root.querySelector<HTMLButtonElement>(`[data-view="${this.view}"]`)?.focus();
-    }));
-    this.root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.addEventListener('click', () => {
-      const k = b.dataset.filter as Filter;
+      this.scrollToDay(this.dayKeys[this.selected]);
+      refocus(`.tab[data-i="${this.selected}"]`);
+    } else if (t.dataset.view) {
+      this.view = t.dataset.view as View; this.draw();
+      refocus(`[data-view="${this.view}"]`);
+    } else if (t.dataset.filter) {
+      const k = t.dataset.filter as Filter;
       if (this.filters.has(k)) { if (this.filters.size > 1) this.filters.delete(k); } else this.filters.add(k);
       this.draw();
-      this.root.querySelector<HTMLButtonElement>(`[data-filter="${k}"]`)?.focus();
-    }));
-    this.root.querySelector<HTMLButtonElement>('[data-past]')?.addEventListener('click', () => {
+    } else if (t.dataset.past !== undefined) {
       this.pastOpen = !this.pastOpen; this.draw();
-      this.root.querySelector<HTMLButtonElement>('[data-past]')?.focus();
+    } else if (t.dataset.scroll) {
+      const scroller = t.closest('section')?.querySelector<HTMLElement>('.hours-scroll');
+      scroller?.scrollBy({ left: Number(t.dataset.scroll) * (scroller.clientWidth * 0.8) });
+    } else if (t.dataset.info) {
+      const k = t.dataset.info;
+      if (this.open.has(k)) this.open.delete(k); else this.open.add(k);
+      this.draw();
+    } else if (t.dataset.learn !== undefined) {
+      this.learnOpen = !this.learnOpen; this.draw();
+    } else if (t.dataset.lr) {
+      this.root.querySelector<HTMLElement>('.lr-scroll')?.scrollBy({ left: Number(t.dataset.lr) * (this.root.querySelector<HTMLElement>('.lr-scroll .lr')?.offsetWidth ?? 280) });
+    }
+  }
+  /** The left edge of the hours table, past the row names where there are any. */
+  private edge(scroller: HTMLElement): number {
+    return scroller.getBoundingClientRect().left + (scroller.querySelector<HTMLElement>('.rowhead')?.getBoundingClientRect().width ?? 0);
+  }
+  /** Bring a day's first column to the left edge of the hours table. */
+  private scrollToDay(key: string | undefined) {
+    const scroller = this.root.querySelector<HTMLElement>('.hours-scroll[data-follow]');
+    if (!scroller || !key) return;
+    const head = [...scroller.querySelectorAll<HTMLElement>('.dayhead')].find((x) => x.dataset.day === key);
+    if (!head) return;
+    this.scrolling = true;
+    scroller.scrollTo({ left: Math.max(0, scroller.scrollLeft + head.getBoundingClientRect().left - this.edge(scroller)) });
+    window.setTimeout(() => { this.scrolling = false; }, 800);
+  }
+  /** Scrolling the hours across midnight moves the chosen day with it, as on the Met Office page. */
+  private onScroll(e: Event) {
+    const el = e.target as HTMLElement | null;
+    if (!el?.matches?.('.hours-scroll[data-follow]') || this.scrolling || this.scrollRaf) return;
+    this.scrollRaf = requestAnimationFrame(() => {
+      this.scrollRaf = 0;
+      if (this.scrolling) return;
+      const edge = this.edge(el) + 4;
+      const head = [...el.querySelectorAll<HTMLElement>('.dayhead')].find((x) => x.getBoundingClientRect().right > edge);
+      const i = head ? this.dayKeys.indexOf(head.dataset.day ?? '') : -1;
+      if (i >= 0 && i !== this.selected) { this.selected = i; this.draw(); }
     });
-    const scroller = this.root.querySelector<HTMLElement>('.hours-scroll');
-    this.root.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((b) => b.addEventListener('click', () => {
-      scroller?.scrollBy({ left: Number(b.dataset.scroll) * (scroller.clientWidth * 0.8) });
-    }));
   }
 }
 

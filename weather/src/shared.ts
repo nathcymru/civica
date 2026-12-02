@@ -230,8 +230,45 @@ export abstract class CivicaCard<C extends { type: string; variant?: Variant; ba
     if (!this.config || !this._hass || this.raf) return;
     this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(); });
   }
+  private markup(inner: string, extraStyles: string, cardStyle: string): string {
+    return `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${this.config?.bare ? ' data-bare' : ''}${this.pageMode ? ' data-page' : ''}${cardStyle ? ` style="${cardStyle}"` : ''}>${inner}</ha-card>`;
+  }
   protected paint(inner: string, extraStyles = '', cardStyle = ''): void {
-    this.root.innerHTML = `<style>${BASE_STYLES}${extraStyles}</style><ha-card data-variant="${this.variant}"${this.config?.bare ? ' data-bare' : ''}${this.pageMode ? ' data-page' : ''}${cardStyle ? ` style="${cardStyle}"` : ''}>${inner}</ha-card>`;
+    this.root.innerHTML = this.markup(inner, extraStyles, cardStyle);
+  }
+  /**
+   * Repaint by patching the existing elements instead of replacing them. Home Assistant sets `hass` on every
+   * state change anywhere in the house, so a card that rebuilt its markup each time would restart animated
+   * backgrounds, reload embedded video, drop scroll positions and lose keyboard focus. Elements that the
+   * card manages itself are marked with data-slot and are left alone. Listeners must be delegated from the
+   * shadow root, because the elements they would be attached to are no longer replaced.
+   */
+  protected paintInPlace(inner: string, extraStyles = '', cardStyle = ''): void {
+    const next = document.createElement('template');
+    next.innerHTML = this.markup(inner, extraStyles, cardStyle);
+    morphChildren(this.root, next.content);
+  }
+}
+
+/** Make `from` match `to`, reusing every element whose tag is unchanged. */
+function morphElement(from: Element, to: Element): void {
+  for (const a of Array.from(from.attributes)) if (!to.hasAttribute(a.name)) from.removeAttribute(a.name);
+  for (const a of Array.from(to.attributes)) if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value);
+  // Cards mounted into a slot manage their own content, and a frame reloads whenever it is touched.
+  if (from.hasAttribute('data-slot') || from.localName === 'iframe') return;
+  morphChildren(from, to);
+}
+function morphChildren(from: ParentNode, to: ParentNode): void {
+  const a = Array.from(from.childNodes);
+  const b = Array.from(to.childNodes);
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i += 1) {
+    const x = a[i]; const y = b[i];
+    if (!y) { x.remove(); continue; }
+    if (!x) { from.appendChild(y); continue; }
+    if (x.nodeType === 1 && y.nodeType === 1 && (x as Element).localName === (y as Element).localName && (x as Element).getAttribute('data-slot') === (y as Element).getAttribute('data-slot')) morphElement(x as Element, y as Element);
+    else if (x.nodeType === 3 && y.nodeType === 3) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; }
+    else x.replaceWith(y);
   }
 }
 
