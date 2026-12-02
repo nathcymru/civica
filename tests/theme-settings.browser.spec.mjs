@@ -137,13 +137,13 @@ test('the white lock-up and project icon serve every theme colour in both displa
     if (dark) await page.getByRole('button', { name: 'Use dark mode', exact: true }).click();
     for (const palette of palettes.palettes) {
       await page.getByLabel('Theme colour').selectOption(palette.id);
-      await expect(logo).toHaveAttribute('src', /\/ui\/dist\/brand\/core\/lockup-white\.svg\?v=1\.4\.1$/);
+      await expect(logo).toHaveAttribute('src', /\/ui\/dist\/brand\/core\/lockup-white\.svg\?v=1\.5\.0$/);
       await expect(logo).toHaveAttribute('data-identity', 'preserve-this-node');
       await expect.poll(() => logo.evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
-      await expect(favicon).toHaveAttribute('href', /\/ui\/dist\/brand\/icons\/app-icon\.svg\?v=1\.4\.1$/);
+      await expect(favicon).toHaveAttribute('href', /\/ui\/dist\/brand\/icons\/app-icon\.svg\?v=1\.5\.0$/);
       await expect(favicon).toHaveAttribute('type', 'image/svg+xml');
       await expect(favicon).toHaveAttribute('sizes', 'any');
-      await expect(touch).toHaveAttribute('href', /\/ui\/dist\/brand\/icons\/app-icon-512\.png\?v=1\.4\.1$/);
+      await expect(touch).toHaveAttribute('href', /\/ui\/dist\/brand\/icons\/app-icon-512\.png\?v=1\.5\.0$/);
       await expect(touch).toHaveAttribute('type', 'image/png');
       await expect(touch).toHaveAttribute('sizes', '512x512');
     }
@@ -166,7 +166,7 @@ test('legacy alias uses the project icon and unknown civica names do not replace
     app.hass.themes.theme = app.hass.selectedTheme.theme = 'govuk';
     window.dispatchEvent(new Event('settheme'));
   });
-  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /icons\/app-icon\.svg\?v=1\.4\.1$/);
+  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /icons\/app-icon\.svg\?v=1\.5\.0$/);
   await page.evaluate(() => {
     const { app } = window.fixture;
     app.hass.themes.themes['civica unrelated custom theme'] = {};
@@ -185,7 +185,7 @@ test('legacy alias selects Blue and can change colour without resetting display 
     window.dispatchEvent(new Event('settheme'));
   });
   await expect(page.getByLabel('Theme colour')).toHaveValue('blue');
-  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /icons\/app-icon\.svg\?v=1\.4\.1$/);
+  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /icons\/app-icon\.svg\?v=1\.5\.0$/);
   await page.getByLabel('Theme colour').selectOption('purple');
   expect(await page.evaluate(() => window.fixture.app.hass.selectedTheme)).toEqual({ theme: 'Civica Purple', dark: true });
 });
@@ -223,7 +223,7 @@ test('missing theme data during startup and navigation stays quiet and recovers 
   });
   await expect(page.getByLabel('Theme colour')).toBeEnabled();
   await expect(page.locator('ha-sidebar img')).toHaveAttribute('alt', 'Civica');
-  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /app-icon\.svg\?v=1\.4\.1$/);
+  await expect(page.locator('head link[rel="icon"]')).toHaveAttribute('href', /app-icon\.svg\?v=1\.5\.0$/);
   expect(await page.evaluate(() => window.fixture.app.hass.selectedTheme)).toEqual({theme:'Civica Blue', dark:true});
   expect(await page.evaluate(() => window.events)).toEqual([]);
   expect(errors).toEqual([]);
