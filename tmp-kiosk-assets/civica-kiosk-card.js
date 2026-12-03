@@ -122,10 +122,10 @@ class CivicaKioskCard extends HTMLElement {
     if (!care || !care.parts) return;
     const active = this._careActive();
     for (const p of care.parts) {
-      p.span.textContent = active ? p.lang.finish : p.lang.start;
+      for (const it of p.items) it.el.textContent = active ? it.lang.finish : it.lang.start;
     }
     care.img.src = active ? care.images.active : care.images.inactive;
-    const first = this._enabledLangs()[0];
+    const first = care.parts.length ? care.parts[0].items[0].lang : null;
     care.el.setAttribute("aria-label", first ? (active ? first.finish : first.start) : "Care");
   }
 
@@ -193,13 +193,22 @@ class CivicaKioskCard extends HTMLElement {
     const care = this._care;
     label.className = "carelabel";
     label.textContent = "";
+    // A step is one language, or a group of languages shown together on one step, joined by " / "
     for (const l of langs.filter((x) => x.enabled !== false)) {
       const span = document.createElement("span");
       span.className = "lang";
-      span.setAttribute("lang", l.lang);
-      span.textContent = l.start;
+      const members = l.group ? l.group.filter((x) => x.enabled !== false) : [l];
+      const items = [];
+      members.forEach((m, i) => {
+        if (i > 0) span.appendChild(document.createTextNode(" / "));
+        const part = document.createElement("span");
+        part.setAttribute("lang", m.lang);
+        part.textContent = m.start;
+        span.appendChild(part);
+        items.push({ lang: m, el: part });
+      });
       label.appendChild(span);
-      care.parts.push({ lang: l, span });
+      care.parts.push({ span, items });
     }
     care.label = label;
     return care;
@@ -272,10 +281,12 @@ class CivicaKioskCard extends HTMLElement {
       "opacity:0;transition:opacity .6s ease;overflow-wrap:anywhere;}" +
       ".carelabel .lang.on{opacity:1;}" +
       ".carelabel .lang:lang(bn){font-family:'Noto Sans Bengali','Bangla Sangam MN',sans-serif;font-weight:600;line-height:1.5;}" +
-      ".carelabel .lang:lang(hi){font-family:'Noto Sans Devanagari','Devanagari Sangam MN',sans-serif;font-weight:600;line-height:1.5;}" +
+      ".carelabel .lang :lang(hi){font-family:'Noto Sans Devanagari','Devanagari Sangam MN',sans-serif;font-weight:600;}" +
+      ".carelabel .lang :lang(pa){font-family:'Noto Sans Gurmukhi','Gurmukhi Sangam MN',sans-serif;font-weight:600;}" +
+      ".carelabel .lang:has(:lang(hi)),.carelabel .lang:has(:lang(pa)){line-height:1.5;}" +
       // Reduced motion: every translation shows at once, with no fading or changing
       ".carelabel.static .lang{grid-area:auto;opacity:1;transition:none;font-size:16px;line-height:1.35;}" +
-      ".carelabel.static .lang:lang(bn),.carelabel.static .lang:lang(hi){line-height:1.5;}" +
+      ".carelabel.static .lang:lang(bn),.carelabel.static .lang:has(:lang(hi)){line-height:1.5;}" +
       "@media (prefers-reduced-motion:reduce){.carelabel .lang{transition:none;}.buttons button{transition:none;}}" +
       ".cd{position:absolute;right:12px;bottom:8px;padding:1px 9px;border-radius:12px;background:rgba(11,12,12,.6);" +
       "color:#fff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:none;}" +
