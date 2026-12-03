@@ -19,8 +19,6 @@ class CivicaKioskCard extends HTMLElement {
     this._rot = null;
     this._items = [];
     this._care = null;
-    this._paused = false;
-    this._pin = null; // index of a pinned language, or null for automatic
     this._cur = 0;
     this._busy = new WeakSet();
   }
@@ -152,7 +150,7 @@ class CivicaKioskCard extends HTMLElement {
 
   _advance() {
     const care = this._care;
-    if (!care || !care.parts || this._paused || this._pin !== null || this._reduceMotion()) return;
+    if (!care || !care.parts || this._reduceMotion()) return;
     if (care.parts.length < 2) return;
     this._cur = (this._cur + 1) % care.parts.length;
     this._showLang(this._cur);
@@ -205,60 +203,6 @@ class CivicaKioskCard extends HTMLElement {
     }
     care.label = label;
     return care;
-  }
-
-  _buildCareControls(row) {
-    const care = this._care;
-    const ctl = document.createElement("div");
-    ctl.className = "carectl";
-
-    const pause = document.createElement("button");
-    pause.type = "button";
-    pause.className = "mini";
-    pause.setAttribute("aria-label", "Pause the changing languages");
-    pause.setAttribute("aria-pressed", "false");
-    pause.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 19h4V5h-4M6 19h4V5H6z"/></svg>';
-    pause.addEventListener("click", () => {
-      this._paused = !this._paused;
-      pause.setAttribute("aria-pressed", this._paused ? "true" : "false");
-      pause.setAttribute(
-        "aria-label",
-        this._paused ? "Resume the changing languages" : "Pause the changing languages"
-      );
-    });
-
-    const choose = document.createElement("button");
-    choose.type = "button";
-    choose.className = "mini";
-    choose.setAttribute("aria-label", "Language: automatic. Press to choose a language");
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.setAttribute("aria-hidden", "true");
-    tag.textContent = "Auto";
-    choose.appendChild(tag);
-    choose.addEventListener("click", () => {
-      const n = care.parts.length;
-      if (n < 2) return;
-      // Auto, then each language in turn, then back to auto
-      this._pin = this._pin === null ? 0 : this._pin + 1 >= n ? null : this._pin + 1;
-      if (this._pin === null) {
-        tag.textContent = "Auto";
-        choose.setAttribute("aria-label", "Language: automatic. Press to choose a language");
-      } else {
-        const l = care.parts[this._pin].lang;
-        tag.textContent = l.short || l.lang.slice(0, 2).toUpperCase();
-        tag.setAttribute("lang", l.lang);
-        choose.setAttribute("aria-label", "Language: " + (l.name || l.lang) + ". Press to change");
-        this._cur = this._pin;
-        this._showLang(this._pin);
-      }
-      if (this._pin === null) tag.removeAttribute("lang");
-    });
-
-    ctl.appendChild(pause);
-    ctl.appendChild(choose);
-    row.insertBefore(ctl, row.firstChild);
   }
 
   // ---- actions -----------------------------------------------------------------------------
@@ -323,15 +267,6 @@ class CivicaKioskCard extends HTMLElement {
     return (
       // The row keeps the pause and language controls beside the care button
       ".row{display:flex;align-items:center;gap:10px;pointer-events:none;}" +
-      ".carectl{display:flex;flex-direction:column;gap:4px;pointer-events:auto;}" +
-      ".mini{width:48px;height:48px;min-width:48px;padding:0;display:flex;align-items:center;justify-content:center;" +
-      "border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;" +
-      "font:inherit;font-size:13px;font-weight:600;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);" +
-      "-webkit-tap-highlight-color:transparent;}" +
-      ".mini:hover{background:rgba(255,255,255,.26);}" +
-      ".mini[aria-pressed=true]{background:rgba(255,255,255,.4);}" +
-      ".mini:focus-visible{outline:4px solid #FFDD00;outline-offset:3px;}" +
-      ".mini svg{width:22px;height:22px;}" +
       ".carelabel{display:grid;flex:1 1 auto;min-width:0;text-align:left;}" +
       ".carelabel .lang{grid-area:1/1;align-self:center;font-size:20px;line-height:1.35;letter-spacing:normal;" +
       "opacity:0;transition:opacity .6s ease;overflow-wrap:anywhere;}" +
@@ -455,8 +390,6 @@ class CivicaKioskCard extends HTMLElement {
     this._items = [];
     this._care = null;
     this._cur = 0;
-    this._pin = null;
-    this._paused = false;
     const st = document.createElement("style");
     st.textContent = style;
     root.appendChild(st);
@@ -525,7 +458,6 @@ class CivicaKioskCard extends HTMLElement {
         host.className = "row";
         host.appendChild(el);
         list.appendChild(host);
-        this._buildCareControls(host);
       } else {
         list.appendChild(el);
       }
