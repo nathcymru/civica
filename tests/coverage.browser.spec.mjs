@@ -39,29 +39,33 @@ test('/content/style-guides/technical-a-to-z.html: every term and native label c
   // The lexicon is published one letter per page; the index page is the first letter.
   const pages = [path, ...readdirSync('docs/build/content/style-guides')
     .filter(name => /^technical-a-to-z-[a-z0-9]+\.html$/.test(name)).sort().map(name => `/content/style-guides/${name}`)];
-  const expected = terms.terms.filter(term => term.local_path?.split('#')[0] === path);
-  // Card types, card features, selector types and settings destinations are grouped into one entry each,
-  // with a table row for every term. Every term still has its own anchor.
-  const grouped = new Set(['card-types', 'card-features', 'selector-types', 'settings-labels']);
-  const single = expected.filter(term => !grouped.has(term.category));
-  const totals = { entries: 0, rows: 0, natives: 0 };
+  const expected = [...terms.terms, ...read('ha-configuration-keys').terms]
+    .filter(term => term.local_path?.split('#')[0] === path);
+  // Group headings own the shared guidance; each individual term still owns a row and anchor.
+  const groups = new Map([
+    ['card-types', 'card-types'], ['card-features', 'card-features'], ['selector-types', 'selector-types'],
+    ['settings-labels', 'settings-destinations'], ['configuration-keys', 'configuration-keys'],
+  ]);
+  const termIds = records => records.map(term => term.id.toLowerCase());
+  const entries = [], rows = [], natives = [];
+  const idsOn = (page, selector) => page.locator(selector).evaluateAll(nodes => nodes.map(node => node.id));
   await page.setViewportSize({ width: 320, height: 900 });
   for (const letterPage of pages) {
     await page.goto(route(letterPage));
-    totals.entries += await page.locator('.lexicon-entry').count();
-    totals.rows += await page.locator('tr[id^="ht-card-"], tr[id^="ht-feature-"], tr[id^="ht-selector-"], tr[id^="ht-settings-"]').count();
+    entries.push(...await idsOn(page, '.lexicon-entry[id]'));
+    rows.push(...await idsOn(page, '.lexicon-entry tr[id]:not([id^="ht-native-"])'));
     await openAll(page, 'details');
     await noOverflow(page);
-    totals.natives += await page.locator('tr[id^="ht-native-"]').count();
+    natives.push(...await idsOn(page, 'tr[id^="ht-native-"]'));
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await noOverflow(page);
     const results = await new AxeBuilder({ page }).exclude('iframe').analyze();
     expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) })), letterPage).toEqual([]);
     await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
   }
-  expect(totals.entries).toBe(single.length + grouped.size);
-  expect(totals.rows).toBe(expected.length - single.length);
-  expect(totals.natives).toBe(terms.native_values.length);
+  expect(entries.sort()).toEqual([...groups.values(), ...termIds(expected.filter(term => !groups.has(term.category)))].sort());
+  expect(rows.sort()).toEqual(termIds(expected.filter(term => groups.has(term.category))).sort());
+  expect(natives.sort()).toEqual(termIds(terms.native_values).sort());
 });
 
 test('complete interface and terminology records are linked from the visible audit page', async ({ page, request }) => {

@@ -7,6 +7,15 @@
     if (event.target.matches('[data-civica-slider]')) return;
     if (!event.target.reportValidity()) return;
     const status = localStatus(event.target);
+    if (status && event.target.matches('[data-device-search]')) {
+      const query = event.target.querySelector('input[type="search"]').value.trim().toLowerCase();
+      const devices = ['Hall light', 'Kitchen speaker', 'Bedroom radiator'];
+      const matches = query ? devices.filter(name => name.toLowerCase().includes(query)) : [];
+      const initial = event.target.parentElement.querySelector('[data-device-search-initial]');
+      if (initial) initial.hidden = true;
+      status.textContent = !query ? 'Enter a device or room name.' : matches.length ? matches.join(', ') : 'No matching devices';
+      return;
+    }
     if (status) status.textContent = event.target.dataset.demoSuccess || 'Example complete. Your home has not been changed.';
   });
   let dialogOpener;

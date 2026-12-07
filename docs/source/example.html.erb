@@ -5,7 +5,7 @@
   <% unless spec['has_main'] %><main><% unless spec['has_h1'] %><h1 class="govuk-visually-hidden"><%= escape(spec['title']) %></h1><% end %><% end %>
   <div class="c-example-canvas"><%= example_html(spec) %></div>
   <% unless spec['has_main'] %></main><% end %>
-  <footer><p class="c-example-notice">Civica design example. Any values are illustrative; actions do not control a home.</p></footer>
+  <aside aria-label="About this example"><p class="c-example-notice">Civica design example. Any values are illustrative; actions do not control a home.</p></aside>
   <% if example_id == 'core-cookie-essential' %><%= javascript_include_tag 'site-notice' %><% end %>
   <%= javascript_include_tag 'example-components', defer: true %>
   <%= javascript_include_tag 'example', defer: true %>

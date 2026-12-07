@@ -76,32 +76,34 @@ examples:
       </div></article>
   spec-search-devices:
     title: Search within devices
-    description: "A search form with a visible label, a hint that names what is searched, one search field and a button. The button does nothing."
+    description: "A search form with a visible label, a hint that names what is searched, one search field and a button. The search runs on the example device list only."
     height: 340
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-search-devices-title"><div class="civica-card-demo__body">
       <h2 id="spec-search-devices-title" style="margin:0 0 15px;font-size:22px;line-height:1.25">Devices</h2>
-      <form role="search" aria-label="Devices" onsubmit="return false">
+      <form role="search" aria-label="Devices" data-demo-form data-device-search>
       <label for="spec-search-devices-field" style="display:block;font-weight:700;margin:0 0 4px">Find a device</label>
       <p id="spec-search-devices-hint" style="margin:0 0 8px;color:#484949">Search by its display name</p>
       <input id="spec-search-devices-field" name="spec-search-devices-field" type="search" value="" aria-describedby="spec-search-devices-hint" inputmode="search" style="width:100%;max-width:20rem;min-height:44px;padding:8px;border:2px solid #0B0C0C;font:inherit;border-radius:0">
-      <p style="margin:16px 0 0"><button type="button" style="min-height:44px;padding:8px 16px;border:2px solid #0B0C0C;background:#1D70B8;color:#FFFFFF;font:inherit;font-weight:700;border-radius:0;display:inline-flex;align-items:center;gap:8px">[[mdi:magnify 24]]Search devices</button></p>
+      <p style="margin:16px 0 0"><button type="submit" style="min-height:44px;padding:8px 16px;border:2px solid #0B0C0C;background:#1D70B8;color:#FFFFFF;font:inherit;font-weight:700;border-radius:0;display:inline-flex;align-items:center;gap:8px">[[mdi:magnify 24]]Search devices</button></p>
+      <p role="status" data-demo-status></p>
       </form>
       </div></article>
   spec-search-no-results:
     title: A search with no matches
-    description: "A search form after a search for \"Attic radiator\". The query stays in the field so it can be changed, and a heading and a sentence say that nothing matched and that the connection is working. The button does nothing."
+    description: "A search form after a search for \"Attic radiator\". The query stays in the field so it can be changed, and a heading and a sentence say that nothing matched and that the connection is working. The search runs on the example device list only."
     height: 460
     html: |
       <article class="civica-card-demo" aria-labelledby="spec-search-none-title"><div class="civica-card-demo__body">
       <h2 id="spec-search-none-title" style="margin:0 0 15px;font-size:22px;line-height:1.25">Devices</h2>
-      <form role="search" aria-label="Devices" onsubmit="return false">
+      <form role="search" aria-label="Devices" data-demo-form data-device-search>
       <label for="spec-search-none-field" style="display:block;font-weight:700;margin:0 0 4px">Find a device</label>
       <input id="spec-search-none-field" name="spec-search-none-field" type="search" value="Attic radiator" style="width:100%;max-width:20rem;min-height:44px;padding:8px;border:2px solid #0B0C0C;font:inherit;border-radius:0">
-      <p style="margin:16px 0 0"><button type="button" style="min-height:44px;padding:8px 16px;border:2px solid #0B0C0C;background:#1D70B8;color:#FFFFFF;font:inherit;font-weight:700;border-radius:0;display:inline-flex;align-items:center;gap:8px">[[mdi:magnify 24]]Search again</button></p>
+      <p style="margin:16px 0 0"><button type="submit" style="min-height:44px;padding:8px 16px;border:2px solid #0B0C0C;background:#1D70B8;color:#FFFFFF;font:inherit;font-weight:700;border-radius:0;display:inline-flex;align-items:center;gap:8px">[[mdi:magnify 24]]Search again</button></p>
+      <p role="status" data-demo-status></p>
       </form>
-      <h3 style="margin:24px 0 4px;font-size:19px;line-height:1.25">No matching devices</h3>
-      <p style="margin:0">Check the name or try a room name. The connection is working.</p>
+      <div data-device-search-initial><h3 style="margin:24px 0 4px;font-size:19px;line-height:1.25">No matching devices</h3>
+      <p style="margin:0">Check the name or try a room name. The connection is working.</p></div>
       </div></article>
   spec-search-combobox-list:
     title: The component search with a list of matches

@@ -352,3 +352,8 @@ a:focus-visible { background:#ffdd00; color:#0b0c0c; text-decoration:none; }
 /* Page not found: one column with no section menu. */
 .c-page--plain { display:block; }
 @import 'civica-aliases';
+
+// The question and its answers must be able to wrap independently at large text sizes.
+.gem-c-feedback__prompt-question-answer { flex-wrap:wrap; row-gap:10px; }
+.gem-c-feedback__option-list { max-width:100%; flex-wrap:wrap; gap:10px; }
+.gem-c-feedback__option-list .gem-c-feedback__option-list-item:last-child { margin-left:0; }

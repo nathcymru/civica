@@ -104,11 +104,15 @@ test.describe('documentation guide pages', () => {
       expect(await page.locator('body').evaluate(node => getComputedStyle(node).fontFamily)).not.toMatch(/GDS Transport|New Transport/);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/);
       await expect(page).toHaveTitle(/Civica Design System/);
-      if (file !== `${buildRoot}/index.html`) {
+      const metadata = expectedMetadata(file);
+      if (metadata.not_found) {
+        await expect(page.locator('main .c-history')).toHaveCount(0);
+        await expect(page.getByRole('link', { name: 'Civica Design System home page' })).toHaveAttribute('href', '/civica/index.html');
+        await expect(page.getByRole('link', { name: 'search the Design System' })).toHaveAttribute('href', '/civica/search.html');
+      } else if (file !== `${buildRoot}/index.html`) {
         const history = page.locator('.c-history');
         await expect(history).toHaveCount(1);
         await expect(history.locator('> p time')).toHaveCount(2);
-        const metadata = expectedMetadata(file);
         expect(await history.locator('> p time').evaluateAll(nodes => nodes.map(node => node.getAttribute('datetime'))))
           .toEqual([metadata.published_on, metadata.updated_on]);
         expect(metadata.updated_on >= metadata.published_on, `${file}: chronological metadata`).toBe(true);
@@ -183,29 +187,82 @@ test.describe('isolated documentation examples', () => {
       }, built);
       expect(unguarded, `${id}: no-JavaScript form cannot send a GET request`).toEqual([]);
       await assertReflow(page);
-      const result = await new AxeBuilder({ page }).analyze();
-      expect(violations(result), id).toEqual([]);
+      const scanner = new AxeBuilder({ page });
+      if (id === 'spec-webpage-card-rain-radar') {
+        // Axe's cross-frame aggregation stalls on this intentional opaque-origin,
+        // script-disabled srcdoc. Check the real embed and audit its source separately.
+        const embed = page.locator('iframe');
+        await expect(embed).toHaveAttribute('title', 'Rain radar');
+        await expect(embed).toHaveAttribute('sandbox', '');
+        await expect(page.frameLocator('iframe').locator('body')).toContainText('Dry until 15:00');
+        const isolated = await page.context().newPage();
+        try {
+          await isolated.setContent(await embed.getAttribute('srcdoc'));
+          expect(violations(await new AxeBuilder({ page: isolated }).setLegacyMode().analyze()), 'sandboxed source').toEqual([]);
+        } finally { await isolated.close(); }
+        scanner.exclude('iframe').setLegacyMode();
+      }
+      expect(violations(await scanner.analyze()), id).toEqual([]);
     });
   }
 });
+
+for (const id of ['spec-search-devices', 'spec-search-no-results']) {
+  test(`${id}: keyboard submission searches only the example devices`, async ({ page }) => {
+    await page.goto(exampleUrl(id));
+    const search = page.getByRole('searchbox');
+    const url = page.url();
+    const navigations = [];
+    page.on('request', request => { if (request.isNavigationRequest()) navigations.push(request.url()); });
+    await search.fill('Kitchen');
+    await search.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('Kitchen speaker');
+    await search.fill('Attic radiator');
+    await search.press('Enter');
+    await expect(page.getByRole('status')).toHaveText('No matching devices');
+    expect(page.url()).toBe(url);
+    expect(navigations).toEqual([]);
+  });
+}
 
 test('source catalogues cover 37 GOV.UK components, 38 NHS components, 13 NHS patterns and 42 publishing entries', async () => {
   expect(duplicateExamples).toEqual([]);
   expect(guidePages.length).toBeGreaterThan(80);
   expect(Object.keys(exampleRecords).length).toBeGreaterThanOrEqual(186);
+  const singleExampleGuides = new Set([
+    '/components/language-navigation.html', '/components/task-list.html',
+    '/components/text-input.html', '/components/textarea.html',
+  ]);
+  const consolidatedComponents = {
+    'GOV.UK components': { '/components/accordion.html': ['accordion', 'details'], '/components/text-input.html': ['password-input', 'text-input'] },
+    'NHS components': { '/components/accordion.html': ['details', 'expander'], '/components/text-input.html': ['password-input', 'text-input'] },
+  };
   for (const inventory of inventories) {
     expect(inventory.rows, inventory.name).toHaveLength(inventory.count);
-    const paths = inventory.rows.map(inventory.url);
-    expect(new Set(paths).size, `${inventory.name}: unique pages`).toBe(inventory.count);
+    expect(new Set(inventory.rows.map(row => row.source_url ?? row.sourceUrl)).size, inventory.name).toBe(inventory.count);
+    const byRoute = new Map();
     for (const row of inventory.rows) {
-      const destination = `${buildRoot}${inventory.url(row)}`;
-      expect(existsSync(destination), `${inventory.name}: ${destination}`).toBe(true);
-      const ids = inventory.examples(row);
-      expect(ids.length, `${inventory.name}: at least two examples for ${inventory.url(row)}`).toBeGreaterThanOrEqual(2);
-      const html = readFileSync(destination, 'utf8');
-      for (const id of ids) {
+      const path = inventory.url(row);
+      if (!byRoute.has(path)) byRoute.set(path, []);
+      byRoute.get(path).push(row.id ?? row.source_slug);
+      // Source examples are independently published references. They do not all
+      // have to be embedded in the current, consolidated Civica guide.
+      for (const id of inventory.examples(row)) {
         expect(exampleRecords[id], `${inventory.name}: ${id}`).toBeTruthy();
-        expect(html, `${inventory.name}: linked example ${id}`).toContain(`id="example-${id}"`);
+        expect(existsSync(`${buildRoot}/examples/${id}.html`), id).toBe(true);
+      }
+    }
+    expect(Object.fromEntries([...byRoute].filter(([, ids]) => ids.length > 1)
+      .map(([path, ids]) => [path, ids.sort()])), inventory.name).toEqual(consolidatedComponents[inventory.name] || {});
+    for (const path of byRoute.keys()) {
+      const destination = `${buildRoot}${path}`;
+      expect(existsSync(destination), destination).toBe(true);
+      const html = readFileSync(destination, 'utf8');
+      const ids = examplesOnSourcePage(path);
+      expect(new Set(ids).size, `Published guide examples: ${path}`).toBeGreaterThanOrEqual(singleExampleGuides.has(path) ? 1 : 2);
+      for (const id of ids) {
+        expect(exampleRecords[id], id).toBeTruthy();
+        expect(html, `Linked example ${id}: ${path}`).toContain(`id="example-${id}"`);
         expect(existsSync(`${buildRoot}/examples/${id}.html`), id).toBe(true);
       }
     }

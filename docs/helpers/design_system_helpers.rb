@@ -5,12 +5,12 @@ module DesignSystemHelpers
   end
 
   def repository_licence_markdown
-    # One authored Markdown source; only repo-relative notice links are resolved
-    # to their copied public files for the static documentation site.
+    # Resolve repository notices and keep each linked badge as a single accessible link.
     File.read(File.expand_path('../LICENSE.md', root)).gsub(/\]\((licences\/[^)]+)\)/) do
       "](#{docs_path('/reference/' + Regexp.last_match(1))})"
-    end.gsub(/\]\(docs\/source(\/images\/[^)]+)\)/) do
-      "](#{docs_path(Regexp.last_match(1))})"
+    end.gsub(%r{\[!\[([^\]]+)\]\(docs/source(/images/[^)]+)\)\]\((https://[^)]+)\)}) do
+      alt, image, href = Regexp.last_match.captures
+      %(<a href="#{escape(href)}"><img src="#{escape(docs_path(image))}" alt="#{escape(alt)}"></a>)
     end
   end
 

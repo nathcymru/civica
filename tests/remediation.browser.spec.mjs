@@ -28,7 +28,19 @@ async function noPageOverflow(page) {
 
 // These checks exercise the retained URLs and their real navigation, rather than
 // treating an ownership JSON entry as evidence that a usable route was shipped.
+const retiredRoutes = new Map(rationalisation.pageInventory.filter(record => record.retired)
+  .map(record => [record.url, record.retiredInto]));
+for (const [retired, owner] of retiredRoutes) {
+  test(`retired route ${retired} is absent and its guidance lives on ${owner}`, async ({ page, request }) => {
+    expect((await request.get(builtUrl(retired))).status()).toBe(404);
+    expect((await page.goto(builtUrl(owner))).ok()).toBe(true);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('.c-example').first()).toBeVisible();
+    if (retired === '/components/expander.html') await expect(page.locator('#example-nhs-expander-guide')).toBeVisible();
+  });
+}
 for (const alias of rationalisation.aliasProposals) {
+  if (retiredRoutes.has(alias.from)) continue;
   test(`preserved family route ${alias.from} reaches its canonical guidance`, async ({ page }) => {
     const record = recordsByRoute.get(alias.from);
     const family = families.get(record.familyId);
@@ -49,7 +61,7 @@ for (const alias of rationalisation.aliasProposals) {
   });
 }
 
-test('the completed register preserves 39 variant routes and maps all 30 specification gaps once', async () => {
+test('the historical register records 39 variant routes and maps all 30 specification gaps once', async () => {
   expect(rationalisation.aliasProposals).toHaveLength(39);
   expect(specificationPages).toHaveLength(30);
   expect(new Set(specificationPages.map(page => page.metadata.gap_id)).size).toBe(30);
